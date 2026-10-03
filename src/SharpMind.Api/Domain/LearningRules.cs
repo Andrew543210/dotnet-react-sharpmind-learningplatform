@@ -4,9 +4,13 @@ public static class LearningRules
 {
     public const int ModulePass = 70;
     public const int FinalPass = 80;
+    public const int QuizCooldownSeconds = 60;
+    public const int ModuleAttemptsPerDay = 10;
+    public const int FinalAttemptsPerDay = 5;
     public const int OptionsPerQuestion = 4;
 
     public static int PassScore(string assessmentKey) => assessmentKey == Curriculum.FinalKey ? FinalPass : ModulePass;
+    public static int DailyAttempts(string assessmentKey) => assessmentKey == Curriculum.FinalKey ? FinalAttemptsPerDay : ModuleAttemptsPerDay;
 
     // Null unless every question has exactly one of its answers.
     public static int? Score(Question[] questions, IReadOnlyDictionary<string, int> answers)
@@ -15,4 +19,17 @@ public static class LearningRules
             && questions.All(q => answers.TryGetValue(q.Id, out var answer) && answer is >= 0 and < OptionsPerQuestion);
         return complete ? questions.Count(q => answers[q.Id] == q.Correct) * 100 / questions.Length : null;
     }
+
+    // A new attempt needs a test not yet passed, an attempt left for the last 24 hours and a pause after the previous one.
+    public static Refusal? CheckAttempt(string key, IReadOnlyCollection<(int Score, DateTime SubmittedAt)> attempts, DateTime now)
+    {
+        if (attempts.Any(a => a.Score >= PassScore(key))) return new(RefusalKind.Conflict, "Тест уже складено. Результат збережено.");
+        if (attempts.Count(a => a.SubmittedAt > now.AddDays(-1)) >= DailyAttempts(key)) return new(RefusalKind.Limit, "Ліміт спроб за 24 години вичерпано.");
+        if (attempts.Any(a => a.SubmittedAt > now.AddSeconds(-QuizCooldownSeconds)))
+            return new(RefusalKind.Limit, $"Перед наступною спробою зачекайте {QuizCooldownSeconds} секунд і перегляньте матеріал.");
+        return null;
+    }
 }
+
+public enum RefusalKind { Conflict, Limit }
+public sealed record Refusal(RefusalKind Kind, string Message);

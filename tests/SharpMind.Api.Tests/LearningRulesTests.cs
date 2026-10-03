@@ -30,4 +30,19 @@ public sealed class LearningRulesTests
         answers["q1"] = 4;
         Assert.Null(LearningRules.Score(Questions, answers));
     }
+
+    [Fact]
+    public void AnAttemptWaitsForThePauseAndTheDailyLimit()
+    {
+        var now = new DateTime(2026, 12, 22, 12, 0, 0, DateTimeKind.Utc);
+        Assert.Null(LearningRules.CheckAttempt("intro", [], now));
+        Assert.Equal(RefusalKind.Limit, LearningRules.CheckAttempt("intro", [(40, now.AddSeconds(-30))], now)?.Kind);
+        Assert.Null(LearningRules.CheckAttempt("intro", [(40, now.AddSeconds(-61))], now));
+        var day = Enumerable.Range(1, 10).Select(i => (40, now.AddHours(-i))).ToArray();
+        Assert.Equal("Ліміт спроб за 24 години вичерпано.", LearningRules.CheckAttempt("intro", day, now)?.Message);
+        Assert.Null(LearningRules.CheckAttempt(Curriculum.FinalKey, day[..4], now));
+        Assert.NotNull(LearningRules.CheckAttempt(Curriculum.FinalKey, day[..5], now));
+        Assert.Equal(RefusalKind.Conflict, LearningRules.CheckAttempt("intro", [(70, now.AddDays(-3))], now)?.Kind);
+        Assert.Null(LearningRules.CheckAttempt(Curriculum.FinalKey, [(70, now.AddDays(-3))], now));
+    }
 }
