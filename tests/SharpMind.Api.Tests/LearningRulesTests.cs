@@ -32,6 +32,19 @@ public sealed class LearningRulesTests
     }
 
     [Fact]
+    public void EveryModuleRequiresReadingQuizAndPassingPractice()
+    {
+        ModuleStatus[] complete = [new("first", true, 70, 60), new("second", true, 80, 90)];
+        Assert.True(LearningRules.ModulesComplete(complete));
+        Assert.False(LearningRules.ModulesComplete([complete[0] with { Read = false }, complete[1]]));
+        Assert.False(LearningRules.ModulesComplete([complete[0] with { QuizScore = 60 }, complete[1]]));
+        Assert.False(LearningRules.ModulesComplete([complete[0] with { PracticeGrade = 59 }, complete[1]]));
+        Assert.False(LearningRules.ModulesComplete([]));
+        Assert.Equal(85, LearningRules.Progress(complete, 0));
+        Assert.Equal(100, LearningRules.Progress(complete, 80));
+    }
+
+    [Fact]
     public void AnAttemptWaitsForThePauseAndTheDailyLimit()
     {
         var now = new DateTime(2026, 12, 22, 12, 0, 0, DateTimeKind.Utc);

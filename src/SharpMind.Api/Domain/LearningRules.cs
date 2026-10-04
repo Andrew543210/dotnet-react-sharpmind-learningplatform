@@ -38,7 +38,21 @@ public static class LearningRules
         if (grades.Any(g => g >= PracticePass)) return new(RefusalKind.Conflict, "Практику вже зараховано.");
         return null;
     }
+
+    public static bool ModulesComplete(IReadOnlyCollection<ModuleStatus> modules) => modules.Count > 0 && modules.All(m => StepsDone(m) == StepsPerModule);
+
+    // The share of finished steps: the lesson, test and practice of every module, and the final test.
+    public static int Progress(IReadOnlyCollection<ModuleStatus> modules, int finalScore)
+    {
+        if (modules.Count == 0) return 0;
+        var done = modules.Sum(StepsDone) + (finalScore >= FinalPass ? 1 : 0);
+        return done * 100 / (modules.Count * StepsPerModule + 1);
+    }
+
+    private const int StepsPerModule = 3;
+    private static int StepsDone(ModuleStatus m) => new[] { m.Read, m.QuizScore >= ModulePass, m.PracticeGrade >= PracticePass }.Count(done => done);
 }
 
+public sealed record ModuleStatus(string Key, bool Read, int QuizScore, int PracticeGrade);
 public enum RefusalKind { Conflict, Limit }
 public sealed record Refusal(RefusalKind Kind, string Message);
