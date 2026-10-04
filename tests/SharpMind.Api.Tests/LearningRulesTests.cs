@@ -45,4 +45,12 @@ public sealed class LearningRulesTests
         Assert.Equal(RefusalKind.Conflict, LearningRules.CheckAttempt("intro", [(70, now.AddDays(-3))], now)?.Kind);
         Assert.Null(LearningRules.CheckAttempt(Curriculum.FinalKey, [(70, now.AddDays(-3))], now));
     }
+
+    [Theory]
+    [InlineData(new int[0], null)]
+    [InlineData(new[] { 40 }, null)]
+    [InlineData(new[] { 40, -1 }, "Попередня робота очікує перевірки.")]
+    [InlineData(new[] { 40, 60 }, "Практику вже зараховано.")]
+    public void PracticeIsSubmittedAgainOnlyAfterAGradeBelowThePassMark(int[] grades, string? refusal) =>
+        Assert.Equal(refusal, LearningRules.CheckSubmission([.. grades.Select(g => g < 0 ? null : (int?)g)])?.Message);
 }

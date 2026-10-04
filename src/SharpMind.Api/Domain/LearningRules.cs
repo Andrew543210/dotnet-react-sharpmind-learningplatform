@@ -3,6 +3,7 @@ namespace SharpMind.Api.Domain;
 public static class LearningRules
 {
     public const int ModulePass = 70;
+    public const int PracticePass = 60;
     public const int FinalPass = 80;
     public const int QuizCooldownSeconds = 60;
     public const int ModuleAttemptsPerDay = 10;
@@ -27,6 +28,14 @@ public static class LearningRules
         if (attempts.Count(a => a.SubmittedAt > now.AddDays(-1)) >= DailyAttempts(key)) return new(RefusalKind.Limit, "Ліміт спроб за 24 години вичерпано.");
         if (attempts.Any(a => a.SubmittedAt > now.AddSeconds(-QuizCooldownSeconds)))
             return new(RefusalKind.Limit, $"Перед наступною спробою зачекайте {QuizCooldownSeconds} секунд і перегляньте матеріал.");
+        return null;
+    }
+
+    // A practice is submitted again only after the previous work was graded below the pass mark.
+    public static Refusal? CheckSubmission(IReadOnlyCollection<int?> grades)
+    {
+        if (grades.Any(g => g is null)) return new(RefusalKind.Conflict, "Попередня робота очікує перевірки.");
+        if (grades.Any(g => g >= PracticePass)) return new(RefusalKind.Conflict, "Практику вже зараховано.");
         return null;
     }
 }
