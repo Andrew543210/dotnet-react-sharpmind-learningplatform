@@ -32,6 +32,19 @@ public sealed class LearningRulesTests
     }
 
     [Fact]
+    public void EveryLearnerSeesTheOptionsInAnOrderOfTheirOwn()
+    {
+        var (first, second) = (Questions.Select(q => q.ShownTo(1)).ToArray(), Questions.Select(q => q.ShownTo(2)).ToArray());
+        Assert.NotEqual(first.Select(q => q.Correct), second.Select(q => q.Correct));
+        foreach (var (stored, shown) in Questions.Zip(first))
+        {
+            Assert.Equal(stored.Options, shown.Options.Order(StringComparer.Ordinal));
+            Assert.Equal(stored.Options[stored.Correct], shown.Options[shown.Correct]);
+            Assert.Equal(shown.Options, (stored with { Options = [.. stored.Options.Reverse()], Correct = 3 - stored.Correct }).ShownTo(1).Options);
+        }
+    }
+
+    [Fact]
     public void EveryModuleRequiresReadingQuizAndPassingPractice()
     {
         ModuleStatus[] complete = [new("first", true, 70, 60), new("second", true, 80, 90)];
