@@ -1,0 +1,40 @@
+name: SonarQube
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  analysis:
+    name: Code analysis
+    # A pull request from a fork has no access to the token.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      DOTNET_NOLOGO: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The history of each line tells new code from old code.
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: "10.0.x"
+          cache: true
+          cache-dependency-path: "**/packages.lock.json"
+      - run: dotnet tool restore
+      - run: dotnet restore --locked-mode
+      - name: Begin the analysis
+        run: >-
+          dotnet sonarscanner begin
+          /o:andrew543210
+          /k:Andrew543210_dotnet-react-sharpmind-learningplatform
+          /s:"$GITHUB_WORKSPACE/SonarQube.Analysis.xml"
+          /d:sonar.token="$SONAR_TOKEN"
+      - run: dotnet build --no-restore -c Release
+      - run: dotnet test --no-build -c Release --settings tests/SharpMind.Api.Tests/coverage.runsettings --collect "XPlat Code Coverage" --results-directory backend-results
+      - name: Send the results and wait for the quality gate
+        run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
