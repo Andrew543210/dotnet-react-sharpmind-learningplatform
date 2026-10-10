@@ -3,8 +3,8 @@
   <Property Name="sonar.host.url">https://sonarcloud.io</Property>
   <Property Name="sonar.qualitygate.wait">true</Property>
 
-  <!-- Written by tools, not by hand. -->
-  <Property Name="sonar.exclusions">backend-results/**,**/*lock.json</Property>
+  <!-- Written by tools, not by hand, and the texts of the courses, which are content rather than code. -->
+  <Property Name="sonar.exclusions">backend-results/**,**/*lock.json,src/SharpMind.Api/Content/**</Property>
 
   <Property Name="sonar.cs.cobertura.reportsPaths">backend-results/**/coverage.cobertura.xml</Property>
 </SonarQubeAnalysisProperties>
