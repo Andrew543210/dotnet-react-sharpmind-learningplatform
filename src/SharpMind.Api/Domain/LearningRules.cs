@@ -8,6 +8,7 @@ public static class LearningRules
     public const int QuizCooldownSeconds = 60;
     public const int ModuleAttemptsPerDay = 10;
     public const int FinalAttemptsPerDay = 5;
+    public const int QuestionsPerTest = 10;
     public const int OptionsPerQuestion = 4;
 
     public static int PassScore(string assessmentKey) => assessmentKey == Curriculum.FinalKey ? FinalPass : ModulePass;
