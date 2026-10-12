@@ -53,6 +53,27 @@ public sealed record Curriculum(string[] Outcomes, string Prerequisites, CourseM
         return null;
     }
 
+    // A published course also needs every part filled in: full lessons and the exact number of questions per test.
+    public string? Validate()
+    {
+        if (CheckDraft() is { } limits) return limits;
+        if (Outcomes.Length < 2 || Outcomes.Any(string.IsNullOrWhiteSpace) || string.IsNullOrWhiteSpace(Prerequisites))
+            return "Укажіть передумови та від 2 до 12 результатів навчання.";
+        if (Modules.Length < 2) return "Курс повинен містити від 2 до 20 модулів.";
+        if (Modules.Any(m => string.IsNullOrWhiteSpace(m.Title) || string.IsNullOrWhiteSpace(m.Lesson) || m.Lesson.Length < 1200
+            || string.IsNullOrWhiteSpace(m.Practice) || m.Practice.Length < 300))
+            return "Кожному модулю потрібні унікальний ключ, назва, повний урок і практична робота з критеріями.";
+        foreach (var questions in Tests)
+        {
+            if (questions.Length != LearningRules.QuestionsPerTest) return $"Кожен тест має містити рівно {LearningRules.QuestionsPerTest} питань.";
+            if (questions.Any(q => string.IsNullOrWhiteSpace(q.Text) || string.IsNullOrWhiteSpace(q.Explanation)
+                || q.Options.Any(string.IsNullOrWhiteSpace) || q.Options.Distinct().Count() != LearningRules.OptionsPerQuestion))
+                return $"Питання потребує {LearningRules.OptionsPerQuestion} різних відповідей, правильної відповіді та пояснення.";
+            if (questions.Select(q => q.Text).Distinct().Count() != questions.Length) return "Питання в тесті не можуть повторюватися.";
+        }
+        return null;
+    }
+
     private static bool FitsModule(CourseModule m) => m is { Title: not null, Lesson: not null, Practice: not null, Questions: not null }
         && IsModuleKey(m.Key) && m.Key != FinalKey && m.Title.Length <= 160 && m.Minutes is >= 20 and <= 1200
         && m.Lesson.Length <= 40000 && m.Practice.Length <= 12000;

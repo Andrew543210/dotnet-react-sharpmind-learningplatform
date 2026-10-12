@@ -13,6 +13,9 @@ public sealed class CurriculumTests
     private const string Incomplete = "Неповна структура";
     private const string Structure = "некоректну структуру";
     private const string QuestionLimits = "Питання потребує тексту";
+    private const string Goals = "передумови";
+    private const string ModuleParts = "Кожному модулю потрібні";
+    private const string Answers = "4 різних відповідей";
 
     private static Curriculum Module(Func<CourseModule, CourseModule> change) =>
         Valid with { Modules = [change(Valid.Modules[0]), .. Valid.Modules[1..]] };
@@ -60,6 +63,21 @@ public sealed class CurriculumTests
         ["a long option"] = (() => Question(q => q with { Options = ["a", "b", "c", new string('d', 1001)] }), QuestionLimits),
         ["an answer below the options"] = (() => Question(q => q with { Correct = -1 }), QuestionLimits),
         ["an answer above the options"] = (() => Question(q => q with { Correct = 4 }), QuestionLimits),
+        ["one outcome"] = (() => Valid with { Outcomes = ["Outcome"] }, Goals),
+        ["a blank outcome"] = (() => Valid with { Outcomes = ["Outcome", " "] }, Goals),
+        ["blank prerequisites"] = (() => Valid with { Prerequisites = " " }, Goals),
+        ["one module"] = (() => Valid with { Modules = Valid.Modules[..1] }, "від 2 до 20 модулів"),
+        ["a blank title"] = (() => Module(m => m with { Title = " " }), ModuleParts),
+        ["a short lesson"] = (() => Module(m => m with { Lesson = new string('a', 1199) }), ModuleParts),
+        ["a blank practice"] = (() => Module(m => m with { Practice = " " }), ModuleParts),
+        ["a short practice"] = (() => Module(m => m with { Practice = new string('a', 299) }), ModuleParts),
+        ["nine module questions"] = (() => Module(m => m with { Questions = m.Questions[..9] }), "рівно 10"),
+        ["nine final questions"] = (() => Final(Valid.FinalQuestions[..9]), "рівно 10"),
+        ["a blank question"] = (() => Question(q => q with { Text = " " }), Answers),
+        ["a blank explanation"] = (() => Question(q => q with { Explanation = " " }), Answers),
+        ["a blank option"] = (() => Question(q => q with { Options = ["a", "b", "c", " "] }), Answers),
+        ["repeated options"] = (() => Question(q => q with { Options = ["a", "b", "c", "a"] }), Answers),
+        ["a repeated question"] = (() => Final([Valid.FinalQuestions[0], .. Valid.FinalQuestions[1..].Select(q => q with { Text = Valid.FinalQuestions[0].Text })]), "не можуть повторюватися"),
     };
 
     public static TheoryData<string> Names() => [.. Cases.Keys];
@@ -68,15 +86,16 @@ public sealed class CurriculumTests
     public void EachBrokenRuleIsNamed(string name)
     {
         var (build, message) = Cases[name];
-        Assert.Contains(message, build().CheckDraft());
+        Assert.Contains(message, build().Validate());
     }
 
     [Fact]
     public void ADraftMayBeUnfinishedButNotOverTheLimits()
     {
-        Assert.Null(Valid.CheckDraft());
+        Assert.Null(Valid.Validate());
         var draft = Valid with { Outcomes = [], Prerequisites = "", Modules = [Valid.Modules[0] with { Lesson = "", Practice = "", Questions = [] }], FinalQuestions = [] };
         Assert.Null(draft.CheckDraft());
+        Assert.NotNull(draft.Validate());
         Assert.NotNull((draft with { Prerequisites = new string('a', 2001) }).CheckDraft());
     }
 
