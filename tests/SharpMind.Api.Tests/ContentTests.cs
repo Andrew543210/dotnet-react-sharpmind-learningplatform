@@ -7,8 +7,9 @@ namespace SharpMind.Api.Tests;
 public sealed class ContentTests
 {
     [Fact]
-    public void EveryProgrammeContainsSubstantialLessonsAndTenQuestionAssessments()
+    public void TenCompleteProgrammesContainSubstantialLessonsAndTenQuestionAssessments()
     {
+        Assert.Equal(10, Courses().Count());
         foreach (var course in Courses())
         {
             Assert.Null(course.Content.Validate());
