@@ -8,3 +8,24 @@ public sealed class AppUser : IdentityUser
     public string Role { get; set; } = AppRoles.Student;
     public bool IsDisabled { get; set; }
 }
+
+public sealed class Course
+{
+    public int Id { get; set; }
+    public string Slug { get; set; } = "";
+    public string Title { get; set; } = "";
+    public string Description { get; set; } = "";
+    public string Topic { get; set; } = CourseTopics.Programming;
+    public string Level { get; set; } = CourseLevels.Beginner;
+    public string MentorId { get; set; } = "";
+    public AppUser Mentor { get; set; } = null!;
+    public string CurriculumJson { get; private set; } = "{}";
+    public bool IsPublished { get; set; }
+    public bool IsArchived { get; set; }
+    public int Version { get; set; } = 1;
+
+    public void SetCurriculum(Curriculum content)
+    {
+        CurriculumJson = content.ToJson();
+    }
+}
