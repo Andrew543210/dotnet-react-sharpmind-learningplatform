@@ -8,6 +8,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
 {
     public DbSet<Course> Courses => Set<Course>();
     public DbSet<Enrollment> Enrollments => Set<Enrollment>();
+    public DbSet<LessonCompletion> LessonCompletions => Set<LessonCompletion>();
+    public DbSet<QuizAttempt> QuizAttempts => Set<QuizAttempt>();
+    public DbSet<Submission> Submissions => Set<Submission>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -39,6 +42,29 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.Property(x => x.Status).HasMaxLength(20);
             e.Property(x => x.DecisionReason).HasMaxLength(1000);
             e.ToTable(t => t.HasCheckConstraint("CK_Enrollment_Status", OneOf("Status", EnrollmentStatus.All)));
+        });
+        builder.Entity<LessonCompletion>(e =>
+        {
+            e.HasIndex(x => new { x.EnrollmentId, x.ModuleKey }).IsUnique();
+            e.Property(x => x.ModuleKey).HasMaxLength(60);
+        });
+        builder.Entity<QuizAttempt>(e =>
+        {
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.HasIndex(x => new { x.EnrollmentId, x.AssessmentKey, x.SubmittedAt });
+            e.Property(x => x.AssessmentKey).HasMaxLength(60);
+            e.Property(x => x.AnswersJson).HasColumnType("jsonb");
+            e.ToTable(t => t.HasCheckConstraint("CK_Quiz_Score", "\"Score\" BETWEEN 0 AND 100"));
+        });
+        builder.Entity<Submission>(e =>
+        {
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.HasIndex(x => new { x.EnrollmentId, x.ModuleKey, x.SubmittedAt });
+            e.Property(x => x.ModuleKey).HasMaxLength(60);
+            e.Property(x => x.Answer).HasMaxLength(20000);
+            e.Property(x => x.Feedback).HasMaxLength(3000);
+            e.Property(x => x.RubricJson).HasColumnType("jsonb");
+            e.ToTable(t => t.HasCheckConstraint("CK_Submission_Grade", "\"Grade\" IS NULL OR \"Grade\" BETWEEN 0 AND 100"));
         });
     }
 

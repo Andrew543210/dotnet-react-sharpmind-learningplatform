@@ -41,3 +41,36 @@ public sealed class Enrollment
     public string DecisionReason { get; set; } = "";
     public DateTime RequestedAt { get; set; }
 }
+
+public sealed class LessonCompletion
+{
+    public int Id { get; set; }
+    public int EnrollmentId { get; set; }
+    public Enrollment Enrollment { get; set; } = null!;
+    public string ModuleKey { get; set; } = "";
+}
+
+public sealed class QuizAttempt
+{
+    public Guid Id { get; set; }
+    public int EnrollmentId { get; set; }
+    public Enrollment Enrollment { get; set; } = null!;
+    public string AssessmentKey { get; set; } = "";
+    public string AnswersJson { get; set; } = "{}";
+    public int Score { get; set; }
+    public DateTime SubmittedAt { get; set; }
+}
+
+public sealed class Submission
+{
+    public Guid Id { get; set; }
+    public int EnrollmentId { get; set; }
+    public Enrollment Enrollment { get; set; } = null!;
+    public string ModuleKey { get; set; } = "";
+    public string Answer { get; set; } = "";
+    public int? Grade { get; set; }
+    public string Feedback { get; set; } = "";
+    public string RubricJson { get; set; } = "[]";
+    public DateTime SubmittedAt { get; set; }
+    public DateTime? GradedAt { get; set; }
+}
