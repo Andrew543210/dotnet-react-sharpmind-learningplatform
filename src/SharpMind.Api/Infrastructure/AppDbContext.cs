@@ -7,6 +7,7 @@ namespace SharpMind.Api.Infrastructure;
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUserContext<AppUser>(options)
 {
     public DbSet<Course> Courses => Set<Course>();
+    public DbSet<Enrollment> Enrollments => Set<Enrollment>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -29,6 +30,15 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.Property(x => x.CurriculumJson).HasColumnType("jsonb");
             e.Property(x => x.Version).IsConcurrencyToken();
             e.HasOne(x => x.Mentor).WithMany().HasForeignKey(x => x.MentorId).OnDelete(DeleteBehavior.Restrict);
+        });
+        builder.Entity<Enrollment>(e =>
+        {
+            e.HasIndex(x => new { x.CourseId, x.StudentId }).IsUnique();
+            e.HasOne(x => x.Course).WithMany().HasForeignKey(x => x.CourseId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Student).WithMany().HasForeignKey(x => x.StudentId).OnDelete(DeleteBehavior.Restrict);
+            e.Property(x => x.Status).HasMaxLength(20);
+            e.Property(x => x.DecisionReason).HasMaxLength(1000);
+            e.ToTable(t => t.HasCheckConstraint("CK_Enrollment_Status", OneOf("Status", EnrollmentStatus.All)));
         });
     }
 
