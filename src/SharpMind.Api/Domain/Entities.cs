@@ -74,3 +74,15 @@ public sealed class Submission
     public DateTime SubmittedAt { get; set; }
     public DateTime? GradedAt { get; set; }
 }
+
+public sealed class Certificate
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public int EnrollmentId { get; set; }
+    public Enrollment Enrollment { get; set; } = null!;
+    public string FullName { get; set; } = "";
+    public string CourseTitle { get; set; } = "";
+    public string MentorName { get; set; } = "";
+    public int FinalScore { get; set; }
+    public DateTime IssuedAt { get; set; }
+}

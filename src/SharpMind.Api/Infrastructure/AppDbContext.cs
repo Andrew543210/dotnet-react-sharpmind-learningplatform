@@ -11,6 +11,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<LessonCompletion> LessonCompletions => Set<LessonCompletion>();
     public DbSet<QuizAttempt> QuizAttempts => Set<QuizAttempt>();
     public DbSet<Submission> Submissions => Set<Submission>();
+    public DbSet<Certificate> Certificates => Set<Certificate>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -65,6 +66,13 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.Property(x => x.Feedback).HasMaxLength(3000);
             e.Property(x => x.RubricJson).HasColumnType("jsonb");
             e.ToTable(t => t.HasCheckConstraint("CK_Submission_Grade", "\"Grade\" IS NULL OR \"Grade\" BETWEEN 0 AND 100"));
+        });
+        builder.Entity<Certificate>(e =>
+        {
+            e.HasIndex(x => x.EnrollmentId).IsUnique();
+            e.Property(x => x.FullName).HasMaxLength(120);
+            e.Property(x => x.CourseTitle).HasMaxLength(160);
+            e.Property(x => x.MentorName).HasMaxLength(120);
         });
     }
 
