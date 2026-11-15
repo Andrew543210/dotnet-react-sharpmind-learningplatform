@@ -86,3 +86,15 @@ public sealed class Certificate
     public int FinalScore { get; set; }
     public DateTime IssuedAt { get; set; }
 }
+
+public sealed class SupportTicket
+{
+    public Guid Id { get; set; }
+    public string UserId { get; set; } = "";
+    public AppUser User { get; set; } = null!;
+    public string Subject { get; set; } = "";
+    public string Message { get; set; } = "";
+    public string Reply { get; set; } = "";
+    public DateTime CreatedAt { get; set; }
+    public DateTime? ResolvedAt { get; set; }
+}

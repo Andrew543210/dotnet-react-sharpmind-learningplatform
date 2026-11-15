@@ -12,6 +12,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<QuizAttempt> QuizAttempts => Set<QuizAttempt>();
     public DbSet<Submission> Submissions => Set<Submission>();
     public DbSet<Certificate> Certificates => Set<Certificate>();
+    public DbSet<SupportTicket> SupportTickets => Set<SupportTicket>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -73,6 +74,14 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.Property(x => x.FullName).HasMaxLength(120);
             e.Property(x => x.CourseTitle).HasMaxLength(160);
             e.Property(x => x.MentorName).HasMaxLength(120);
+        });
+        builder.Entity<SupportTicket>(e =>
+        {
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Subject).HasMaxLength(120);
+            e.Property(x => x.Message).HasMaxLength(4000);
+            e.Property(x => x.Reply).HasMaxLength(4000);
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
         });
     }
 
