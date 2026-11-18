@@ -1,0 +1,20 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = true
+
+[*.cs]
+indent_size = 4
+
+[src/SharpMind.Api/Infrastructure/Migrations/*.cs]
+generated_code = true
+
+# Fixture helpers are called through the fixture instance, and an expected array in an assertion is built once.
+[tests/**.cs]
+dotnet_diagnostic.CA1822.severity = none
+dotnet_diagnostic.CA1861.severity = none
