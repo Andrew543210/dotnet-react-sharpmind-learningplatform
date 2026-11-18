@@ -13,3 +13,6 @@ indent_size = 4
 csharp_style_namespace_declarations = file_scoped
 dotnet_diagnostic.IDE0005.severity = warning
 dotnet_diagnostic.IDE0161.severity = warning
+
+[src/SharpMind.Api/Infrastructure/Migrations/*.cs]
+generated_code = true
