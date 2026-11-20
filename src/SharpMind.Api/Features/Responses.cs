@@ -9,6 +9,8 @@ public sealed record CreatedGuid(Guid Id);
 
 public sealed record CsrfToken(string? Token);
 public sealed record UserProfile(string Id, string FullName, string? Email, string Role);
+public sealed record UserAccount(string Id, string FullName, string? Email, string Role, bool IsDisabled);
+public sealed record MentorOption(string Id, string FullName);
 
 public sealed record CourseCard(int Id, string Slug, string Title, string Description, string Topic, string Level,
     string MentorName, int ModuleCount, int Minutes, bool IsPublished, bool IsArchived, int Version);
@@ -44,3 +46,11 @@ public sealed record QuizPage(string Key, int PassScore, int DailyAttempts, int 
 public sealed record AnswerReview(string Id, string Text, int Selected, int Correct, string[] Options, string Explanation);
 public sealed record QuizResult(int Score, bool Passed, IReadOnlyList<AnswerReview> Feedback);
 public sealed record CertificateView(Guid Id, string FullName, string CourseTitle, string MentorName, int FinalScore, DateTime IssuedAt);
+
+public sealed record StaffCourse(int Id, string Title, bool IsPublished, bool IsArchived, int Version, string MentorName,
+    int Students, int Pending, int Certificates);
+public sealed record EditableCourse(int Id, string Slug, string Title, string Description, string Topic, string Level,
+    bool IsPublished, bool IsArchived, int Version, string MentorId, Curriculum Content, bool ContentLocked);
+public sealed record StaffEnrollment(int Id, int CourseId, string CourseTitle, string StudentName, string Status, string DecisionReason, DateTime RequestedAt);
+public sealed record StaffSubmission(Guid Id, string ModuleKey, string Answer, int? Grade, string Feedback, int[] Rubric, DateTime SubmittedAt,
+    int CourseId, string CourseTitle, string StudentName);
