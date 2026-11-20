@@ -20,6 +20,9 @@ public sealed class Course
     public string MentorId { get; set; } = "";
     public AppUser Mentor { get; set; } = null!;
     public string CurriculumJson { get; private set; } = "{}";
+    // Stored next to the programme so catalog cards need neither the jsonb column nor a JSON parse.
+    public int ModuleCount { get; private set; }
+    public int Minutes { get; private set; }
     public bool IsPublished { get; set; }
     public bool IsArchived { get; set; }
     public int Version { get; set; } = 1;
@@ -27,6 +30,8 @@ public sealed class Course
     public void SetCurriculum(Curriculum content)
     {
         CurriculumJson = content.ToJson();
+        ModuleCount = content.Modules.Length;
+        Minutes = content.Modules.Sum(m => m.Minutes);
     }
 }
 
