@@ -21,7 +21,7 @@ public sealed class LearningRulesTests
     [Fact]
     public void MissingForeignAndOutOfRangeAnswersAreRejected()
     {
-        var answers = Questions.ToDictionary(q => q.Id, q => q.Correct);
+        var answers = Questions.Right();
         answers.Remove("q1");
         Assert.Null(LearningRules.Score(Questions, answers));
         answers["other"] = 0;

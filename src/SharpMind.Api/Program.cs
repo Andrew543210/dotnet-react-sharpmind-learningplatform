@@ -57,3 +57,5 @@ app.MapFallback("/api/{**path}", () => Results.Problem(statusCode: 404, title: "
 app.MapFallbackToFile("index.html", pageFiles).AllowAnonymous();
 await app.RunAsync();
 return 0;
+
+public partial class Program;
