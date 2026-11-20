@@ -19,6 +19,11 @@ builder.AddTrustedProxy();
 builder.Services.AddAppRateLimits(builder.Configuration);
 
 var app = builder.Build();
+if (DatabaseSetup.IsRequested(args))
+{
+    await DatabaseSetup.Run(app.Services, app.Configuration, app.Environment, args);
+    return 0;
+}
 // Does nothing unless a trusted proxy is configured.
 app.UseForwardedHeaders();
 if (!app.Environment.IsLocal())
