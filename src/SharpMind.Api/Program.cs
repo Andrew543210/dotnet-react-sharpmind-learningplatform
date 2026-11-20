@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using SharpMind.Api.Features;
 using SharpMind.Api.Infrastructure;
 
 if (args.Contains("--healthcheck")) return await Health.Probe();
@@ -13,6 +14,7 @@ builder.Services.AddControllers(o =>
     o.ModelMetadataDetailsProviders.Add(new ValidationMessages());
     o.ModelBindingMessageProvider.SetValueMustNotBeNullAccessor(name => $"Заповніть поле «{name}».");
 }).ConfigureApiBehaviorOptions(o => o.InvalidModelStateResponseFactory = ValidationMessages.Problem);
+builder.Services.AddScoped<LearningService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddProblemDetails();
 builder.AddTrustedProxy();
