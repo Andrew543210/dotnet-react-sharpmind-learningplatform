@@ -54,4 +54,5 @@ public sealed record EditableCourse(int Id, string Slug, string Title, string De
 public sealed record StaffEnrollment(int Id, int CourseId, string CourseTitle, string StudentName, string Status, string DecisionReason, DateTime RequestedAt);
 public sealed record StaffSubmission(Guid Id, string ModuleKey, string Answer, int? Grade, string Feedback, int[] Rubric, DateTime SubmittedAt,
     int CourseId, string CourseTitle, string StudentName);
+public sealed record UploadedMedia(Guid Id, string Title, string ContentType, long Length, string ModuleKey);
 public sealed record TicketView(Guid Id, string Subject, string Message, string Reply, DateTime CreatedAt, DateTime? ResolvedAt, string UserName);

@@ -9,6 +9,7 @@ builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 1_048_576);
 builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(
     builder.Configuration.GetConnectionString("Database") ?? throw new InvalidOperationException("Set ConnectionStrings__Database.")));
 builder.Services.AddSessions(builder.Configuration, builder.Environment);
+builder.Services.AddStorage(builder.Configuration, builder.Environment);
 builder.Services.AddControllers(o =>
 {
     o.ModelMetadataDetailsProviders.Add(new ValidationMessages());
