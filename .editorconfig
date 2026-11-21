@@ -17,6 +17,10 @@ dotnet_diagnostic.IDE0161.severity = warning
 [src/SharpMind.Api/Infrastructure/Migrations/*.cs]
 generated_code = true
 
+# A catch-all route answers every address in the same way, so its handler does not read the path.
+[src/SharpMind.Api/Features/*.cs]
+dotnet_diagnostic.ASP0018.severity = none
+
 # Fixture helpers are called through the fixture instance, an expected array in an assertion is built once, and a request
 # of a test ends with the test, so it takes no cancellation token.
 [tests/**.cs]
