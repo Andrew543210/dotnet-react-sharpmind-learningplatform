@@ -16,3 +16,10 @@ dotnet_diagnostic.IDE0161.severity = warning
 
 [src/SharpMind.Api/Infrastructure/Migrations/*.cs]
 generated_code = true
+
+# Fixture helpers are called through the fixture instance, an expected array in an assertion is built once, and a request
+# of a test ends with the test, so it takes no cancellation token.
+[tests/**.cs]
+dotnet_diagnostic.CA1822.severity = none
+dotnet_diagnostic.CA1861.severity = none
+dotnet_diagnostic.xUnit1051.severity = none

@@ -14,7 +14,19 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.7
+        env:
+          POSTGRES_DB: sharpmind
+          POSTGRES_USER: sharpmind
+          POSTGRES_PASSWORD: ci-only-disposable-database
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sharpmind"
+          --health-interval 5s --health-timeout 5s --health-retries 12
     env:
+      SHARPMIND_TEST_CONNECTION: Host=localhost;Port=5432;Database=sharpmind;Username=sharpmind;Password=ci-only-disposable-database
       DOTNET_NOLOGO: "true"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

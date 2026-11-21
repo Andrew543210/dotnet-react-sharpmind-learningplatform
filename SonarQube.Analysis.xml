@@ -7,4 +7,10 @@
   <Property Name="sonar.exclusions">**/Migrations/**,backend-results/**,**/*lock.json,src/SharpMind.Api/Content/**</Property>
 
   <Property Name="sonar.cs.cobertura.reportsPaths">backend-results/**/coverage.cobertura.xml</Property>
+
+  <!-- Rules that do not fit this project. -->
+  <Property Name="sonar.issue.ignore.multicriteria">fixture</Property>
+  <!-- Tests call every helper through the fixture, whether or not it reads the state of the fixture. -->
+  <Property Name="sonar.issue.ignore.multicriteria.fixture.ruleKey">csharpsquid:S2325</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.fixture.resourceKey">tests/**</Property>
 </SonarQubeAnalysisProperties>
