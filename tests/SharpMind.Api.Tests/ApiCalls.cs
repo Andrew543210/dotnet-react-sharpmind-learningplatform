@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -7,6 +8,8 @@ namespace SharpMind.Api.Tests;
 public static class ApiCalls
 {
     public static Task<JsonElement> Json(this HttpResponseMessage response) => response.Content.ReadFromJsonAsync<JsonElement>();
+
+    public static async Task<HttpStatusCode> Status(this Task<HttpResponseMessage> request) => (await request).StatusCode;
 
     public static string? Text(this JsonElement json, string name) => json.GetProperty(name).GetString();
 }
