@@ -13,5 +13,12 @@ public static class ApiCalls
 
     public static async Task<HttpStatusCode> Status(this Task<HttpResponseMessage> request) => (await request).StatusCode;
 
+    public static async Task<JsonElement> Succeeds(this Task<HttpResponseMessage> request)
+    {
+        var response = await request;
+        Assert.True(response.IsSuccessStatusCode, $"{response.StatusCode}: {await response.Content.ReadAsStringAsync()}");
+        return response.StatusCode == HttpStatusCode.NoContent ? default : await response.Json();
+    }
+
     public static string? Text(this JsonElement json, string name) => json.GetProperty(name).GetString();
 }

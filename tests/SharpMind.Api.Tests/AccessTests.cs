@@ -16,7 +16,7 @@ public sealed class AccessTests(ApiFixture f) : IClassFixture<ApiFixture>
             .Order(StringComparer.Ordinal).ToArray();
         Assert.Equal(new[]
         {
-            "ANY /api/{**path}", "GET /api/health/ready", "GET /api/auth/csrf", "GET /api/auth/me",
+            "ANY /api/{**path}", "GET /api/health/ready", "GET /api/auth/csrf", "GET /api/auth/me", "POST /api/auth/register",
         }.Order(StringComparer.Ordinal), open);
     }
 }

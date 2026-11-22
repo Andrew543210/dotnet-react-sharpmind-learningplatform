@@ -1,0 +1,25 @@
+using System.Net;
+
+namespace SharpMind.Api.Tests;
+
+public sealed class ValidationTests(ApiFixture f) : IClassFixture<ApiFixture>
+{
+    private static async Task<(string Title, string Errors)> Problem(HttpResponseMessage response)
+    {
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var body = await response.Json();
+        var errors = body.TryGetProperty("errors", out var e) ? string.Join(" ", e.EnumerateObject().SelectMany(p => p.Value.EnumerateArray().Select(x => x.GetString()))) : "";
+        return (body.Text("title")!, errors);
+    }
+
+    [Fact]
+    public async Task FieldErrorsNameTheFieldInUkrainian()
+    {
+        using var client = f.CreateClient();
+        var (_, errors) = await Problem(await f.Send(client, "/api/auth/register", new { email = "not-an-email", password = "short", fullName = "" }));
+        Assert.Contains("Укажіть правильну адресу пошти.", errors);
+        Assert.Contains("Поле «Пароль» має містити від 15 до 128 символів.", errors);
+        Assert.Contains("Заповніть поле «Повне ім’я».", errors);
+        Assert.DoesNotContain("field", errors, StringComparison.OrdinalIgnoreCase);
+    }
+}

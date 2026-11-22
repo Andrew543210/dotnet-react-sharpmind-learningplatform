@@ -1,0 +1,12 @@
+using System.ComponentModel.DataAnnotations;
+using static SharpMind.Api.Features.FieldErrors;
+
+namespace SharpMind.Api.Features;
+
+public sealed record RegisterRequest(
+    [Display(Name = "Пошта"), Required(ErrorMessage = Empty), EmailAddress(ErrorMessage = NotAnEmail), MaxLength(254, ErrorMessage = TooLong)]
+    string Email,
+    [Display(Name = "Пароль"), Required(ErrorMessage = Empty), StringLength(128, MinimumLength = 15, ErrorMessage = WrongLength)]
+    string Password,
+    [Display(Name = "Повне ім’я"), Required(ErrorMessage = Empty), StringLength(120, MinimumLength = 2, ErrorMessage = WrongLength)]
+    string FullName);

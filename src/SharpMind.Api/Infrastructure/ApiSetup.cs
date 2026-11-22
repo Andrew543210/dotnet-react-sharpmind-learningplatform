@@ -13,8 +13,19 @@ public static class ApiSetup
 
     public static IServiceCollection AddSessions(this IServiceCollection services, IHostEnvironment environment)
     {
-        services.AddIdentityCore<AppUser>().AddEntityFrameworkStores<AppDbContext>().AddSignInManager()
+        services.AddIdentityCore<AppUser>(o =>
+        {
+            o.User.RequireUniqueEmail = true;
+            // The e-mail is also the user name, and its form is already checked, so no letters are refused here.
+            o.User.AllowedUserNameCharacters = "";
+            o.Password.RequiredLength = 15;
+            o.Password.RequireDigit = false;
+            o.Password.RequireUppercase = false;
+            o.Password.RequireLowercase = false;
+            o.Password.RequireNonAlphanumeric = false;
+        }).AddEntityFrameworkStores<AppDbContext>().AddSignInManager()
             .AddClaimsPrincipalFactory<RoleClaimsFactory>();
+        services.Configure<PasswordHasherOptions>(o => o.IterationCount = 220_000);
         services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
         // Over HTTPS the __Host- prefix makes browsers refuse the cookie unless it is Secure, host-only and for the whole site.
         var (cookiePrefix, securePolicy) = environment.IsLocal() ? ("", CookieSecurePolicy.SameAsRequest) : ("__Host-", CookieSecurePolicy.Always);
@@ -48,7 +59,10 @@ public static class ApiSetup
     {
         services.AddExceptionHandler<FailureHandler>();
         services.Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
-        return services.AddProblemDetails();
+        return services.AddProblemDetails(o => o.CustomizeProblemDetails = ctx =>
+        {
+            if (ctx.ProblemDetails is HttpValidationProblemDetails) ctx.ProblemDetails.Title = "Перевірте заповнені поля.";
+        });
     }
 
     // Every API request that can change something must carry the token of this session.
