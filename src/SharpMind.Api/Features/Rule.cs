@@ -5,3 +5,8 @@ public sealed class RuleException(int status, string message) : Exception(messag
 {
     public int Status { get; } = status;
 }
+
+public static class Rule
+{
+    public static RuleException Missing() => new(404, "Запис не знайдено або доступ відсутній.");
+}

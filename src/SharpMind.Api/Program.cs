@@ -6,6 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 1_048_576);
 builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(
     builder.Configuration.GetConnectionString("Database") ?? throw new InvalidOperationException("Set ConnectionStrings__Database.")));
+builder.Services.AddSessions(builder.Environment);
 builder.Services.AddProblemResponses();
 
 var app = builder.Build();
@@ -15,6 +16,8 @@ if (DatabaseSetup.IsRequested(args))
     return 0;
 }
 app.UseExceptionHandler();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapApi();
 await app.RunAsync();
 return 0;

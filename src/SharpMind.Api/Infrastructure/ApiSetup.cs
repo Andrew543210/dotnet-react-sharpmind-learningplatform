@@ -1,9 +1,39 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using SharpMind.Api.Domain;
 using SharpMind.Api.Features;
 
 namespace SharpMind.Api.Infrastructure;
 
 public static class ApiSetup
 {
+    // Development and the test host run over plain HTTP on one machine; everything else is treated as public.
+    public static bool IsLocal(this IHostEnvironment environment) => environment.IsDevelopment() || environment.IsEnvironment("Testing");
+
+    public static IServiceCollection AddSessions(this IServiceCollection services, IHostEnvironment environment)
+    {
+        services.AddIdentityCore<AppUser>().AddEntityFrameworkStores<AppDbContext>().AddSignInManager()
+            .AddClaimsPrincipalFactory<RoleClaimsFactory>();
+        services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
+        // Over HTTPS the __Host- prefix makes browsers refuse the cookie unless it is Secure, host-only and for the whole site.
+        var (cookiePrefix, securePolicy) = environment.IsLocal() ? ("", CookieSecurePolicy.SameAsRequest) : ("__Host-", CookieSecurePolicy.Always);
+        services.ConfigureApplicationCookie(o =>
+        {
+            o.Cookie.Name = cookiePrefix + "SharpMind.Session";
+            o.Cookie.Path = "/";
+            o.Cookie.HttpOnly = true;
+            o.Cookie.SameSite = SameSiteMode.Lax;
+            o.Cookie.SecurePolicy = securePolicy;
+            o.ExpireTimeSpan = TimeSpan.FromHours(8);
+            o.SlidingExpiration = false;
+            o.Events.OnRedirectToLogin = ctx => Results.Problem(statusCode: 401, title: "Сесія завершилась. Увійдіть до облікового запису.").ExecuteAsync(ctx.HttpContext);
+            o.Events.OnRedirectToAccessDenied = ctx => Results.Problem(statusCode: 403, title: "Для цієї дії немає доступу.").ExecuteAsync(ctx.HttpContext);
+        });
+        // Every endpoint needs a session unless it says otherwise, so a new one is never public by accident.
+        services.AddAuthorizationBuilder().SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+        return services;
+    }
+
     // Failures leave the endpoints as exceptions, a request that cannot be read included, and one handler answers them all.
     public static IServiceCollection AddProblemResponses(this IServiceCollection services)
     {
