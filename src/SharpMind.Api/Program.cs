@@ -18,6 +18,7 @@ if (DatabaseSetup.IsRequested(args))
 app.UseExceptionHandler();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseCsrfProtection();
 app.MapApi();
 await app.RunAsync();
 return 0;

@@ -9,6 +9,8 @@ public static class ApiCalls
 {
     public static Task<JsonElement> Json(this HttpResponseMessage response) => response.Content.ReadFromJsonAsync<JsonElement>();
 
+    public static Task<JsonElement> GetJson(this HttpClient client, string path) => client.GetFromJsonAsync<JsonElement>(path);
+
     public static async Task<HttpStatusCode> Status(this Task<HttpResponseMessage> request) => (await request).StatusCode;
 
     public static string? Text(this JsonElement json, string name) => json.GetProperty(name).GetString();

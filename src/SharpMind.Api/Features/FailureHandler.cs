@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Diagnostics;
 using SharpMind.Api.Infrastructure;
 
@@ -13,6 +14,7 @@ public sealed class FailureHandler(ILogger<FailureHandler> logger) : IExceptionH
         var (status, title) = exception switch
         {
             RuleException refused => (refused.Status, refused.Message),
+            AntiforgeryValidationException => (400, "Оновіть сторінку та повторіть дію."),
             BadHttpRequestException { StatusCode: 413 } => (413, "Запит завеликий."),
             // The framework's own message is English and names types of the code.
             BadHttpRequestException unreadable => (unreadable.StatusCode, BadFormat),

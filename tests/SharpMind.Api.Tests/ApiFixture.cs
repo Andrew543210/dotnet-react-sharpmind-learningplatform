@@ -1,3 +1,4 @@
+using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -55,6 +56,15 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         await CreateDatabase(name);
         extraDatabases.Add(name);
         return new NpgsqlConnectionStringBuilder(connection) { Database = name }.ConnectionString;
+    }
+
+    public async Task<HttpResponseMessage> Send(HttpClient client, string path, object? body = null, HttpMethod? method = null)
+    {
+        var csrf = await client.GetJson("/api/auth/csrf");
+        var request = new HttpRequestMessage(method ?? HttpMethod.Post, path);
+        request.Headers.Add("X-CSRF-TOKEN", csrf.Text("token"));
+        if (body is not null) request.Content = body as HttpContent ?? JsonContent.Create(body);
+        return await client.SendAsync(request);
     }
 
     public override async ValueTask DisposeAsync()

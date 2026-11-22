@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using SharpMind.Api.Domain;
@@ -31,6 +32,14 @@ public static class ApiSetup
         });
         // Every endpoint needs a session unless it says otherwise, so a new one is never public by accident.
         services.AddAuthorizationBuilder().SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+        services.AddAntiforgery(o =>
+        {
+            o.HeaderName = "X-CSRF-TOKEN";
+            o.Cookie.Name = cookiePrefix + "SharpMind.Csrf";
+            o.Cookie.Path = "/";
+            o.Cookie.SameSite = SameSiteMode.Strict;
+            o.Cookie.SecurePolicy = securePolicy;
+        });
         return services;
     }
 
@@ -40,5 +49,19 @@ public static class ApiSetup
         services.AddExceptionHandler<FailureHandler>();
         services.Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
         return services.AddProblemDetails();
+    }
+
+    // Every API request that can change something must carry the token of this session.
+    public static WebApplication UseCsrfProtection(this WebApplication app)
+    {
+        app.Use(async (ctx, next) =>
+        {
+            var method = ctx.Request.Method;
+            var readOnly = HttpMethods.IsGet(method) || HttpMethods.IsHead(method) || HttpMethods.IsOptions(method);
+            if (!readOnly && ctx.Request.Path.StartsWithSegments("/api"))
+                await ctx.RequestServices.GetRequiredService<IAntiforgery>().ValidateRequestAsync(ctx);
+            await next();
+        });
+        return app;
     }
 }
