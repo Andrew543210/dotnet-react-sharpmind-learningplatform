@@ -43,6 +43,7 @@ public static class ApiSetup
             o.Events.OnRedirectToLogin = ctx => Results.Problem(statusCode: 401, title: "Сесія завершилась. Увійдіть до облікового запису.").ExecuteAsync(ctx.HttpContext);
             o.Events.OnRedirectToAccessDenied = ctx => Results.Problem(statusCode: 403, title: "Для цієї дії немає доступу.").ExecuteAsync(ctx.HttpContext);
         });
+        services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.Zero);
         // Every endpoint needs a session unless it says otherwise, so a new one is never public by accident.
         services.AddAuthorizationBuilder().SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
         services.AddAntiforgery(o =>

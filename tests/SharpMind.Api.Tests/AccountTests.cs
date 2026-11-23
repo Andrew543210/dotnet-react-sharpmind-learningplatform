@@ -26,4 +26,14 @@ public sealed class AccountTests(ApiFixture f) : IClassFixture<ApiFixture>
             Assert.Equal(email, profile.Text("email"));
         }
     }
+
+    [Fact]
+    public async Task SigningOutEndsEveryCopyOfTheSession()
+    {
+        await f.AddUser("two-devices");
+        using var laptop = await f.Login("two-devices");
+        using var phone = await f.Login("two-devices");
+        Assert.Equal(HttpStatusCode.NoContent, await f.Send(laptop, "/api/auth/logout").Status());
+        Assert.Equal(HttpStatusCode.NoContent, await phone.GetAsync("/api/auth/me").Status());
+    }
 }

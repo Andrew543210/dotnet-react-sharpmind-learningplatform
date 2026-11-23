@@ -20,6 +20,7 @@ public static class AuthEndpoints
         auth.MapGet("/me", Me).AllowAnonymous();
         auth.MapPost("/register", Register).AllowAnonymous();
         auth.MapPost("/login", Login).AllowAnonymous();
+        auth.MapPost("/logout", Logout);
     }
 
     private static CsrfToken Csrf(IAntiforgery antiforgery, HttpContext context) => new(antiforgery.GetAndStoreTokens(context).RequestToken);
@@ -57,6 +58,14 @@ public static class AuthEndpoints
         Require(result.Succeeded, SignInRefused, 401);
         await signIn.SignInAsync(user, isPersistent: false);
         return Profile(user);
+    }
+
+    private static async Task<NoContent> Logout(ClaimsPrincipal principal, UserManager<AppUser> users, SignInManager<AppUser> signIn)
+    {
+        // A new stamp ends every copy of this session, so a cookie left on a shared computer stops working too.
+        if (await users.GetUserAsync(principal) is { } user) await users.UpdateSecurityStampAsync(user);
+        await signIn.SignOutAsync();
+        return TypedResults.NoContent();
     }
 
     private static UserProfile Profile(AppUser u) => new(u.Id, u.FullName, u.Email, u.Role);
