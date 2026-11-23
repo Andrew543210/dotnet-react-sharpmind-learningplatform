@@ -1,9 +1,18 @@
 using System.Net;
+using System.Net.Http.Json;
 
 namespace SharpMind.Api.Tests;
 
 public sealed class ApiTests(ApiFixture f) : IClassFixture<ApiFixture>
 {
+    [Fact]
+    public async Task SigningInNeedsTheTokenOfThePage()
+    {
+        using var anonymous = f.CreateClient();
+        Assert.Equal(HttpStatusCode.BadRequest, (await anonymous.PostAsJsonAsync("/api/auth/login", new { email = "a@b.test", password = "wrong" })).StatusCode);
+        using var student = await f.Login("student");
+    }
+
     [Fact]
     public async Task UnknownApiAddressesAnswerWithAProblemInsteadOfThePage()
     {

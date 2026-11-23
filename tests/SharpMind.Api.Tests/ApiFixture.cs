@@ -1,9 +1,12 @@
+using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using SharpMind.Api.Domain;
 using SharpMind.Api.Infrastructure;
 
 namespace SharpMind.Api.Tests;
@@ -11,9 +14,11 @@ namespace SharpMind.Api.Tests;
 public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly string database = $"sharpmind_test_{Guid.NewGuid():N}";
+    private readonly string password = $"Test-{Guid.NewGuid():N}";
     private string connection = "";
     private string adminConnection = "";
     private readonly List<string> extraDatabases = [];
+    public string StudentId { get; private set; } = "";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) => builder.UseEnvironment("Testing")
         .UseSetting("ConnectionStrings:Database", connection);
@@ -27,6 +32,11 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         await CreateDatabase(database);
         connection = new NpgsqlConnectionStringBuilder(configured) { Database = database, IncludeErrorDetail = false }.ConnectionString;
         await Change(db => db.Database.MigrateAsync());
+        StudentId = await AddUser("student");
+        await AddUser("other");
+        await AddUser("mentor", AppRoles.Mentor);
+        await AddUser("foreignmentor", AppRoles.Mentor);
+        await AddUser("admin", AppRoles.Admin);
     }
 
     public async Task<T> Read<T>(Func<AppDbContext, Task<T>> read)
@@ -57,6 +67,26 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         extraDatabases.Add(name);
         return new NpgsqlConnectionStringBuilder(connection) { Database = name }.ConnectionString;
     }
+
+    // Every account signs in with the same password; tests that need a clean history add their own.
+    public async Task<string> AddUser(string name, string role = AppRoles.Student, string? fullName = null)
+    {
+        using var scope = Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+        var user = new AppUser { Email = $"{name}@test.invalid", UserName = $"{name}@test.invalid", FullName = fullName ?? $"Test {name}", Role = role };
+        Assert.True((await users.CreateAsync(user, password)).Succeeded);
+        return user.Id;
+    }
+
+    public async Task<HttpClient> Login(string name)
+    {
+        var client = CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        Assert.Equal(HttpStatusCode.OK, (await SignIn(client, name)).StatusCode);
+        return client;
+    }
+
+    public Task<HttpResponseMessage> SignIn(HttpClient client, string name) =>
+        Send(client, "/api/auth/login", new { email = $"{name}@test.invalid", password });
 
     public async Task<HttpResponseMessage> Send(HttpClient client, string path, object? body = null, HttpMethod? method = null)
     {

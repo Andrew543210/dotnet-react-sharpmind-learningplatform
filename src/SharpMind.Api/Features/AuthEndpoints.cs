@@ -9,12 +9,17 @@ namespace SharpMind.Api.Features;
 
 public static class AuthEndpoints
 {
+    private const string SignInRefused = "Невірні дані входу або вхід тимчасово недоступний.";
+    private static readonly AppUser TimingUser = new();
+    private static string? timingHash;
+
     public static void MapAuth(this IEndpointRouteBuilder api)
     {
         var auth = api.MapGroup("/auth");
         auth.MapGet("/csrf", Csrf).AllowAnonymous();
         auth.MapGet("/me", Me).AllowAnonymous();
         auth.MapPost("/register", Register).AllowAnonymous();
+        auth.MapPost("/login", Login).AllowAnonymous();
     }
 
     private static CsrfToken Csrf(IAntiforgery antiforgery, HttpContext context) => new(antiforgery.GetAndStoreTokens(context).RequestToken);
@@ -37,5 +42,28 @@ public static class AuthEndpoints
         return Profile(user);
     }
 
+    private static async Task<UserProfile> Login(LoginRequest request, UserManager<AppUser> users, SignInManager<AppUser> signIn)
+    {
+        var user = await users.FindByEmailAsync(request.Email.Trim());
+        if (user is null)
+        {
+            HashForTiming(users.PasswordHasher, request.Password);
+            throw new RuleException(401, SignInRefused);
+        }
+        var result = await signIn.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true);
+        // A blocked or locked account is refused before its password is checked; the same hashing work keeps the answer
+        // time equal to a wrong password, so it does not reveal that the account exists.
+        if (result.IsNotAllowed || result.IsLockedOut) HashForTiming(users.PasswordHasher, request.Password);
+        Require(result.Succeeded, SignInRefused, 401);
+        await signIn.SignInAsync(user, isPersistent: false);
+        return Profile(user);
+    }
+
     private static UserProfile Profile(AppUser u) => new(u.Id, u.FullName, u.Email, u.Role);
+
+    private static void HashForTiming(IPasswordHasher<AppUser> hasher, string password)
+    {
+        timingHash ??= hasher.HashPassword(TimingUser, Guid.NewGuid().ToString());
+        _ = hasher.VerifyHashedPassword(TimingUser, timingHash, password);
+    }
 }

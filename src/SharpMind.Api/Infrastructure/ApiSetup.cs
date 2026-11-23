@@ -23,6 +23,8 @@ public static class ApiSetup
             o.Password.RequireUppercase = false;
             o.Password.RequireLowercase = false;
             o.Password.RequireNonAlphanumeric = false;
+            o.Lockout.MaxFailedAccessAttempts = 5;
+            o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
         }).AddEntityFrameworkStores<AppDbContext>().AddSignInManager()
             .AddClaimsPrincipalFactory<RoleClaimsFactory>();
         services.Configure<PasswordHasherOptions>(o => o.IterationCount = 220_000);

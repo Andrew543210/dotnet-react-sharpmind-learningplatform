@@ -10,3 +10,9 @@ public sealed record RegisterRequest(
     string Password,
     [Display(Name = "Повне ім’я"), Required(ErrorMessage = Empty), StringLength(120, MinimumLength = 2, ErrorMessage = WrongLength)]
     string FullName);
+
+public sealed record LoginRequest(
+    [Display(Name = "Пошта"), Required(ErrorMessage = Empty), EmailAddress(ErrorMessage = NotAnEmail), MaxLength(254, ErrorMessage = TooLong)]
+    string Email,
+    [Display(Name = "Пароль"), Required(ErrorMessage = Empty), MaxLength(128, ErrorMessage = TooLong)]
+    string Password);
