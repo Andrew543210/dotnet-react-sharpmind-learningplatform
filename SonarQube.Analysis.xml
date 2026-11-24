@@ -9,8 +9,11 @@
   <Property Name="sonar.cs.cobertura.reportsPaths">backend-results/**/coverage.cobertura.xml</Property>
 
   <!-- Rules that do not fit this project. -->
-  <Property Name="sonar.issue.ignore.multicriteria">fixture</Property>
+  <Property Name="sonar.issue.ignore.multicriteria">fixture,logger</Property>
   <!-- Tests call every helper through the fixture, whether or not it reads the state of the fixture. -->
   <Property Name="sonar.issue.ignore.multicriteria.fixture.ruleKey">csharpsquid:S2325</Property>
   <Property Name="sonar.issue.ignore.multicriteria.fixture.resourceKey">tests/**</Property>
+  <!-- The base class of Identity asks for the logger of its own type. -->
+  <Property Name="sonar.issue.ignore.multicriteria.logger.ruleKey">csharpsquid:S6672</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.logger.resourceKey">**/AppSignInManager.cs</Property>
 </SonarQubeAnalysisProperties>
