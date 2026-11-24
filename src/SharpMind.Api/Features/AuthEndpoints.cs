@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using SharpMind.Api.Domain;
+using SharpMind.Api.Infrastructure;
 using static SharpMind.Api.Features.Rule;
 
 namespace SharpMind.Api.Features;
@@ -38,7 +39,7 @@ public static class AuthEndpoints
         var email = request.Email.Trim();
         var user = new AppUser { UserName = email, Email = email, FullName = request.FullName.Trim() };
         var result = await users.CreateAsync(user, request.Password);
-        Require(result.Succeeded, "Не вдалося зареєструватися. Перевірте дані або скористайтеся входом.");
+        Require(result.Succeeded, TooPredictable(result) ?? "Не вдалося зареєструватися. Перевірте дані або скористайтеся входом.");
         await signIn.SignInAsync(user, isPersistent: false);
         return Profile(user);
     }
@@ -69,6 +70,10 @@ public static class AuthEndpoints
     }
 
     private static UserProfile Profile(AppUser u) => new(u.Id, u.FullName, u.Email, u.Role);
+
+    // The only refusal with its own message: it says nothing about other accounts, and the person has to know what to change.
+    private static string? TooPredictable(IdentityResult result) =>
+        result.Errors.FirstOrDefault(e => e.Code == nameof(PasswordRules.TooPredictable))?.Description;
 
     private static void HashForTiming(IPasswordHasher<AppUser> hasher, string password)
     {

@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.EntityFrameworkCore;
+using SharpMind.Api.Infrastructure;
 
 namespace SharpMind.Api.Tests;
 
@@ -15,6 +16,19 @@ public sealed class AccountTests(ApiFixture f) : IClassFixture<ApiFixture>
         result.EnsureSuccessStatusCode();
         var profile = await result.Json();
         Assert.Equal("Student", profile.Text("role"));
+    }
+
+    [Fact]
+    public async Task APasswordThatIsGuessedFirstIsRefusedWithTheReason()
+    {
+        using var client = f.CreateClient();
+        foreach (var password in new[] { "aaaaaaaaaaaaaaa", "123456789012345", "Qwertyuiopasdfghjkl", "olena.kovalenko@test.invalid", "Олена Коваленко1", "SharpMind-2026!!" })
+        {
+            var refused = await f.Send(client, "/api/auth/register", new { email = "olena.kovalenko@test.invalid", password, fullName = "Олена Коваленко" });
+            Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+            Assert.Equal(PasswordRules.TooPredictable, (await refused.Json()).Text("title"));
+        }
+        await f.Send(client, "/api/auth/register", new { email = "olena.kovalenko@test.invalid", password = "Олена любить довгі прогулянки", fullName = "Олена Коваленко" }).Succeeds();
     }
 
     [Fact]

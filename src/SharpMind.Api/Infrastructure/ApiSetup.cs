@@ -26,7 +26,7 @@ public static class ApiSetup
             o.Lockout.MaxFailedAccessAttempts = 5;
             o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
         }).AddEntityFrameworkStores<AppDbContext>().AddSignInManager<AppSignInManager>()
-            .AddClaimsPrincipalFactory<RoleClaimsFactory>();
+            .AddClaimsPrincipalFactory<RoleClaimsFactory>().AddPasswordValidator<PasswordRules>();
         services.Configure<PasswordHasherOptions>(o => o.IterationCount = 220_000);
         services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
         // Over HTTPS the __Host- prefix makes browsers refuse the cookie unless it is Secure, host-only and for the whole site.

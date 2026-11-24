@@ -13,5 +13,6 @@
   </ItemGroup>
   <ItemGroup>
     <Content Update="Content/**/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Infrastructure/common-passwords.txt" LogicalName="common-passwords.txt" />
   </ItemGroup>
 </Project>
