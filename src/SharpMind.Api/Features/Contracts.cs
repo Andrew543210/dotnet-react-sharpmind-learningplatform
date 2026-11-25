@@ -16,3 +16,9 @@ public sealed record LoginRequest(
     string Email,
     [Display(Name = "Пароль"), Required(ErrorMessage = Empty), MaxLength(128, ErrorMessage = TooLong)]
     string Password);
+
+public sealed record PasswordRequest(
+    [Display(Name = "Поточний пароль"), Required(ErrorMessage = Empty), MaxLength(128, ErrorMessage = TooLong)]
+    string CurrentPassword,
+    [Display(Name = "Новий пароль"), Required(ErrorMessage = Empty), StringLength(128, MinimumLength = 15, ErrorMessage = WrongLength)]
+    string NewPassword);

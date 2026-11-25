@@ -61,4 +61,20 @@ public sealed class AccountTests(ApiFixture f) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.NoContent, await f.Send(laptop, "/api/auth/logout").Status());
         Assert.Equal(HttpStatusCode.NoContent, await phone.GetAsync("/api/auth/me").Status());
     }
+
+    [Fact]
+    public async Task ANewPasswordNeedsTheOldOneAndEndsTheOtherSessions()
+    {
+        using var laptop = f.CreateClient();
+        using var phone = f.CreateClient();
+        const string email = "new-password@test.invalid";
+        var (old, changed) = ($"Unique-{Guid.NewGuid():N}", $"Unique-{Guid.NewGuid():N}");
+        await f.Send(laptop, "/api/auth/register", new { email, password = old, fullName = "New Learner" }).Succeeds();
+        await f.Send(phone, "/api/auth/login", new { email, password = old }).Succeeds();
+        Assert.Equal(HttpStatusCode.BadRequest, await f.Send(laptop, "/api/auth/password", new { currentPassword = changed, newPassword = changed }).Status());
+        Assert.Equal(HttpStatusCode.NoContent, await f.Send(laptop, "/api/auth/password", new { currentPassword = old, newPassword = changed }).Status());
+        Assert.Equal(HttpStatusCode.OK, await laptop.GetAsync("/api/auth/me").Status());
+        Assert.Equal(HttpStatusCode.NoContent, await phone.GetAsync("/api/auth/me").Status());
+        Assert.Equal(HttpStatusCode.Unauthorized, await f.Send(phone, "/api/auth/login", new { email, password = old }).Status());
+    }
 }
