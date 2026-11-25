@@ -19,10 +19,10 @@ public static class AuthEndpoints
         var auth = api.MapGroup("/auth");
         auth.MapGet("/csrf", Csrf).AllowAnonymous();
         auth.MapGet("/me", Me).AllowAnonymous();
-        auth.MapPost("/register", Register).AllowAnonymous();
-        auth.MapPost("/login", Login).AllowAnonymous();
+        auth.MapPost("/register", Register).AllowAnonymous().RequireRateLimiting(RateLimits.Auth);
+        auth.MapPost("/login", Login).AllowAnonymous().RequireRateLimiting(RateLimits.Auth);
         auth.MapPost("/logout", Logout);
-        auth.MapPost("/password", ChangePassword);
+        auth.MapPost("/password", ChangePassword).RequireRateLimiting(RateLimits.Auth);
     }
 
     private static CsrfToken Csrf(IAntiforgery antiforgery, HttpContext context) => new(antiforgery.GetAndStoreTokens(context).RequestToken);

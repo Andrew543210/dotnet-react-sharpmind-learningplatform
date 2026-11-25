@@ -9,6 +9,7 @@ builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(
 builder.Services.AddSessions(builder.Environment);
 builder.Services.AddValidation();
 builder.Services.AddProblemResponses();
+builder.Services.AddAppRateLimits(builder.Configuration);
 
 var app = builder.Build();
 if (DatabaseSetup.IsRequested(args))
@@ -17,6 +18,8 @@ if (DatabaseSetup.IsRequested(args))
     return 0;
 }
 app.UseExceptionHandler();
+// A client over its limit is refused before its session costs a query.
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseCsrfProtection();
