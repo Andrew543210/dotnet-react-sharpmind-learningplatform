@@ -9,6 +9,7 @@ builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(
 builder.Services.AddSessions(builder.Environment);
 builder.Services.AddValidation();
 builder.Services.AddProblemResponses();
+builder.Services.AddHsts(o => o.MaxAge = TimeSpan.FromDays(365));
 builder.Services.AddAppRateLimits(builder.Configuration);
 
 var app = builder.Build();
@@ -17,8 +18,15 @@ if (DatabaseSetup.IsRequested(args))
     await DatabaseSetup.Run(app.Services, args);
     return 0;
 }
+if (!app.Environment.IsLocal())
+{
+    app.UseHsts();
+    app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments("/api/health"), branch => branch.UseHttpsRedirection());
+}
 app.UseSecurityHeaders();
 app.UseExceptionHandler();
+if (!app.Environment.IsLocal() && app.Configuration["AllowedHosts"] is null or "*")
+    app.Logger.AnyHostAllowed();
 // A client over its limit is refused before its session costs a query.
 app.UseRateLimiter();
 app.UseAuthentication();
