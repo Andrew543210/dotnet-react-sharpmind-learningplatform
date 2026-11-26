@@ -81,4 +81,25 @@ public static class ApiSetup
         });
         return app;
     }
+
+    // Set as the response starts, because the exception handler clears the headers of a failed request.
+    public static WebApplication UseSecurityHeaders(this WebApplication app)
+    {
+        app.Use((ctx, next) =>
+        {
+            ctx.Response.OnStarting(() =>
+            {
+                var headers = ctx.Response.Headers;
+                headers.XContentTypeOptions = "nosniff";
+                headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+                headers.ContentSecurityPolicy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+                headers["Cross-Origin-Opener-Policy"] = "same-origin";
+                headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+                if (ctx.Request.Path.StartsWithSegments("/api")) headers.CacheControl = "no-store";
+                return Task.CompletedTask;
+            });
+            return next();
+        });
+        return app;
+    }
 }

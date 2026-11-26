@@ -17,6 +17,7 @@ if (DatabaseSetup.IsRequested(args))
     await DatabaseSetup.Run(app.Services, args);
     return 0;
 }
+app.UseSecurityHeaders();
 app.UseExceptionHandler();
 // A client over its limit is refused before its session costs a query.
 app.UseRateLimiter();
