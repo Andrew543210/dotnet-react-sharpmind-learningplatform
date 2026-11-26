@@ -1,5 +1,7 @@
+using System.Net;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using SharpMind.Api.Domain;
 using SharpMind.Api.Features;
@@ -66,6 +68,23 @@ public static class ApiSetup
         {
             if (ctx.ProblemDetails is HttpValidationProblemDetails) ctx.ProblemDetails.Title = "Перевірте заповнені поля.";
         });
+    }
+
+    // Client addresses and the scheme are taken only from the one proxy named in the configuration.
+    public static WebApplicationBuilder AddTrustedProxy(this WebApplicationBuilder builder)
+    {
+        var address = builder.Configuration["ReverseProxy:Address"];
+        if (string.IsNullOrWhiteSpace(address)) return builder;
+        if (!IPAddress.TryParse(address, out var proxy)) throw new InvalidOperationException("ReverseProxy__Address must be the trusted proxy IP address.");
+        builder.Services.Configure<ForwardedHeadersOptions>(o =>
+        {
+            o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            o.KnownIPNetworks.Clear();
+            o.KnownProxies.Clear();
+            o.KnownProxies.Add(proxy);
+            o.ForwardLimit = 1;
+        });
+        return builder;
     }
 
     // Every API request that can change something must carry the token of this session.

@@ -10,6 +10,7 @@ builder.Services.AddSessions(builder.Environment);
 builder.Services.AddValidation();
 builder.Services.AddProblemResponses();
 builder.Services.AddHsts(o => o.MaxAge = TimeSpan.FromDays(365));
+builder.AddTrustedProxy();
 builder.Services.AddAppRateLimits(builder.Configuration);
 
 var app = builder.Build();
@@ -18,6 +19,8 @@ if (DatabaseSetup.IsRequested(args))
     await DatabaseSetup.Run(app.Services, args);
     return 0;
 }
+// Does nothing unless a trusted proxy is configured.
+app.UseForwardedHeaders();
 if (!app.Environment.IsLocal())
 {
     app.UseHsts();
