@@ -13,6 +13,7 @@
 *.db
 *.db-*
 *.log
+data/
 .DS_Store
 Thumbs.db
 backend-results/

@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using SharpMind.Api.Domain;
@@ -13,8 +14,13 @@ public static class ApiSetup
     // Development and the test host run over plain HTTP on one machine; everything else is treated as public.
     public static bool IsLocal(this IHostEnvironment environment) => environment.IsDevelopment() || environment.IsEnvironment("Testing");
 
-    public static IServiceCollection AddSessions(this IServiceCollection services, IHostEnvironment environment)
+    public static IServiceCollection AddSessions(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
+        // Session and CSRF cookies are encrypted with these keys, so they must survive a restart outside local runs.
+        var protection = services.AddDataProtection().SetApplicationName("SharpMind");
+        var keyPath = configuration["DataProtection:KeyPath"];
+        if (!string.IsNullOrWhiteSpace(keyPath)) protection.PersistKeysToFileSystem(new DirectoryInfo(keyPath));
+        else if (Storage.NeedsDurablePaths(environment)) throw new InvalidOperationException("Set DataProtection__KeyPath to a durable, access-restricted directory.");
         services.AddIdentityCore<AppUser>(o =>
         {
             o.User.RequireUniqueEmail = true;

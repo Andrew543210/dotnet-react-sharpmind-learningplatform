@@ -6,7 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 1_048_576);
 builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(
     builder.Configuration.GetConnectionString("Database") ?? throw new InvalidOperationException("Set ConnectionStrings__Database.")));
-builder.Services.AddSessions(builder.Environment);
+builder.Services.AddSessions(builder.Configuration, builder.Environment);
 builder.Services.AddValidation();
 builder.Services.AddProblemResponses();
 builder.Services.AddHsts(o => o.MaxAge = TimeSpan.FromDays(365));
