@@ -16,7 +16,7 @@ public static class AuthEndpoints
 
     public static void MapAuth(this IEndpointRouteBuilder api)
     {
-        var auth = api.MapGroup("/auth");
+        var auth = api.MapGroup("/auth").WithTags("Accounts");
         auth.MapGet("/csrf", Csrf).AllowAnonymous();
         auth.MapGet("/me", Me).AllowAnonymous();
         auth.MapPost("/register", Register).AllowAnonymous().RequireRateLimiting(RateLimits.Auth);

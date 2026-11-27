@@ -9,6 +9,7 @@ builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(
 builder.Services.AddSessions(builder.Configuration, builder.Environment);
 builder.Services.AddValidation();
 builder.Services.AddProblemResponses();
+builder.Services.AddOpenApi();
 builder.Services.AddHsts(o => o.MaxAge = TimeSpan.FromDays(365));
 builder.AddTrustedProxy();
 builder.Services.AddAppRateLimits(builder.Configuration);
@@ -36,5 +37,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseCsrfProtection();
 app.MapApi();
+// The description of the API is for its developers: /openapi/v1.json.
+if (app.Environment.IsDevelopment()) app.MapOpenApi().AllowAnonymous();
 await app.RunAsync();
 return 0;
