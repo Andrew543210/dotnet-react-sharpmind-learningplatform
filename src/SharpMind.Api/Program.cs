@@ -17,7 +17,7 @@ builder.Services.AddAppRateLimits(builder.Configuration);
 var app = builder.Build();
 if (DatabaseSetup.IsRequested(args))
 {
-    await DatabaseSetup.Run(app.Services, args);
+    await DatabaseSetup.Run(app.Services, app.Configuration, args);
     return 0;
 }
 // Does nothing unless a trusted proxy is configured.
