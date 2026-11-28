@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,6 +12,7 @@ namespace SharpMind.Api.Tests;
 public sealed class SetupTests(ApiFixture f) : IClassFixture<ApiFixture>
 {
     private const string Password = "a-long-demo-password-1";
+    private static readonly string ContentDirectory = Path.Combine(AppContext.BaseDirectory, "Content");
     private sealed class Site(IServiceProvider services, IAsyncDisposable app) : IAsyncDisposable
     {
         public Task Run(Dictionary<string, string?> settings, params string[] args) => RunIn("Testing", settings, args);
@@ -26,6 +28,13 @@ public sealed class SetupTests(ApiFixture f) : IClassFixture<ApiFixture>
         {
             using var scope = services.CreateScope();
             return await read(scope.ServiceProvider.GetRequiredService<AppDbContext>());
+        }
+
+        public async Task AddUser(string email, string role)
+        {
+            using var scope = services.CreateScope();
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+            Assert.True((await users.CreateAsync(new AppUser { UserName = email, Email = email, FullName = email, Role = role }, Password)).Succeeded);
         }
 
         public ValueTask DisposeAsync() => app.DisposeAsync();
@@ -75,17 +84,49 @@ public sealed class SetupTests(ApiFixture f) : IClassFixture<ApiFixture>
     }
 
     [Fact]
-    public async Task DemoAccountsAreAddedOnce()
+    public async Task DemoDataGivesEachTopicItsMentorAndARepeatChangesNothing()
     {
         var site = await EmptySite();
         await using var _ = site;
         Assert.Contains("Production", (await Refused(() => site.RunIn("Production", new() { ["Demo:Password"] = Password }, "--seed-demo"))).Message);
         Assert.Contains("Demo__Password", (await Refused(() => site.Run([], "--seed-demo"))).Message);
 
-        Dictionary<string, string?> settings = new() { ["Demo:Password"] = Password };
-        await site.Run(settings, "--seed-demo");
-        await site.Run(settings, "--seed-demo");
+        Dictionary<string, string?> settings = new() { ["Demo:Password"] = Password, ["Content:Directory"] = ContentDirectory };
+        await site.Run(settings, "--seed-demo", "--seed-content");
+        await site.Run(settings, "--seed-demo", "--seed-content");
 
         Assert.Equal(6, await site.Read(db => db.Users.CountAsync()));
+        var owners = await site.Read(db => db.Courses.Select(c => new { c.Topic, c.Mentor.Email, c.IsPublished }).ToListAsync());
+        Assert.Equal(Directory.GetFiles(ContentDirectory, "*.json").Length, owners.Count);
+        Assert.All(owners, c => Assert.True(c.IsPublished));
+        Assert.All(owners.Where(c => c.Topic == "DevOps"), c => Assert.Equal("mentor4@demo.sharpmind.test", c.Email));
+        Assert.All(owners.Where(c => c.Topic == "Programming"), c => Assert.Equal("mentor@demo.sharpmind.test", c.Email));
+    }
+
+    [Fact]
+    public async Task ContentIsImportedOnlyForActiveStaffAndOnlyWhenEveryFileIsValid()
+    {
+        var site = await EmptySite();
+        await using var _ = site;
+        var directory = Directory.CreateTempSubdirectory("sharpmind-content-").FullName;
+        Dictionary<string, string?> settings = new() { ["Content:MentorEmail"] = "author@test.invalid", ["Content:Directory"] = directory };
+        Assert.Contains("Content__MentorEmail", (await Refused(() => site.Run(settings, "--seed-content"))).Message);
+        await site.AddUser("author@test.invalid", AppRoles.Student);
+        Assert.Contains("active staff", (await Refused(() => site.Run(settings, "--seed-content"))).Message);
+
+        settings["Content:MentorEmail"] = "mentor@test.invalid";
+        await site.AddUser("mentor@test.invalid", AppRoles.Mentor);
+        var valid = Path.Combine(ContentDirectory, "react-state-forms.json");
+        File.Copy(valid, Path.Combine(directory, "a.json"));
+        await File.WriteAllTextAsync(Path.Combine(directory, "b.json"), "null");
+        Assert.Contains("Invalid course file", (await Refused(() => site.Run(settings, "--seed-content"))).Message);
+        await File.WriteAllTextAsync(Path.Combine(directory, "b.json"), (await File.ReadAllTextAsync(valid)).Replace("\"Beginner\"", "\"Expert\""));
+        Assert.StartsWith("b.json:", (await Refused(() => site.Run(settings, "--seed-content"))).Message);
+        Assert.Equal(0, await site.Read(db => db.Courses.CountAsync()));
+
+        File.Delete(Path.Combine(directory, "b.json"));
+        await site.Run(settings, "--seed-content");
+        Assert.Equal("mentor@test.invalid", await site.Read(db => db.Courses.Select(c => c.Mentor.Email).SingleAsync()));
+        Directory.Delete(directory, true);
     }
 }

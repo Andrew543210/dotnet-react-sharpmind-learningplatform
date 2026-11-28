@@ -6,6 +6,8 @@ public static class AppRoles
     public const string Mentor = "Mentor";
     public const string Admin = "Admin";
     public static readonly string[] All = [Student, Mentor, Admin];
+    public static readonly string[] Staff = [Mentor, Admin];
+    public static bool IsStaff(string role) => Staff.Contains(role);
 }
 
 public static class EnrollmentStatus

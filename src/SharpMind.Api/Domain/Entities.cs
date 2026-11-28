@@ -11,6 +11,7 @@ public sealed class AppUser : IdentityUser
 
 public sealed class Course
 {
+    public const string SlugPattern = @"\A[a-z0-9]+(?:-[a-z0-9]+)*\z";
     public int Id { get; set; }
     public string Slug { get; set; } = "";
     public string Title { get; set; } = "";

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SharpMind.Api.Domain;
@@ -6,8 +7,8 @@ namespace SharpMind.Api.Infrastructure;
 
 public sealed class DatabaseSetup(AppDbContext db, UserManager<AppUser> users, IConfiguration config, IHostEnvironment environment)
 {
-    private const string Migrate = "--migrate", BootstrapAdmin = "--bootstrap-admin", SeedDemo = "--seed-demo";
-    private static readonly string[] Commands = [Migrate, SeedDemo, BootstrapAdmin];
+    private const string Migrate = "--migrate", BootstrapAdmin = "--bootstrap-admin", SeedDemo = "--seed-demo", SeedContent = "--seed-content";
+    private static readonly string[] Commands = [Migrate, SeedDemo, SeedContent, BootstrapAdmin];
 
     private const string DefaultMentor = "mentor@demo.sharpmind.test";
     private static readonly Dictionary<string, string> DemoMentorOfTopic = new()
@@ -42,6 +43,7 @@ public sealed class DatabaseSetup(AppDbContext db, UserManager<AppUser> users, I
         if (args.Contains(Migrate)) await db.Database.MigrateAsync();
         if (args.Contains(BootstrapAdmin)) await setup.CreateFirstAdmin();
         if (args.Contains(SeedDemo)) await setup.CreateDemoAccounts();
+        if (args.Contains(SeedContent)) await setup.ImportCourses(shareAmongDemoMentors: args.Contains(SeedDemo));
     }
 
     private async Task CreateFirstAdmin()
@@ -62,6 +64,31 @@ public sealed class DatabaseSetup(AppDbContext db, UserManager<AppUser> users, I
         var password = Required("Demo:Password");
         foreach (var (email, name, role) in DemoAccounts)
             if (await users.FindByEmailAsync(email) is null) await CreateUser(email, name, role, password);
+    }
+
+    private async Task ImportCourses(bool shareAmongDemoMentors)
+    {
+        var mentor = await users.FindByEmailAsync(config["Content:MentorEmail"] ?? DefaultMentor)
+            ?? throw new InvalidOperationException("Create a mentor and set Content__MentorEmail before importing content.");
+        if (!AppRoles.IsStaff(mentor.Role) || mentor.IsDisabled) throw new InvalidOperationException("Content mentor must be active staff.");
+        var directory = config["Content:Directory"] ?? Path.Combine(environment.ContentRootPath, "Content");
+        foreach (var file in Directory.GetFiles(directory, "*.json").Order(StringComparer.Ordinal))
+        {
+            var name = Path.GetFileName(file);
+            var seed = JsonSerializer.Deserialize<CourseSeed>(await File.ReadAllTextAsync(file), Curriculum.JsonOptions)
+                ?? throw new InvalidOperationException("Invalid course file.");
+            if (seed.Error() is { } error) throw new InvalidOperationException($"{name}: {error}");
+            if (await db.Courses.AnyAsync(c => c.Slug == seed.Slug))
+            {
+                Console.WriteLine($"Skipped {name}: course {seed.Slug} already exists and is not overwritten.");
+                continue;
+            }
+            var owner = shareAmongDemoMentors && DemoMentorOfTopic.TryGetValue(seed.Topic, out var email)
+                ? await users.FindByEmailAsync(email) ?? throw new InvalidOperationException("Missing demo mentor.")
+                : mentor;
+            db.Courses.Add(seed.ToCourse(owner.Id));
+        }
+        await db.SaveChangesAsync();
     }
 
     // Compose passes a setting that is not in .env as an empty text.
