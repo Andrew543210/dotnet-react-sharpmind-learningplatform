@@ -17,7 +17,7 @@ public static class CourseEndpoints
     }
 
     private static Task<PagedList<CourseCard>> Catalog(AppDbContext db, CancellationToken aborted,
-        string? search = null, string? topic = null, string? level = null, int page = 1)
+        string? search = null, string? topic = null, string? level = null, string sort = "title", int page = 1)
     {
         Require((search?.Length ?? 0) <= TextSearch.MaxLength, "Невірні параметри пошуку.");
         var query = db.Courses.Where(Course.IsPublic);
@@ -28,8 +28,18 @@ public static class CourseEndpoints
         }
         if (!string.IsNullOrEmpty(topic)) query = query.Where(c => c.Topic == topic);
         if (!string.IsNullOrEmpty(level)) query = query.Where(c => c.Level == level);
-        return query.OrderBy(c => c.Title).ThenBy(c => c.Id).Select(CardSelector).ToPage(page, aborted, CatalogPageSize);
+        return Sorted(db, query, sort).Select(CardSelector).ToPage(page, aborted, CatalogPageSize);
     }
+
+    // The id ends every order, so courses with the same title or popularity keep one place across pages.
+    private static IQueryable<Course> Sorted(AppDbContext db, IQueryable<Course> courses, string sort) => sort switch
+    {
+        "title" => courses.OrderBy(c => c.Title).ThenBy(c => c.Id),
+        "newest" => courses.OrderByDescending(c => c.Id),
+        "popular" => courses.OrderByDescending(c => db.Enrollments.Count(e => e.CourseId == c.Id && e.Status == EnrollmentStatus.Approved))
+            .ThenBy(c => c.Title).ThenBy(c => c.Id),
+        _ => throw new RuleException(400, "Невірні параметри пошуку.")
+    };
 
     // One projection serves the catalog, the course page and the dashboard, so a card never loads the programme.
     private static readonly Expression<Func<Course, CourseCard>> CardSelector = c => new CourseCard(c.Id, c.Slug, c.Title,

@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -19,6 +20,23 @@ public sealed class IntegrityTests(ApiFixture f) : IClassFixture<ApiFixture>
         Assert.Equal(f.Content.Modules.Length, card.Number("moduleCount"));
         Assert.Equal(f.Content.Modules.Sum(m => m.Minutes), card.Number("minutes"));
         Assert.Equal("Test foreignmentor", card.Text("mentorName"));
+    }
+
+    [Fact]
+    public async Task CatalogPagesAreStableWhenTitlesRepeatAndRejectUnknownSorts()
+    {
+        for (var i = 0; i < 30; i++)
+            await f.AddCourse(new Course { Slug = $"twin-course-{i:D2}", Title = "Twin catalog course", Description = "Same title on purpose.", MentorId = f.MentorId, IsPublished = true });
+        using var anonymous = f.CreateClient();
+        foreach (var sort in new[] { "title", "popular" })
+        {
+            var ids = new List<int>();
+            for (var page = 1; page <= 3; page++)
+                ids.AddRange((await anonymous.GetJson($"/api/courses?search=Twin%20catalog&sort={sort}&page={page}"))
+                    .Items().Select(x => x.Number("id")));
+            Assert.Equal(30, ids.Distinct().Count());
+        }
+        Assert.Equal(HttpStatusCode.BadRequest, await anonymous.GetAsync("/api/courses?sort=cheapest").Status());
     }
 
     [Fact]
