@@ -24,4 +24,12 @@ public sealed class ApiTests(ApiFixture f) : IClassFixture<ApiFixture>
             Assert.Equal("Адресу API не знайдено.", (await response.Json()).Text("title"));
         }
     }
+
+    [Fact]
+    public async Task PagesReadTheRulesTheServerApplies()
+    {
+        var rules = await f.CreateClient().GetJson("/api/courses/rules");
+        Assert.Equal("""{"modulePass":70,"practicePass":60,"finalPass":80,"questionsPerTest":10,"moduleAttemptsPerDay":10,"finalAttemptsPerDay":5,"cooldownSeconds":60,"rubric":{"correctness":40,"reasoning":25,"testing":25,"clarity":10}}""",
+            rules.GetRawText());
+    }
 }

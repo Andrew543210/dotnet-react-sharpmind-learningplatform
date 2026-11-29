@@ -14,6 +14,7 @@ public static class CourseEndpoints
     {
         var courses = api.MapGroup("/courses").WithTags("Courses");
         courses.MapGet("", Catalog).AllowAnonymous();
+        courses.MapGet("/rules", () => LearningRules.Public).AllowAnonymous();
     }
 
     private static Task<PagedList<CourseCard>> Catalog(AppDbContext db, CancellationToken aborted,
