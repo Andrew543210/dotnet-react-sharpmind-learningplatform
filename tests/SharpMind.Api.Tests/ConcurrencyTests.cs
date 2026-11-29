@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 
 namespace SharpMind.Api.Tests;
@@ -27,5 +29,19 @@ public sealed class ConcurrencyTests(ApiFixture f) : IClassFixture<ApiFixture>
         var ids = await Task.WhenAll(answers.Select(async a => (await a.Json()).Number("id")));
         Assert.Single(ids.Distinct());
         Assert.Equal(1, await f.Read(db => db.Enrollments.CountAsync(e => e.StudentId == id)));
+    }
+
+    [Fact]
+    public async Task OpposingDecisionsLeaveTheFirstOneStanding()
+    {
+        using var student = (await NewStudent("burst-decision")).Student;
+        using var mentor = await f.Login("mentor");
+        var enrollment = (await (await f.Send(student, $"/api/courses/{f.CourseId}/enroll")).Content.ReadFromJsonAsync<JsonElement>()).Number("id");
+        var answers = await Together(i => f.Send(mentor, $"/api/staff/enrollments/{enrollment}/decision",
+            i % 2 == 0 ? new { status = "Approved", reason = "" } : new { status = "Rejected", reason = "Курс уже заповнений цього разу." }));
+        var status = await f.Read(db => db.Enrollments.Where(e => e.Id == enrollment).Select(e => e.Status).SingleAsync());
+        // Requests that asked for the stored decision repeat it; the opposite ones are refused.
+        for (var i = 0; i < Burst; i++)
+            Assert.Equal((i % 2 == 0) == (status == "Approved") ? HttpStatusCode.NoContent : HttpStatusCode.Conflict, answers[i].StatusCode);
     }
 }

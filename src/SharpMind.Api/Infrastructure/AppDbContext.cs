@@ -98,6 +98,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
 
     private static string OneOf(string column, string[] values) => $"\"{column}\" IN ({string.Join(",", values.Select(v => $"'{v}'"))})";
 
+    // Every mutation for a learner takes the same row lock. This serializes retries,
+    // grading and certificate issuance without a distributed lock or lost updates.
+    public Task<Enrollment?> LockEnrollment(int courseId, string userId) => InTransaction(Enrollments
+        .FromSqlInterpolated($"SELECT * FROM \"Enrollments\" WHERE \"CourseId\" = {courseId} AND \"StudentId\" = {userId} FOR UPDATE"))
+        .SingleOrDefaultAsync();
     public Task<Course?> LockCourse(int id) => InTransaction(Courses
         .FromSqlInterpolated($"SELECT * FROM \"Courses\" WHERE \"Id\" = {id} FOR UPDATE")).SingleOrDefaultAsync();
 

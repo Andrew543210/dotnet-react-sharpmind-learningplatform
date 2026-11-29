@@ -21,5 +21,8 @@ public sealed class ValidationTests(ApiFixture f) : IClassFixture<ApiFixture>
         Assert.Contains("Поле «Пароль» має містити від 15 до 128 символів.", errors);
         Assert.Contains("Заповніть поле «Повне ім’я».", errors);
         Assert.DoesNotContain("field", errors, StringComparison.OrdinalIgnoreCase);
+        using var mentor = await f.Login("mentor");
+        var enrollment = await f.Send(mentor, "/api/staff/enrollments/1/decision", new { status = "Approved" });
+        Assert.Contains("«Причина»", (await Problem(enrollment)).Errors);
     }
 }

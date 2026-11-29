@@ -68,5 +68,6 @@ public sealed class IntegrityTests(ApiFixture f) : IClassFixture<ApiFixture>
         using var scope = f.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         await Assert.ThrowsAsync<InvalidOperationException>(() => db.LockCourse(1));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => db.LockEnrollment(1, "student"));
     }
 }

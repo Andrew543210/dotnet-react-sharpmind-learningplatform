@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using SharpMind.Api.Domain;
 using static SharpMind.Api.Features.FieldErrors;
 
 namespace SharpMind.Api.Features;
@@ -22,3 +23,9 @@ public sealed record PasswordRequest(
     string CurrentPassword,
     [Display(Name = "Новий пароль"), Required(ErrorMessage = Empty), StringLength(128, MinimumLength = 15, ErrorMessage = WrongLength)]
     string NewPassword);
+
+public sealed record EnrollmentDecision(
+    [Display(Name = "Рішення"), Required(ErrorMessage = Empty), AllowedValues(EnrollmentStatus.Approved, EnrollmentStatus.Rejected, ErrorMessage = NotAllowed)]
+    string Status,
+    [Display(Name = "Причина"), Required(AllowEmptyStrings = true, ErrorMessage = Empty), MaxLength(1000, ErrorMessage = TooLong)]
+    string Reason);
