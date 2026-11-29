@@ -2,3 +2,6 @@ namespace SharpMind.Api.Features;
 
 public sealed record CsrfToken(string? Token);
 public sealed record UserProfile(string Id, string FullName, string? Email, string Role);
+
+public sealed record CourseCard(int Id, string Slug, string Title, string Description, string Topic, string Level,
+    string MentorName, int ModuleCount, int Minutes, bool IsPublished, bool IsArchived, int Version);

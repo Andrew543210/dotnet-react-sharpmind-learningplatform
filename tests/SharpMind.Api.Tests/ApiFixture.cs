@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -18,6 +19,10 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
     private string connection = "";
     private string adminConnection = "";
     private readonly List<string> extraDatabases = [];
+    public Curriculum Content { get; private set; } = null!;
+    public int CourseId { get; private set; }
+    public int OtherCourseId { get; private set; }
+    public string MentorId { get; private set; } = "";
     public string StudentId { get; private set; } = "";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) => builder.UseEnvironment("Testing")
@@ -34,9 +39,15 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         await Change(db => db.Database.MigrateAsync());
         StudentId = await AddUser("student");
         await AddUser("other");
-        await AddUser("mentor", AppRoles.Mentor);
-        await AddUser("foreignmentor", AppRoles.Mentor);
+        MentorId = await AddUser("mentor", AppRoles.Mentor);
+        var foreignMentorId = await AddUser("foreignmentor", AppRoles.Mentor);
         await AddUser("admin", AppRoles.Admin);
+
+        var file = Path.Combine(AppContext.BaseDirectory, "Content", "react-state-forms.json");
+        var seed = JsonSerializer.Deserialize<CourseSeed>(await File.ReadAllTextAsync(file), Curriculum.JsonOptions)!;
+        Content = seed.Content;
+        CourseId = await AddCourse(new Course { Slug = "test-react", Title = seed.Title, Description = seed.Description, MentorId = MentorId, IsPublished = true });
+        OtherCourseId = await AddCourse(new Course { Slug = "other-react", Title = "Another course", Description = seed.Description, MentorId = foreignMentorId, IsPublished = true });
     }
 
     public async Task<T> Read<T>(Func<AppDbContext, Task<T>> read)
@@ -50,6 +61,20 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         await change(db);
         return await db.SaveChangesAsync();
     });
+
+    public Task Store(params IEnumerable<object> rows) => Change(db =>
+    {
+        db.AddRange(rows);
+        return Task.CompletedTask;
+    });
+
+    // Stores a course with the full test programme.
+    public async Task<int> AddCourse(Course course)
+    {
+        course.SetCurriculum(Content);
+        await Store(course);
+        return course.Id;
+    }
 
     private async Task CreateDatabase(string name)
     {

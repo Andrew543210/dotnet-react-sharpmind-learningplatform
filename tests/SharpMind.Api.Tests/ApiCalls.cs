@@ -20,5 +20,9 @@ public static class ApiCalls
         return response.StatusCode == HttpStatusCode.NoContent ? default : await response.Json();
     }
 
+    public static int Number(this JsonElement json, string name) => json.GetProperty(name).GetInt32();
+
     public static string? Text(this JsonElement json, string name) => json.GetProperty(name).GetString();
+
+    public static JsonElement[] Items(this JsonElement page) => [.. page.GetProperty("items").EnumerateArray()];
 }

@@ -1,0 +1,46 @@
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using SharpMind.Api.Domain;
+using SharpMind.Api.Infrastructure;
+
+namespace SharpMind.Api.Tests;
+
+public sealed class IntegrityTests(ApiFixture f) : IClassFixture<ApiFixture>
+{
+    [Fact]
+    public async Task CatalogCardsSummariseTheStoredProgramme()
+    {
+        using var anonymous = f.CreateClient();
+        var catalog = await anonymous.GetJson("/api/courses?search=Another%20course");
+        var card = Assert.Single(catalog.Items());
+        Assert.Equal(f.Content.Modules.Length, card.Number("moduleCount"));
+        Assert.Equal(f.Content.Modules.Sum(m => m.Minutes), card.Number("minutes"));
+        Assert.Equal("Test foreignmentor", card.Text("mentorName"));
+    }
+
+    [Fact]
+    public async Task ContentImportAppliesTheStudioRulesAndKeepsExistingCourses()
+    {
+        var environment = f.Services.GetRequiredService<IHostEnvironment>();
+        var directory = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"sharpmind-seed-{Guid.NewGuid():N}")).FullName;
+        try
+        {
+            var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Content:Directory"] = directory,
+                ["Content:MentorEmail"] = "mentor@test.invalid"
+            }).Build();
+            var seed = new CourseSeed("test-react", "Changed title", "A description that is long enough for the rules.", "Programming", "Beginner", f.Content);
+            await File.WriteAllTextAsync(Path.Combine(directory, "existing.json"), JsonSerializer.Serialize(seed, Curriculum.JsonOptions));
+            await DatabaseSetup.Run(f.Services, config, environment, ["--seed-content"]);
+            Assert.NotEqual("Changed title", await f.Read(db => db.Courses.Where(c => c.Slug == "test-react").Select(c => c.Title).SingleAsync()));
+            await File.WriteAllTextAsync(Path.Combine(directory, "unknown-topic.json"), JsonSerializer.Serialize(seed with { Slug = "unknown-topic", Topic = "Cooking" }, Curriculum.JsonOptions));
+            var error = await Assert.ThrowsAsync<InvalidOperationException>(() => DatabaseSetup.Run(f.Services, config, environment, ["--seed-content"]));
+            Assert.Contains("unknown-topic.json: topic", error.Message);
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+}

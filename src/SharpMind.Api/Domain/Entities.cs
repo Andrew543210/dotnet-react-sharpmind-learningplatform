@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.AspNetCore.Identity;
 
 namespace SharpMind.Api.Domain;
@@ -12,6 +13,8 @@ public sealed class AppUser : IdentityUser
 public sealed class Course
 {
     public const string SlugPattern = @"\A[a-z0-9]+(?:-[a-z0-9]+)*\z";
+    // What the catalog and search engines see; drafts and archived courses open only for their people.
+    public static readonly Expression<Func<Course, bool>> IsPublic = c => c.IsPublished && !c.IsArchived;
     public int Id { get; set; }
     public string Slug { get; set; } = "";
     public string Title { get; set; } = "";
