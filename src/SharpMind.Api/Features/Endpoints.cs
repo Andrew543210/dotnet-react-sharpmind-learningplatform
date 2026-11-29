@@ -15,4 +15,7 @@ public static class Endpoints
         // Unknown addresses answer as API errors too.
         api.MapFallback("/{**path}", () => Results.Problem(statusCode: 404, title: "Адресу API не знайдено.")).AllowAnonymous();
     }
+
+    public static TBuilder RequireRole<TBuilder>(this TBuilder builder, params string[] roles) where TBuilder : IEndpointConventionBuilder =>
+        builder.RequireAuthorization(policy => policy.RequireRole(roles));
 }

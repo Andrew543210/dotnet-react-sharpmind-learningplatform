@@ -10,6 +10,7 @@ builder.Services.AddSessions(builder.Configuration, builder.Environment);
 builder.Services.AddValidation();
 builder.Services.AddProblemResponses();
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHsts(o => o.MaxAge = TimeSpan.FromDays(365));
 builder.AddTrustedProxy();
 builder.Services.AddAppRateLimits(builder.Configuration);

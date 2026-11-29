@@ -61,4 +61,12 @@ public sealed class IntegrityTests(ApiFixture f) : IClassFixture<ApiFixture>
         }
         finally { Directory.Delete(directory, true); }
     }
+
+    [Fact]
+    public async Task RowLocksRefuseToRunOutsideATransaction()
+    {
+        using var scope = f.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => db.LockCourse(1));
+    }
 }

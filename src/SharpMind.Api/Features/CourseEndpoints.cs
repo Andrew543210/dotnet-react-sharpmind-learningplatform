@@ -15,6 +15,7 @@ public static class CourseEndpoints
         var courses = api.MapGroup("/courses").WithTags("Courses");
         courses.MapGet("", Catalog).AllowAnonymous();
         courses.MapGet("/rules", () => LearningRules.Public).AllowAnonymous();
+        courses.MapPost("/{id:int}/enroll", Enroll).RequireRole(AppRoles.Student);
     }
 
     private static Task<PagedList<CourseCard>> Catalog(AppDbContext db, CancellationToken aborted,
@@ -41,6 +42,28 @@ public static class CourseEndpoints
             .ThenBy(c => c.Title).ThenBy(c => c.Id),
         _ => throw new RuleException(400, "Невірні параметри пошуку.")
     };
+
+    private static async Task<EnrollmentCreated> Enroll(int id, CurrentUser me, AppDbContext db, TimeProvider clock)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var course = await db.LockCourse(id) ?? throw Missing();
+        Require(course.IsPublished && !course.IsArchived, "Курс більше не приймає заявки.", 409);
+        var enrollment = await db.Enrollments.SingleOrDefaultAsync(e => e.CourseId == id && e.StudentId == me.Id);
+        if (enrollment is null)
+        {
+            enrollment = new Enrollment { CourseId = id, StudentId = me.Id, RequestedAt = clock.UtcNow() };
+            db.Enrollments.Add(enrollment);
+        }
+        else if (enrollment.Status == EnrollmentStatus.Rejected)
+        {
+            enrollment.Status = EnrollmentStatus.Pending;
+            enrollment.DecisionReason = "";
+            enrollment.RequestedAt = clock.UtcNow();
+        }
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return new(enrollment.Id, enrollment.Status);
+    }
 
     // One projection serves the catalog, the course page and the dashboard, so a card never loads the programme.
     private static readonly Expression<Func<Course, CourseCard>> CardSelector = c => new CourseCard(c.Id, c.Slug, c.Title,

@@ -97,4 +97,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     }
 
     private static string OneOf(string column, string[] values) => $"\"{column}\" IN ({string.Join(",", values.Select(v => $"'{v}'"))})";
+
+    public Task<Course?> LockCourse(int id) => InTransaction(Courses
+        .FromSqlInterpolated($"SELECT * FROM \"Courses\" WHERE \"Id\" = {id} FOR UPDATE")).SingleOrDefaultAsync();
+
+    // Without a transaction the row lock ends with the statement itself, so the caller would believe it holds a lock it does not.
+    private T InTransaction<T>(T query) => Database.CurrentTransaction is not null ? query
+        : throw new InvalidOperationException("Row locks need an open transaction.");
 }
