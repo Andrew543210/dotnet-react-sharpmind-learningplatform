@@ -20,5 +20,9 @@ public sealed record AttemptSummary(Guid Id, string AssessmentKey, int Score, Da
 public sealed record SubmissionSummary(Guid Id, string ModuleKey, string Answer, int? Grade, string Feedback, int[] Rubric, DateTime SubmittedAt);
 public sealed record LearningStatus(ModuleStatus[] Modules, int FinalScore, bool FinalUnlocked, bool CanCertify,
     int Progress, Guid? CertificateId, AttemptSummary[] Attempts, SubmissionSummary[] Submissions);
+public sealed record CourseReference(int Id, string Title);
+// The outline and rules let the lesson page render from one request instead of also loading course details.
+public sealed record ModulePage(string Key, string Title, string Lesson, string Practice, CourseReference Course,
+    IEnumerable<ModuleOutline> Modules, PassRules Rules, LearningStatus Status);
 
 public sealed record StaffEnrollment(int Id, int CourseId, string CourseTitle, string StudentName, string Status, string DecisionReason, DateTime RequestedAt);

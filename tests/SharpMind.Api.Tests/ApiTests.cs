@@ -11,6 +11,7 @@ public sealed class ApiTests(ApiFixture f) : IClassFixture<ApiFixture>
         using var anonymous = f.CreateClient();
         Assert.Equal(HttpStatusCode.BadRequest, (await anonymous.PostAsJsonAsync("/api/auth/login", new { email = "a@b.test", password = "wrong" })).StatusCode);
         using var student = await f.Login("student");
+        Assert.Equal(HttpStatusCode.NotFound, await student.GetAsync($"/api/learning/{f.OtherCourseId}/modules/state").Status());
     }
 
     [Fact]

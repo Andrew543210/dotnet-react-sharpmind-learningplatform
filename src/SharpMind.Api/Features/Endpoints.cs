@@ -11,6 +11,7 @@ public static class Endpoints
         var api = app.MapGroup("/api");
         api.MapAuth();
         api.MapCourses();
+        api.MapLearning();
         api.MapStaff();
         api.MapGet("/health/ready", Health.Ready).AllowAnonymous().ExcludeFromDescription();
         // Unknown addresses answer as API errors too.
