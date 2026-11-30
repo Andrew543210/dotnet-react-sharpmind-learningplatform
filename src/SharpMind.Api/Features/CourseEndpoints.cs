@@ -15,6 +15,7 @@ public static class CourseEndpoints
         var courses = api.MapGroup("/courses").WithTags("Courses");
         courses.MapGet("", Catalog).AllowAnonymous();
         courses.MapGet("/rules", () => LearningRules.Public).AllowAnonymous();
+        courses.MapGet("/{id:int}", Details).AllowAnonymous();
         courses.MapPost("/{id:int}/enroll", Enroll).RequireRole(AppRoles.Student);
     }
 
@@ -42,6 +43,20 @@ public static class CourseEndpoints
             .ThenBy(c => c.Title).ThenBy(c => c.Id),
         _ => throw new RuleException(400, "Невірні параметри пошуку.")
     };
+
+    private static async Task<CourseDetails> Details(int id, CurrentUser me, AppDbContext db, LearningService learning, CancellationToken aborted)
+    {
+        var course = await db.Courses.Where(c => c.Id == id).Select(c => new { c.MentorId, c.CurriculumJson }).SingleOrDefaultAsync(aborted) ?? throw Missing();
+        var card = await db.Courses.Where(c => c.Id == id).Select(CardSelector).SingleAsync(aborted);
+        var enrollment = await db.Enrollments.Where(e => e.CourseId == id && e.StudentId == me.VisitorId)
+            .Select(e => new EnrollmentState(e.Id, e.Status, e.DecisionReason)).SingleOrDefaultAsync(aborted);
+        var isPublic = card.IsPublished && !card.IsArchived;
+        var isStudent = enrollment?.Status == EnrollmentStatus.Approved;
+        Require(isPublic || isStudent || course.MentorId == me.VisitorId || me.IsAdmin, "Курс недоступний.", 404);
+        var content = Curriculum.FromJson(course.CurriculumJson);
+        return new(card, content.Outcomes, content.Prerequisites, ModuleOutline.Of(content), enrollment,
+            isStudent ? await learning.Status(enrollment!.Id, content, cancellationToken: aborted) : null, LearningRules.Public);
+    }
 
     private static async Task<EnrollmentCreated> Enroll(int id, CurrentUser me, AppDbContext db, TimeProvider clock)
     {
