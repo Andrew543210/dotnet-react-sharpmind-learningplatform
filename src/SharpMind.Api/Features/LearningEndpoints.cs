@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using SharpMind.Api.Domain;
@@ -14,6 +15,7 @@ public static class LearningEndpoints
         learning.MapGet("/modules/{key}", Module);
         learning.MapPost("/modules/{key}/complete", Complete);
         learning.MapGet("/quizzes/{key}", Quiz);
+        learning.MapPost("/quizzes/{key}", SubmitQuiz);
     }
 
     private static async Task<ModulePage> Module(int courseId, string key,
@@ -48,6 +50,39 @@ public static class LearningEndpoints
             questions.Select(q => new QuizQuestion(q.Id, q.Text, q.Options)), status.Attempts.Where(a => a.AssessmentKey == key));
     }
 
+    private static async Task<QuizResult> SubmitQuiz(int courseId, string key, QuizRequest request,
+        CurrentUser me, AppDbContext db, LearningService learning, TimeProvider clock)
+    {
+        Require(request.RequestId != Guid.Empty, "Потрібен ідентифікатор спроби.");
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var (enrollment, content) = await Open(db, await db.LockEnrollment(courseId, me.Id));
+        var questions = Questions(content, key, enrollment.Id);
+        var score = LearningRules.Score(questions, request.Answers) ?? throw new RuleException(400, "Дайте одну відповідь на кожне питання тесту.");
+        var existing = await db.QuizAttempts.FindAsync(request.RequestId);
+        if (existing is not null)
+        {
+            Require(existing.EnrollmentId == enrollment.Id && existing.AssessmentKey == key && SameAnswers(existing.AnswersJson, request.Answers),
+                "Ідентифікатор спроби вже використано.", 409);
+            return Result(questions, request.Answers, existing.Score, key);
+        }
+        var status = await learning.Status(enrollment.Id, content);
+        RequireUnlocked(key, status);
+        var now = clock.UtcNow();
+        Require(LearningRules.CheckAttempt(key, status.Attempts.Where(a => a.AssessmentKey == key).Select(a => (a.Score, a.SubmittedAt)).ToArray(), now));
+        db.QuizAttempts.Add(new QuizAttempt
+        {
+            Id = request.RequestId,
+            EnrollmentId = enrollment.Id,
+            AssessmentKey = key,
+            AnswersJson = JsonSerializer.Serialize(request.Answers),
+            Score = score,
+            SubmittedAt = now
+        });
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return Result(questions, request.Answers, score, key);
+    }
+
     private static Task<Enrollment?> FindEnrollment(AppDbContext db, CurrentUser me, int courseId, CancellationToken aborted) =>
         db.Enrollments.SingleOrDefaultAsync(e => e.CourseId == courseId && e.StudentId == me.Id, aborted);
 
@@ -67,4 +102,20 @@ public static class LearningEndpoints
 
     private static void RequireUnlocked(string key, LearningStatus status) =>
         Require(key != Curriculum.FinalKey || status.FinalUnlocked, "Спочатку завершіть усі модулі.", 409);
+
+    private static bool SameAnswers(string storedJson, Dictionary<string, int> answers)
+    {
+        var stored = JsonSerializer.Deserialize<Dictionary<string, int>>(storedJson)!;
+        return stored.Count == answers.Count && !stored.Except(answers).Any();
+    }
+
+    // Correct options and explanations are revealed only after a passing attempt. Returning them after a
+    // failed attempt would let the next attempt copy the key and make the pass threshold meaningless.
+    private static QuizResult Result(Question[] questions, Dictionary<string, int> answers, int score, string key)
+    {
+        var passed = score >= LearningRules.PassScore(key);
+        return new(score, passed, passed
+            ? questions.Select(q => new AnswerReview(q.Id, q.Text, answers[q.Id], q.Correct, q.Options, q.Explanation)).ToArray()
+            : []);
+    }
 }

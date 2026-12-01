@@ -24,6 +24,10 @@ public sealed record PasswordRequest(
     [Display(Name = "Новий пароль"), Required(ErrorMessage = Empty), StringLength(128, MinimumLength = 15, ErrorMessage = WrongLength)]
     string NewPassword);
 
+public sealed record QuizRequest(Guid RequestId,
+    [Display(Name = "Відповіді"), Required(ErrorMessage = Empty)]
+    Dictionary<string, int> Answers);
+
 public sealed record EnrollmentDecision(
     [Display(Name = "Рішення"), Required(ErrorMessage = Empty), AllowedValues(EnrollmentStatus.Approved, EnrollmentStatus.Rejected, ErrorMessage = NotAllowed)]
     string Status,

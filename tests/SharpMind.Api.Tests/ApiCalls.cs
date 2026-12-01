@@ -1,12 +1,27 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using SharpMind.Api.Domain;
 
 namespace SharpMind.Api.Tests;
 
 // The requests and answers most tests share, so a test names only what it is about.
 public static class ApiCalls
 {
+    public static object Attempt(Dictionary<string, int> answers) => new { requestId = Guid.NewGuid(), answers };
+
+    // The answers as a person gives them: the option is chosen by its text, wherever it stands on this learner's page.
+    public static async Task<Dictionary<string, int>> Answers(this HttpClient student, string quiz, Question[] questions, bool right = true)
+    {
+        var shown = (await student.GetJson(quiz)).GetProperty("questions").EnumerateArray();
+        return shown.ToDictionary(page => page.Text("id")!, page =>
+        {
+            var question = questions.Single(q => q.Id == page.Text("id"));
+            var choice = question.Options[right ? question.Correct : (question.Correct + 1) % question.Options.Length];
+            return page.GetProperty("options").EnumerateArray().Select(o => o.GetString()).ToList().IndexOf(choice);
+        });
+    }
+
     public static Task<JsonElement> Json(this HttpResponseMessage response) => response.Content.ReadFromJsonAsync<JsonElement>();
 
     public static Task<JsonElement> GetJson(this HttpClient client, string path) => client.GetFromJsonAsync<JsonElement>(path);

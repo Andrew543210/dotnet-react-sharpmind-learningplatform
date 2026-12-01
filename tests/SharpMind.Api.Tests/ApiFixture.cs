@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -24,9 +25,11 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
     public int OtherCourseId { get; private set; }
     public string MentorId { get; private set; } = "";
     public string StudentId { get; private set; } = "";
+    public TestClock Clock { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) => builder.UseEnvironment("Testing")
-        .UseSetting("ConnectionStrings:Database", connection);
+        .UseSetting("ConnectionStrings:Database", connection)
+        .ConfigureTestServices(s => s.AddSingleton<TimeProvider>(Clock));
 
     public async ValueTask InitializeAsync()
     {
@@ -120,6 +123,14 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         request.Headers.Add("X-CSRF-TOKEN", csrf.Text("token"));
         if (body is not null) request.Content = body as HttpContent ?? JsonContent.Create(body);
         return await client.SendAsync(request);
+    }
+
+    public async Task<int> Approve(HttpClient student, HttpClient mentor, int? courseId = null)
+    {
+        var id = courseId ?? CourseId;
+        var enrollment = (await Send(student, $"/api/courses/{id}/enroll").Succeeds()).Number("id");
+        await Send(mentor, $"/api/staff/enrollments/{enrollment}/decision", new { status = "Approved", reason = "" }).Succeeds();
+        return enrollment;
     }
 
     public override async ValueTask DisposeAsync()

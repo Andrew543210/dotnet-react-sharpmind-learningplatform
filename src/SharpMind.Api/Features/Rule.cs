@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using SharpMind.Api.Domain;
 
 namespace SharpMind.Api.Features;
 
@@ -15,5 +16,11 @@ public static class Rule
     public static void Require([DoesNotReturnIf(false)] bool condition, string message, int status = 400)
     {
         if (!condition) throw new RuleException(status, message);
+    }
+
+    public static void Require(Refusal? refusal)
+    {
+        if (refusal is not null)
+            throw new RuleException(refusal.Kind == RefusalKind.Conflict ? 409 : 429, refusal.Message);
     }
 }

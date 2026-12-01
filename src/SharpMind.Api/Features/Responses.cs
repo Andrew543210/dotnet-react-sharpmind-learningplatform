@@ -27,5 +27,7 @@ public sealed record ModulePage(string Key, string Title, string Lesson, string 
 public sealed record QuizQuestion(string Id, string Text, string[] Options);
 public sealed record QuizPage(string Key, int PassScore, int DailyAttempts, int CooldownSeconds,
     IEnumerable<QuizQuestion> Questions, IEnumerable<AttemptSummary> Attempts);
+public sealed record AnswerReview(string Id, string Text, int Selected, int Correct, string[] Options, string Explanation);
+public sealed record QuizResult(int Score, bool Passed, IReadOnlyList<AnswerReview> Feedback);
 
 public sealed record StaffEnrollment(int Id, int CourseId, string CourseTitle, string StudentName, string Status, string DecisionReason, DateTime RequestedAt);

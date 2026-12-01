@@ -44,4 +44,20 @@ public sealed class ConcurrencyTests(ApiFixture f) : IClassFixture<ApiFixture>
         for (var i = 0; i < Burst; i++)
             Assert.Equal((i % 2 == 0) == (status == "Approved") ? HttpStatusCode.NoContent : HttpStatusCode.Conflict, answers[i].StatusCode);
     }
+
+    [Fact]
+    public async Task OnlyOneQuizAttemptCountsFromABurst()
+    {
+        var (student, id) = await NewStudent("burst-quiz");
+        using var _ = student;
+        using var mentor = await f.Login("mentor");
+        await f.Approve(student, mentor);
+        var module = f.Content.Modules[0];
+        var quiz = $"/api/learning/{f.CourseId}/quizzes/{module.Key}";
+        var answers = await student.Answers(quiz, module.Questions);
+        var results = await Together(_ => f.Send(student, quiz, ApiCalls.Attempt(answers)));
+        Assert.Single(results, r => r.StatusCode == HttpStatusCode.OK);
+        Assert.All(results.Where(r => r.StatusCode != HttpStatusCode.OK), r => Assert.Equal(HttpStatusCode.Conflict, r.StatusCode));
+        Assert.Equal(1, await f.Read(db => db.QuizAttempts.CountAsync(a => a.Enrollment.StudentId == id)));
+    }
 }

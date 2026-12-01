@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace SharpMind.Api.Tests;
 
@@ -24,6 +25,30 @@ public sealed class ApiTests(ApiFixture f) : IClassFixture<ApiFixture>
             Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
             Assert.Equal("Адресу API не знайдено.", (await response.Json()).Text("title"));
         }
+    }
+
+    [Fact]
+    public async Task FailedQuizAttemptDoesNotRevealCorrectAnswers()
+    {
+        using var student = await f.Login("other");
+        using var mentor = await f.Login("mentor");
+        await f.Approve(student, mentor);
+        var module = f.Content.Modules[0];
+        var path = $"/api/learning/{f.CourseId}/quizzes/{module.Key}";
+        var wrong = await student.Answers(path, module.Questions, right: false);
+        var body = ApiCalls.Attempt(wrong);
+        foreach (var response in new[] { await f.Send(student, path, body), await f.Send(student, path, body) })
+        {
+            response.EnsureSuccessStatusCode();
+            var raw = await response.Content.ReadAsStringAsync();
+            var result = JsonDocument.Parse(raw).RootElement;
+            Assert.Equal(0, result.Number("score"));
+            Assert.False(result.GetProperty("passed").GetBoolean());
+            Assert.Empty(result.GetProperty("feedback").EnumerateArray());
+            Assert.DoesNotContain("\"correct\"", raw);
+            Assert.DoesNotContain("\"explanation\"", raw);
+        }
+        Assert.Equal(HttpStatusCode.TooManyRequests, await f.Send(student, path, ApiCalls.Attempt(wrong)).Status());
     }
 
     [Fact]
