@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using SharpMind.Api.Domain;
 
 namespace SharpMind.Api.Tests;
 
@@ -25,6 +27,62 @@ public sealed class ApiTests(ApiFixture f) : IClassFixture<ApiFixture>
             Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
             Assert.Equal("Адресу API не знайдено.", (await response.Json()).Text("title"));
         }
+    }
+
+    [Fact]
+    public async Task CompleteLearningWorkflowPreservesIntegrityAndIdempotency()
+    {
+        using var student = await f.Login("student");
+        using var mentor = await f.Login("mentor");
+        await f.Approve(student, mentor);
+        await f.Send(student, $"/api/courses/{f.CourseId}/enroll").Succeeds();
+        Assert.Equal(HttpStatusCode.Conflict, await f.Send(student, $"/api/learning/{f.CourseId}/certificate").Status());
+        Assert.Equal(HttpStatusCode.Conflict, await student.GetAsync($"/api/learning/{f.CourseId}/quizzes/final").Status());
+        foreach (var module in f.Content.Modules)
+        {
+            var root = $"/api/learning/{f.CourseId}/modules/{module.Key}";
+            await f.Send(student, $"{root}/complete").Succeeds();
+            await f.Send(student, $"{root}/complete").Succeeds();
+
+            var quiz = $"/api/learning/{f.CourseId}/quizzes/{module.Key}";
+            Assert.False((await student.GetJson(quiz)).GetProperty("questions")[0].TryGetProperty("correct", out _));
+            var answers = await student.Answers(quiz, module.Questions);
+            var attempt = ApiCalls.Attempt(answers);
+            var passed = await f.Send(student, quiz, attempt).Succeeds();
+            Assert.Equal(100, passed.Number("score"));
+            Assert.Equal(module.Questions.Length, passed.GetProperty("feedback").GetArrayLength());
+            await f.Send(student, quiz, attempt).Succeeds();
+            Assert.Equal(HttpStatusCode.Conflict, await f.Send(student, quiz, ApiCalls.Attempt(answers)).Status());
+
+            var submissionId = Guid.NewGuid();
+            var answer = new string('x', 120);
+            await f.Send(student, $"{root}/submissions", new { requestId = submissionId, answer }).Succeeds();
+            await f.Send(student, $"{root}/submissions", new { requestId = submissionId, answer }).Succeeds();
+            Assert.Equal(HttpStatusCode.Conflict, await f.Send(student, $"{root}/submissions", new { requestId = Guid.NewGuid(), answer }).Status());
+
+            var waiting = (await mentor.GetJson("/api/staff/submissions")).Items().Single(work => work.Key("id") == submissionId);
+            Assert.Equal(module.Title, waiting.Text("moduleTitle"));
+            var grading = $"/api/staff/submissions/{submissionId}/grade";
+            await f.Send(mentor, grading, ApiCalls.Grade).Succeeds();
+            await f.Send(mentor, grading, ApiCalls.Grade).Succeeds();
+            var lower = new { correctness = 20, reasoning = 20, testing = 20, clarity = 8, feedback = "A different decision about the same work." };
+            Assert.Equal(HttpStatusCode.Conflict, await f.Send(mentor, grading, lower).Status());
+        }
+        // A lesson shows the graded work of its own module only, with the rubric as numbers.
+        foreach (var module in f.Content.Modules)
+        {
+            var lesson = await student.GetJson($"/api/learning/{f.CourseId}/modules/{module.Key}");
+            var work = Assert.Single(lesson.GetProperty("status").GetProperty("submissions").EnumerateArray());
+            Assert.Equal(module.Key, work.Text("moduleKey"));
+            Assert.Equal([35, 20, 20, 8], work.GetProperty("rubric").EnumerateArray().Select(x => x.GetInt32()));
+        }
+        var details = await student.GetJson($"/api/courses/{f.CourseId}");
+        Assert.Empty(details.GetProperty("status").GetProperty("submissions").EnumerateArray());
+        await f.PassQuiz(student, Curriculum.FinalKey, f.Content.FinalQuestions);
+        var certificateId = (await f.Send(student, $"/api/learning/{f.CourseId}/certificate").Succeeds()).Key("id");
+        Assert.Equal(certificateId, (await f.Send(student, $"/api/learning/{f.CourseId}/certificate").Succeeds()).Key("id"));
+        Assert.Equal(2, await f.Read(db => db.LessonCompletions.CountAsync(x => x.Enrollment.StudentId == f.StudentId && x.Enrollment.CourseId == f.CourseId)));
+        Assert.Equal(1, await f.Read(db => db.Certificates.CountAsync(x => x.Enrollment.StudentId == f.StudentId)));
     }
 
     [Fact]

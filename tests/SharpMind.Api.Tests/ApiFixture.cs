@@ -133,6 +133,23 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         return enrollment;
     }
 
+    // Everything a module asks for: the lesson read, the test passed and the practice graded.
+    public async Task CompleteModule(HttpClient student, HttpClient mentor, CourseModule module)
+    {
+        var learning = $"/api/learning/{CourseId}";
+        var submission = Guid.NewGuid();
+        await Send(student, $"{learning}/modules/{module.Key}/complete").Succeeds();
+        await PassQuiz(student, module.Key, module.Questions);
+        await Send(student, $"{learning}/modules/{module.Key}/submissions", new { requestId = submission, answer = new string('x', 120) }).Succeeds();
+        await Send(mentor, $"/api/staff/submissions/{submission}/grade", ApiCalls.Grade).Succeeds();
+    }
+
+    public async Task PassQuiz(HttpClient student, string key, Question[] questions)
+    {
+        var quiz = $"/api/learning/{CourseId}/quizzes/{key}";
+        await Send(student, quiz, ApiCalls.Attempt(await student.Answers(quiz, questions))).Succeeds();
+    }
+
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();

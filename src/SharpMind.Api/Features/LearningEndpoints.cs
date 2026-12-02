@@ -17,6 +17,7 @@ public static class LearningEndpoints
         learning.MapPost("/modules/{key}/submissions", SubmitPractice);
         learning.MapGet("/quizzes/{key}", Quiz);
         learning.MapPost("/quizzes/{key}", SubmitQuiz);
+        learning.MapPost("/certificate", Certify);
     }
 
     private static async Task<ModulePage> Module(int courseId, string key,
@@ -109,6 +110,30 @@ public static class LearningEndpoints
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         return new(request.RequestId);
+    }
+
+    private static async Task<CreatedGuid> Certify(int courseId, CurrentUser me, AppDbContext db, LearningService learning, TimeProvider clock)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var (enrollment, content) = await Open(db, await db.LockEnrollment(courseId, me.Id));
+        var status = await learning.Status(enrollment.Id, content);
+        if (status.CertificateId is { } issued) return new(issued);
+        Require(status.CanCertify, "Вимоги для сертифіката ще не виконано.", 409);
+        await db.Entry(enrollment).Reference(e => e.Student).LoadAsync();
+        await db.Entry(enrollment.Course).Reference(c => c.Mentor).LoadAsync();
+        var certificate = new Certificate
+        {
+            EnrollmentId = enrollment.Id,
+            FullName = enrollment.Student.FullName,
+            CourseTitle = enrollment.Course.Title,
+            MentorName = enrollment.Course.Mentor.FullName,
+            FinalScore = status.FinalScore,
+            IssuedAt = clock.UtcNow()
+        };
+        db.Certificates.Add(certificate);
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return new(certificate.Id);
     }
 
     private static Task<Enrollment?> FindEnrollment(AppDbContext db, CurrentUser me, int courseId, CancellationToken aborted) =>

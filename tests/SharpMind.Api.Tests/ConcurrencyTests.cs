@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using SharpMind.Api.Domain;
 
 namespace SharpMind.Api.Tests;
 
@@ -78,5 +79,22 @@ public sealed class ConcurrencyTests(ApiFixture f) : IClassFixture<ApiFixture>
             new { correctness = 30 + i, reasoning = 20, testing = 20, clarity = 8, feedback = "Correct implementation and meaningful checks of boundary cases." }));
         Assert.Single(graded, r => r.StatusCode == HttpStatusCode.NoContent);
         Assert.All(graded.Where(r => r.StatusCode != HttpStatusCode.NoContent), r => Assert.Equal(HttpStatusCode.Conflict, r.StatusCode));
+    }
+
+    [Fact]
+    public async Task ACertificateIsIssuedOnceForABurstOfRequests()
+    {
+        var (student, id) = await NewStudent("burst-certificate");
+        using var _ = student;
+        using var mentor = await f.Login("mentor");
+        await f.Approve(student, mentor);
+        foreach (var module in f.Content.Modules) await f.CompleteModule(student, mentor, module);
+        await f.PassQuiz(student, Curriculum.FinalKey, f.Content.FinalQuestions);
+
+        var issued = await Together(_ => f.Send(student, $"/api/learning/{f.CourseId}/certificate"));
+        Assert.All(issued, r => Assert.Equal(HttpStatusCode.OK, r.StatusCode));
+        var ids = await Task.WhenAll(issued.Select(async r => (await r.Json()).Key("id")));
+        Assert.Single(ids.Distinct());
+        Assert.Equal(1, await f.Read(db => db.Certificates.CountAsync(c => c.Enrollment.StudentId == id)));
     }
 }

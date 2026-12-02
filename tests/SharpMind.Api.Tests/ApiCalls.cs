@@ -48,5 +48,7 @@ public static class ApiCalls
 
     public static string? Text(this JsonElement json, string name) => json.GetProperty(name).GetString();
 
+    public static Guid Key(this JsonElement json, string name) => json.GetProperty(name).GetGuid();
+
     public static JsonElement[] Items(this JsonElement page) => [.. page.GetProperty("items").EnumerateArray()];
 }
