@@ -1,4 +1,5 @@
 using System.Net;
+using SharpMind.Api.Features;
 
 namespace SharpMind.Api.Tests;
 
@@ -24,5 +25,13 @@ public sealed class ValidationTests(ApiFixture f) : IClassFixture<ApiFixture>
         using var mentor = await f.Login("mentor");
         var enrollment = await f.Send(mentor, "/api/staff/enrollments/1/decision", new { status = "Approved" });
         Assert.Contains("«Причина»", (await Problem(enrollment)).Errors);
+    }
+
+    [Fact]
+    public async Task ANumberLeftOutIsNotReadAsZero()
+    {
+        using var mentor = await f.Login("mentor");
+        var grade = new { correctness = 35, reasoning = 20, testing = 20, feedback = "Clarity is missing from this request on purpose." };
+        Assert.Equal(FailureHandler.BadFormat, (await Problem(await f.Send(mentor, $"/api/staff/submissions/{Guid.NewGuid()}/grade", grade))).Title);
     }
 }

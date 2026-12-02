@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using SharpMind.Api.Domain;
 using static SharpMind.Api.Features.FieldErrors;
 
@@ -31,6 +32,19 @@ public sealed record QuizRequest(Guid RequestId,
 public sealed record SubmissionRequest(Guid RequestId,
     [Display(Name = "Відповідь"), Required(ErrorMessage = Empty), StringLength(20000, MinimumLength = 80, ErrorMessage = WrongLength)]
     string Answer);
+
+// A number or a switch left out of a request is refused: read as 0 or false it would lower a final grade or unblock an account.
+public sealed record GradeRequest(
+    [Display(Name = "Коректність"), Range(0, LearningRules.MaxCorrectness, ErrorMessage = OutOfRange)][property: JsonRequired]
+    int Correctness,
+    [Display(Name = "Обґрунтування"), Range(0, LearningRules.MaxReasoning, ErrorMessage = OutOfRange)][property: JsonRequired]
+    int Reasoning,
+    [Display(Name = "Перевірки"), Range(0, LearningRules.MaxTesting, ErrorMessage = OutOfRange)][property: JsonRequired]
+    int Testing,
+    [Display(Name = "Зрозумілість"), Range(0, LearningRules.MaxClarity, ErrorMessage = OutOfRange)][property: JsonRequired]
+    int Clarity,
+    [Display(Name = "Відгук"), Required(ErrorMessage = Empty), StringLength(3000, MinimumLength = 20, ErrorMessage = WrongLength)]
+    string Feedback);
 
 public sealed record EnrollmentDecision(
     [Display(Name = "Рішення"), Required(ErrorMessage = Empty), AllowedValues(EnrollmentStatus.Approved, EnrollmentStatus.Rejected, ErrorMessage = NotAllowed)]

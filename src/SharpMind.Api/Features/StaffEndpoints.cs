@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using SharpMind.Api.Domain;
@@ -13,6 +14,8 @@ public static class StaffEndpoints
         var staff = api.MapGroup("/staff").WithTags("Studio").RequireRole(AppRoles.Staff);
         staff.MapGet("/enrollments", Enrollments);
         staff.MapPost("/enrollments/{id:int}/decision", Decide);
+        staff.MapGet("/submissions", Submissions);
+        staff.MapPost("/submissions/{id:guid}/grade", Grade);
     }
 
     private static Task<PagedList<StaffEnrollment>> Enrollments(CurrentUser me, AppDbContext db, CancellationToken aborted,
@@ -38,6 +41,47 @@ public static class StaffEndpoints
             Require(!course.IsArchived && Curriculum.FromJson(course.CurriculumJson).Validate() is null, "Курс має бути повним і не архівованим.", 409);
         enrollment.Status = request.Status;
         enrollment.DecisionReason = reason;
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<PagedList<StaffSubmission>> Submissions(CurrentUser me, AppDbContext db, CancellationToken aborted, int page = 1, bool all = false)
+    {
+        var works = await db.Submissions
+            .Where(s => (s.Enrollment.Course.MentorId == me.Id || me.IsAdmin) && (all || s.Grade == null))
+            .OrderBy(s => s.Grade != null).ThenBy(s => s.SubmittedAt).ThenBy(s => s.Id)
+            .Select(s => new StaffSubmission(s.Id, s.ModuleKey, "", s.Answer, s.Grade, s.Feedback, LearningService.Rubric(s.RubricJson), s.SubmittedAt,
+                s.Enrollment.CourseId, s.Enrollment.Course.Title, s.Enrollment.Student.FullName)).ToPage(page, aborted);
+        // The titles live inside the programmes, and one programme serves every work of its course.
+        var courseIds = works.Items.Select(s => s.CourseId).Distinct().ToArray();
+        var programmes = await db.Courses.Where(c => courseIds.Contains(c.Id)).Select(c => new { c.Id, c.CurriculumJson })
+            .ToDictionaryAsync(c => c.Id, c => Curriculum.FromJson(c.CurriculumJson), aborted);
+        return works with { Items = [.. works.Items.Select(s => s with { ModuleTitle = programmes[s.CourseId].FindModule(s.ModuleKey)?.Title ?? s.ModuleKey })] };
+    }
+
+    private static async Task<NoContent> Grade(Guid id, GradeRequest request, CurrentUser me, AppDbContext db, TimeProvider clock)
+    {
+        var feedback = request.Feedback.Trim();
+        Require(feedback.Length >= 20, "Додайте змістовний відгук (від 20 символів).");
+        var lookup = await db.Submissions.AsNoTracking().Where(s => s.Id == id && (s.Enrollment.Course.MentorId == me.Id || me.IsAdmin))
+            .Select(s => new { s.Enrollment.CourseId, s.Enrollment.StudentId }).SingleOrDefaultAsync() ?? throw Missing();
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var course = await db.LockCourse(lookup.CourseId) ?? throw Missing();
+        Require(me.Manages(course), "Роботу не знайдено.", 404);
+        _ = await db.LockEnrollment(lookup.CourseId, lookup.StudentId) ?? throw Missing();
+        var submission = await db.Submissions.SingleAsync(s => s.Id == id);
+        int[] rubric = [request.Correctness, request.Reasoning, request.Testing, request.Clarity];
+        if (submission.Grade is not null)
+        {
+            Require(submission.Feedback == feedback && LearningService.Rubric(submission.RubricJson).SequenceEqual(rubric),
+                "Роботу вже оцінено. Збережену оцінку не можна перезаписати.", 409);
+            return TypedResults.NoContent();
+        }
+        submission.Grade = rubric.Sum();
+        submission.Feedback = feedback;
+        submission.RubricJson = JsonSerializer.Serialize(rubric);
+        submission.GradedAt = clock.UtcNow();
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         return TypedResults.NoContent();

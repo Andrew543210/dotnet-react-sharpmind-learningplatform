@@ -8,6 +8,15 @@ namespace SharpMind.Api.Tests;
 // The requests and answers most tests share, so a test names only what it is about.
 public static class ApiCalls
 {
+    public static readonly object Grade = new
+    {
+        correctness = 35,
+        reasoning = 20,
+        testing = 20,
+        clarity = 8,
+        feedback = "Correct implementation and meaningful checks of boundary cases."
+    };
+
     public static object Attempt(Dictionary<string, int> answers) => new { requestId = Guid.NewGuid(), answers };
 
     // The answers as a person gives them: the option is chosen by its text, wherever it stands on this learner's page.

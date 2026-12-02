@@ -60,4 +60,23 @@ public sealed class ConcurrencyTests(ApiFixture f) : IClassFixture<ApiFixture>
         Assert.All(results.Where(r => r.StatusCode != HttpStatusCode.OK), r => Assert.Equal(HttpStatusCode.Conflict, r.StatusCode));
         Assert.Equal(1, await f.Read(db => db.QuizAttempts.CountAsync(a => a.Enrollment.StudentId == id)));
     }
+
+    [Fact]
+    public async Task OnlyOnePracticeWaitsForCheckingAndOnlyOneGradeIsKept()
+    {
+        var (student, id) = await NewStudent("burst-practice");
+        using var _ = student;
+        using var mentor = await f.Login("mentor");
+        await f.Approve(student, mentor);
+        var root = $"/api/learning/{f.CourseId}/modules/{f.Content.Modules[0].Key}/submissions";
+        var sent = await Together(i => f.Send(student, root, new { requestId = Guid.NewGuid(), answer = new string((char)('a' + i), 120) }));
+        Assert.Single(sent, r => r.StatusCode == HttpStatusCode.OK);
+        Assert.All(sent.Where(r => r.StatusCode != HttpStatusCode.OK), r => Assert.Equal(HttpStatusCode.Conflict, r.StatusCode));
+        var submission = await f.Read(db => db.Submissions.Where(s => s.Enrollment.StudentId == id).Select(s => s.Id).SingleAsync());
+
+        var graded = await Together(i => f.Send(mentor, $"/api/staff/submissions/{submission}/grade",
+            new { correctness = 30 + i, reasoning = 20, testing = 20, clarity = 8, feedback = "Correct implementation and meaningful checks of boundary cases." }));
+        Assert.Single(graded, r => r.StatusCode == HttpStatusCode.NoContent);
+        Assert.All(graded.Where(r => r.StatusCode != HttpStatusCode.NoContent), r => Assert.Equal(HttpStatusCode.Conflict, r.StatusCode));
+    }
 }
