@@ -28,6 +28,10 @@ public sealed record QuizRequest(Guid RequestId,
     [Display(Name = "Відповіді"), Required(ErrorMessage = Empty)]
     Dictionary<string, int> Answers);
 
+public sealed record SubmissionRequest(Guid RequestId,
+    [Display(Name = "Відповідь"), Required(ErrorMessage = Empty), StringLength(20000, MinimumLength = 80, ErrorMessage = WrongLength)]
+    string Answer);
+
 public sealed record EnrollmentDecision(
     [Display(Name = "Рішення"), Required(ErrorMessage = Empty), AllowedValues(EnrollmentStatus.Approved, EnrollmentStatus.Rejected, ErrorMessage = NotAllowed)]
     string Status,

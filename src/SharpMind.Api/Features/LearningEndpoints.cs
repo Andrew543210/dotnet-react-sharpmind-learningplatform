@@ -14,6 +14,7 @@ public static class LearningEndpoints
         var learning = api.MapGroup("/learning/{courseId:int}").WithTags("Learning").RequireRole(AppRoles.Student);
         learning.MapGet("/modules/{key}", Module);
         learning.MapPost("/modules/{key}/complete", Complete);
+        learning.MapPost("/modules/{key}/submissions", SubmitPractice);
         learning.MapGet("/quizzes/{key}", Quiz);
         learning.MapPost("/quizzes/{key}", SubmitQuiz);
     }
@@ -81,6 +82,33 @@ public static class LearningEndpoints
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         return Result(questions, request.Answers, score, key);
+    }
+
+    private static async Task<CreatedGuid> SubmitPractice(int courseId, string key, SubmissionRequest request, CurrentUser me, AppDbContext db, TimeProvider clock)
+    {
+        Require(request.RequestId != Guid.Empty && request.Answer.Trim().Length >= 80, "Додайте код, пояснення й перевірки (від 80 символів).");
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var (enrollment, content) = await Open(db, await db.LockEnrollment(courseId, me.Id));
+        Require(content.FindModule(key) is not null, "Модуль не знайдено.", 404);
+        var existing = await db.Submissions.FindAsync(request.RequestId);
+        if (existing is not null)
+        {
+            Require(existing.EnrollmentId == enrollment.Id && existing.ModuleKey == key && existing.Answer == request.Answer, "Ідентифікатор роботи вже використано.", 409);
+            return new(existing.Id);
+        }
+        Require(LearningRules.CheckSubmission(await db.Submissions
+            .Where(s => s.EnrollmentId == enrollment.Id && s.ModuleKey == key).Select(s => s.Grade).ToListAsync()));
+        db.Submissions.Add(new Submission
+        {
+            Id = request.RequestId,
+            EnrollmentId = enrollment.Id,
+            ModuleKey = key,
+            Answer = request.Answer,
+            SubmittedAt = clock.UtcNow()
+        });
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return new(request.RequestId);
     }
 
     private static Task<Enrollment?> FindEnrollment(AppDbContext db, CurrentUser me, int courseId, CancellationToken aborted) =>
