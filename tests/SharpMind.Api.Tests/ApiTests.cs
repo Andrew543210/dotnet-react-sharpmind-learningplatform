@@ -81,6 +81,9 @@ public sealed class ApiTests(ApiFixture f) : IClassFixture<ApiFixture>
         await f.PassQuiz(student, Curriculum.FinalKey, f.Content.FinalQuestions);
         var certificateId = (await f.Send(student, $"/api/learning/{f.CourseId}/certificate").Succeeds()).Key("id");
         Assert.Equal(certificateId, (await f.Send(student, $"/api/learning/{f.CourseId}/certificate").Succeeds()).Key("id"));
+        var verified = await f.CreateClient().GetJson($"/api/certificates/{certificateId}");
+        Assert.Equal(100, verified.Number("finalScore"));
+        Assert.False(verified.TryGetProperty("email", out _));
         Assert.Equal(2, await f.Read(db => db.LessonCompletions.CountAsync(x => x.Enrollment.StudentId == f.StudentId && x.Enrollment.CourseId == f.CourseId)));
         Assert.Equal(1, await f.Read(db => db.Certificates.CountAsync(x => x.Enrollment.StudentId == f.StudentId)));
     }

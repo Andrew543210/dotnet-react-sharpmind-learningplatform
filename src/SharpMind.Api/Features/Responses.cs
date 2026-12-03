@@ -31,6 +31,7 @@ public sealed record QuizPage(string Key, int PassScore, int DailyAttempts, int 
     IEnumerable<QuizQuestion> Questions, IEnumerable<AttemptSummary> Attempts);
 public sealed record AnswerReview(string Id, string Text, int Selected, int Correct, string[] Options, string Explanation);
 public sealed record QuizResult(int Score, bool Passed, IReadOnlyList<AnswerReview> Feedback);
+public sealed record CertificateView(Guid Id, string FullName, string CourseTitle, string MentorName, int FinalScore, DateTime IssuedAt);
 
 public sealed record StaffEnrollment(int Id, int CourseId, string CourseTitle, string StudentName, string Status, string DecisionReason, DateTime RequestedAt);
 public sealed record StaffSubmission(Guid Id, string ModuleKey, string ModuleTitle, string Answer, int? Grade, string Feedback, int[] Rubric, DateTime SubmittedAt,
