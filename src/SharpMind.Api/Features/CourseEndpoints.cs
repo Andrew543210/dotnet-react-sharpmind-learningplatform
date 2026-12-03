@@ -18,6 +18,7 @@ public static class CourseEndpoints
         courses.MapGet("/{id:int}", Details).AllowAnonymous();
         courses.MapGet("/mine", Mine).RequireRole(AppRoles.Student);
         courses.MapPost("/{id:int}/enroll", Enroll).RequireRole(AppRoles.Student);
+        courses.MapGet("/{id:int}/ranking", Ranking).RequireRole(AppRoles.Student);
     }
 
     private static Task<PagedList<CourseCard>> Catalog(AppDbContext db, CancellationToken aborted,
@@ -101,7 +102,27 @@ public static class CourseEndpoints
             statuses.TryGetValue(e.Id, out var s) ? new ProgressSummary(s.Progress, s.CertificateId) : null));
     }
 
+    private static async Task<IEnumerable<RankingRow>> Ranking(int id, CurrentUser me, AppDbContext db, CancellationToken aborted)
+    {
+        Require(await db.Enrollments.AnyAsync(e => e.CourseId == id && e.StudentId == me.Id && e.Status == EnrollmentStatus.Approved, aborted), "Доступ відсутній.", 404);
+        // Points are the best score of every test plus the best grade of every practice, summed per learner in one query.
+        var rows = await db.Database.SqlQuery<LearnerPoints>($"""
+            SELECT e."Id" AS "EnrollmentId", e."StudentId" = {me.Id} AS "IsMe",
+                COALESCE((SELECT SUM(best) FROM (SELECT MAX(a."Score") AS best FROM "QuizAttempts" a
+                    WHERE a."EnrollmentId" = e."Id" GROUP BY a."AssessmentKey") q), 0)::integer
+                + COALESCE((SELECT SUM(best) FROM (SELECT MAX(s."Grade") AS best FROM "Submissions" s
+                    WHERE s."EnrollmentId" = e."Id" AND s."Grade" IS NOT NULL GROUP BY s."ModuleKey") p), 0)::integer AS "Points"
+            FROM "Enrollments" e
+            WHERE e."CourseId" = {id} AND e."Status" = {EnrollmentStatus.Approved}
+            ORDER BY "Points" DESC, e."Id"
+            LIMIT 100
+            """).ToListAsync(aborted);
+        return rows.Select((e, i) => new RankingRow(i + 1, $"Учасник {e.EnrollmentId:D4}", e.IsMe, e.Points));
+    }
+
     // One projection serves the catalog, the course page and the dashboard, so a card never loads the programme.
     private static readonly Expression<Func<Course, CourseCard>> CardSelector = c => new CourseCard(c.Id, c.Slug, c.Title,
         c.Description, c.Topic, c.Level, c.Mentor.FullName, c.ModuleCount, c.Minutes, c.IsPublished, c.IsArchived, c.Version);
 }
+
+public sealed record LearnerPoints(int EnrollmentId, bool IsMe, int Points);

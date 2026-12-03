@@ -70,4 +70,23 @@ public sealed class IntegrityTests(ApiFixture f) : IClassFixture<ApiFixture>
         await Assert.ThrowsAsync<InvalidOperationException>(() => db.LockCourse(1));
         await Assert.ThrowsAsync<InvalidOperationException>(() => db.LockEnrollment(1, "student"));
     }
+
+    [Fact]
+    public async Task RankingAddsTheBestScoreOfEachTestAndPractice()
+    {
+        await f.AddUser("ranked");
+        using var mentor = await f.Login("mentor");
+        using var second = await f.Login("ranked");
+        var top = await f.Approve(second, mentor);
+        var key = f.Content.Modules[0].Key;
+        var now = DateTime.UtcNow;
+        QuizAttempt Test(string assessment, int score) => new() { Id = Guid.NewGuid(), EnrollmentId = top, AssessmentKey = assessment, Score = score, SubmittedAt = now };
+        Submission Practice(int grade) => new() { Id = Guid.NewGuid(), EnrollmentId = top, ModuleKey = key, Answer = "Answer", Grade = grade, GradedAt = now, SubmittedAt = now };
+        await f.Store(Test(key, 40), Test(key, 90), Test(Curriculum.FinalKey, 80), Practice(50), Practice(85));
+        var ranking = (await second.GetJson($"/api/courses/{f.CourseId}/ranking")).EnumerateArray().ToArray();
+        Assert.Equal(1, ranking[0].Number("rank"));
+        Assert.Equal(255, ranking[0].Number("points"));
+        Assert.True(ranking[0].GetProperty("isMe").GetBoolean());
+        Assert.All(ranking[1..], r => Assert.False(r.GetProperty("isMe").GetBoolean()));
+    }
 }

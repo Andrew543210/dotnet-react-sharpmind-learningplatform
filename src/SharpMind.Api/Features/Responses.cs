@@ -19,6 +19,7 @@ public sealed record CourseDetails(CourseCard Course, string[] Outcomes, string 
     EnrollmentState? Enrollment, LearningStatus? Status, PassRules Rules);
 public sealed record ProgressSummary(int Progress, Guid? CertificateId);
 public sealed record MyCourse(CourseCard Course, string EnrollmentStatus, string DecisionReason, ProgressSummary? Status);
+public sealed record RankingRow(int Rank, string Alias, bool IsMe, int Points);
 
 public sealed record AttemptSummary(Guid Id, string AssessmentKey, int Score, DateTime SubmittedAt);
 public sealed record SubmissionSummary(Guid Id, string ModuleKey, string Answer, int? Grade, string Feedback, int[] Rubric, DateTime SubmittedAt);
