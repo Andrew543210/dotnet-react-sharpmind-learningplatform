@@ -16,6 +16,7 @@ public static class CourseEndpoints
         courses.MapGet("", Catalog).AllowAnonymous();
         courses.MapGet("/rules", () => LearningRules.Public).AllowAnonymous();
         courses.MapGet("/{id:int}", Details).AllowAnonymous();
+        courses.MapGet("/mine", Mine).RequireRole(AppRoles.Student);
         courses.MapPost("/{id:int}/enroll", Enroll).RequireRole(AppRoles.Student);
     }
 
@@ -78,6 +79,26 @@ public static class CourseEndpoints
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         return new(enrollment.Id, enrollment.Status);
+    }
+
+    private static async Task<IEnumerable<MyCourse>> Mine(CurrentUser me, AppDbContext db, LearningService learning, CancellationToken aborted)
+    {
+        var mine = db.Enrollments.Where(e => e.StudentId == me.Id);
+        // The programme is read only where progress is shown; pending and rejected requests need just the card.
+        var enrollments = await mine.OrderByDescending(e => e.RequestedAt).ThenBy(e => e.Id).Select(e => new
+        {
+            e.Id,
+            e.CourseId,
+            e.Status,
+            e.DecisionReason,
+            Programme = e.Status == EnrollmentStatus.Approved ? e.Course.CurriculumJson : null
+        }).ToListAsync(aborted);
+        var cards = await mine.Select(e => e.Course).Select(CardSelector).ToDictionaryAsync(c => c.Id, aborted);
+        var statuses = await learning.Statuses(enrollments.Where(e => e.Programme is not null)
+            .Select(e => (e.Id, Curriculum.FromJson(e.Programme!))).ToArray(), cancellationToken: aborted);
+        // The dashboard needs only the summary; answers and attempt history stay on the course pages.
+        return enrollments.Select(e => new MyCourse(cards[e.CourseId], e.Status, e.DecisionReason,
+            statuses.TryGetValue(e.Id, out var s) ? new ProgressSummary(s.Progress, s.CertificateId) : null));
     }
 
     // One projection serves the catalog, the course page and the dashboard, so a card never loads the programme.

@@ -17,6 +17,8 @@ public sealed record EnrollmentState(int Id, string Status, string DecisionReaso
 public sealed record EnrollmentCreated(int Id, string Status);
 public sealed record CourseDetails(CourseCard Course, string[] Outcomes, string Prerequisites, IEnumerable<ModuleOutline> Modules,
     EnrollmentState? Enrollment, LearningStatus? Status, PassRules Rules);
+public sealed record ProgressSummary(int Progress, Guid? CertificateId);
+public sealed record MyCourse(CourseCard Course, string EnrollmentStatus, string DecisionReason, ProgressSummary? Status);
 
 public sealed record AttemptSummary(Guid Id, string AssessmentKey, int Score, DateTime SubmittedAt);
 public sealed record SubmissionSummary(Guid Id, string ModuleKey, string Answer, int? Grade, string Feedback, int[] Rubric, DateTime SubmittedAt);
