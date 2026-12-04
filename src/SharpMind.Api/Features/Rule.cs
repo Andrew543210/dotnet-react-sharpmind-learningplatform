@@ -23,4 +23,10 @@ public static class Rule
         if (refusal is not null)
             throw new RuleException(refusal.Kind == RefusalKind.Conflict ? 409 : 429, refusal.Message);
     }
+
+    // A rule that answers with the reason of a refusal, or null when everything is in order.
+    public static void RequireValid(string? error)
+    {
+        if (error is not null) throw new RuleException(400, error);
+    }
 }

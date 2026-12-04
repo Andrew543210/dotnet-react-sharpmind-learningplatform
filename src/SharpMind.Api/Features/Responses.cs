@@ -2,6 +2,7 @@ using SharpMind.Api.Domain;
 
 namespace SharpMind.Api.Features;
 
+public sealed record CreatedNumber(int Id);
 public sealed record CreatedGuid(Guid Id);
 
 public sealed record CsrfToken(string? Token);
@@ -38,6 +39,8 @@ public sealed record CertificateView(Guid Id, string FullName, string CourseTitl
 
 public sealed record StaffCourse(int Id, string Title, bool IsPublished, bool IsArchived, int Version, string MentorName,
     int Students, int Pending, int Certificates);
+public sealed record EditableCourse(int Id, string Slug, string Title, string Description, string Topic, string Level,
+    bool IsPublished, bool IsArchived, int Version, string MentorId, Curriculum Content, bool ContentLocked);
 public sealed record StaffEnrollment(int Id, int CourseId, string CourseTitle, string StudentName, string Status, string DecisionReason, DateTime RequestedAt);
 public sealed record StaffSubmission(Guid Id, string ModuleKey, string ModuleTitle, string Answer, int? Grade, string Feedback, int[] Rubric, DateTime SubmittedAt,
     int CourseId, string CourseTitle, string StudentName);

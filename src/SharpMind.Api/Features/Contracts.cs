@@ -51,3 +51,18 @@ public sealed record EnrollmentDecision(
     string Status,
     [Display(Name = "Причина"), Required(AllowEmptyStrings = true, ErrorMessage = Empty), MaxLength(1000, ErrorMessage = TooLong)]
     string Reason);
+
+public sealed record CourseRequest(
+    [Display(Name = "Адреса курсу"), Required(ErrorMessage = Empty), RegularExpression(Course.SlugPattern, ErrorMessage = NotAllowed), MaxLength(100, ErrorMessage = TooLong)]
+    string Slug,
+    [Display(Name = "Назва"), Required(ErrorMessage = Empty), StringLength(160, MinimumLength = 5, ErrorMessage = WrongLength)]
+    string Title,
+    [Display(Name = "Опис"), Required(ErrorMessage = Empty), StringLength(2400, MinimumLength = 40, ErrorMessage = WrongLength)]
+    string Description,
+    [Display(Name = "Напрям"), Required(ErrorMessage = Empty), AllowedValues(CourseTopics.Programming, CourseTopics.WebDevelopment, CourseTopics.DataScience, CourseTopics.DevOps, ErrorMessage = NotAllowed)]
+    string Topic,
+    [Display(Name = "Рівень"), Required(ErrorMessage = Empty), AllowedValues(CourseLevels.Beginner, CourseLevels.Intermediate, CourseLevels.Advanced, ErrorMessage = NotAllowed)]
+    string Level,
+    [Display(Name = "Програма"), Required(ErrorMessage = Empty)]
+    Curriculum Content,
+    [property: JsonRequired] int Version);

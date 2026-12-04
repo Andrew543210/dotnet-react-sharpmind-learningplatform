@@ -17,6 +17,17 @@ public static class ApiCalls
         feedback = "Correct implementation and meaningful checks of boundary cases."
     };
 
+    public static object Course(string slug, Curriculum content, int version = 0, string title = "Курс для перевірки") => new
+    {
+        slug,
+        title,
+        description = "Короткий опис курсу, щоб пройти перевірку довжини опису.",
+        topic = "Programming",
+        level = "Beginner",
+        content,
+        version
+    };
+
     public static object Attempt(Dictionary<string, int> answers) => new { requestId = Guid.NewGuid(), answers };
 
     // The answers as a person gives them: the option is chosen by its text, wherever it stands on this learner's page.

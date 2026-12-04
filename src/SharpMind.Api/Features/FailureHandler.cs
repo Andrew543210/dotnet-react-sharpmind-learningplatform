@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using SharpMind.Api.Infrastructure;
 
 namespace SharpMind.Api.Features;
@@ -18,6 +20,8 @@ public sealed class FailureHandler(ILogger<FailureHandler> logger) : IExceptionH
             BadHttpRequestException { StatusCode: 413 } => (413, "Запит завеликий."),
             // The framework's own message is English and names types of the code.
             BadHttpRequestException unreadable => (unreadable.StatusCode, BadFormat),
+            DbUpdateConcurrencyException => (409, "Дані змінилися. Оновіть сторінку."),
+            _ when SqlState(exception) == PostgresErrorCodes.UniqueViolation => (409, "Такий запис уже існує. Оновіть сторінку."),
             _ => (500, "Не вдалося виконати запит. Спробуйте ще раз.")
         };
         if (status == 500) logger.RequestFailed(exception, httpContext.TraceIdentifier);
@@ -25,4 +29,6 @@ public sealed class FailureHandler(ILogger<FailureHandler> logger) : IExceptionH
             .ExecuteAsync(httpContext);
         return true;
     }
+
+    private static string? SqlState(Exception exception) => (exception as PostgresException ?? exception.InnerException as PostgresException)?.SqlState;
 }

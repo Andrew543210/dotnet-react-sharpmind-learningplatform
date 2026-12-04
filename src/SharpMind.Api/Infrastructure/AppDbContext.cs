@@ -98,6 +98,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
 
     private static string OneOf(string column, string[] values) => $"\"{column}\" IN ({string.Join(",", values.Select(v => $"'{v}'"))})";
 
+    // Approved students depend on the programme and media of a course, so both stay as they are from then on.
+    public Task<bool> HasStudents(int courseId, CancellationToken cancellationToken = default) =>
+        Enrollments.AnyAsync(e => e.CourseId == courseId && e.Status == EnrollmentStatus.Approved, cancellationToken);
+
     // Every mutation for a learner takes the same row lock. This serializes retries,
     // grading and certificate issuance without a distributed lock or lost updates.
     public Task<Enrollment?> LockEnrollment(int courseId, string userId) => InTransaction(Enrollments
@@ -105,6 +109,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
         .SingleOrDefaultAsync();
     public Task<Course?> LockCourse(int id) => InTransaction(Courses
         .FromSqlInterpolated($"SELECT * FROM \"Courses\" WHERE \"Id\" = {id} FOR UPDATE")).SingleOrDefaultAsync();
+    // Serializes the requests of one person, such as their support tickets, so a per-person limit is counted once.
+    public Task LockUser(string id) => InTransaction(Database)
+        .ExecuteSqlInterpolatedAsync($"SELECT 1 FROM \"AspNetUsers\" WHERE \"Id\" = {id} FOR UPDATE");
 
     // Without a transaction the row lock ends with the statement itself, so the caller would believe it holds a lock it does not.
     private T InTransaction<T>(T query) => Database.CurrentTransaction is not null ? query

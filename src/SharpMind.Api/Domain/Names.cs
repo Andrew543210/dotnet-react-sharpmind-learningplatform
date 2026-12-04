@@ -1,3 +1,5 @@
+using System.Linq.Expressions;
+
 namespace SharpMind.Api.Domain;
 
 public static class AppRoles
@@ -8,6 +10,8 @@ public static class AppRoles
     public static readonly string[] All = [Student, Mentor, Admin];
     public static readonly string[] Staff = [Mentor, Admin];
     public static bool IsStaff(string role) => Staff.Contains(role);
+    // Only active staff may own, publish or restore a course.
+    public static readonly Expression<Func<AppUser, bool>> ActiveStaff = u => !u.IsDisabled && (u.Role == Mentor || u.Role == Admin);
 }
 
 public static class EnrollmentStatus

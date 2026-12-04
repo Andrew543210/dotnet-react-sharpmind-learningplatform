@@ -13,6 +13,9 @@ public static class StaffEndpoints
     {
         var staff = api.MapGroup("/staff").WithTags("Studio").RequireRole(AppRoles.Staff);
         staff.MapGet("/courses", Courses);
+        staff.MapGet("/courses/{id:int}", Course);
+        staff.MapPost("/courses", Create);
+        staff.MapPut("/courses/{id:int}", Update);
         staff.MapGet("/enrollments", Enrollments);
         staff.MapPost("/enrollments/{id:int}/decision", Decide);
         staff.MapGet("/submissions", Submissions);
@@ -25,6 +28,41 @@ public static class StaffEndpoints
             db.Enrollments.Count(e => e.CourseId == c.Id && e.Status == EnrollmentStatus.Approved),
             db.Enrollments.Count(e => e.CourseId == c.Id && e.Status == EnrollmentStatus.Pending),
             db.Certificates.Count(x => x.Enrollment.CourseId == c.Id))).ToPage(page, aborted);
+
+    private static async Task<EditableCourse> Course(int id, CurrentUser me, AppDbContext db, CancellationToken aborted)
+    {
+        var course = await db.Courses.AsNoTracking().SingleOrDefaultAsync(c => c.Id == id && (c.MentorId == me.Id || me.IsAdmin), aborted) ?? throw Missing();
+        return new(course.Id, course.Slug, course.Title, course.Description, course.Topic, course.Level, course.IsPublished, course.IsArchived,
+            course.Version, course.MentorId, Curriculum.FromJson(course.CurriculumJson), await db.HasStudents(id, aborted));
+    }
+
+    private static async Task<CreatedNumber> Create(CourseRequest request, CurrentUser me, AppDbContext db)
+    {
+        RequireValid(request.Content.CheckDraft());
+        await using var tx = await db.Database.BeginTransactionAsync();
+        await db.LockUser(me.Id);
+        Require(await IsActiveStaff(db, me.Id), "Для цієї дії немає доступу.", 403);
+        var course = new Course { MentorId = me.Id };
+        Apply(request, course);
+        db.Courses.Add(course);
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return new(course.Id);
+    }
+
+    private static async Task<NoContent> Update(int id, CourseRequest request, CurrentUser me, AppDbContext db)
+    {
+        RequireValid(request.Content.CheckDraft());
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var course = await LockOwned(db, me, id, request.Version);
+        var changed = Curriculum.FromJson(course.CurriculumJson).ToJson() != request.Content.ToJson();
+        Require(!changed || !await db.HasStudents(id), "За цим курсом уже навчаються. Створіть новий курс для зміненої програми.", 409);
+        Apply(request, course);
+        course.Version++;
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return TypedResults.NoContent();
+    }
 
     private static Task<PagedList<StaffEnrollment>> Enrollments(CurrentUser me, AppDbContext db, CancellationToken aborted,
         int page = 1, bool all = false) => db.Enrollments
@@ -93,5 +131,25 @@ public static class StaffEndpoints
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         return TypedResults.NoContent();
+    }
+
+    private static async Task<Course> LockOwned(AppDbContext db, CurrentUser me, int id, int version)
+    {
+        var course = await db.LockCourse(id) ?? throw Missing();
+        Require(me.Manages(course), "Курс не знайдено.", 404);
+        Require(course.Version == version, "Курс уже змінено. Оновіть сторінку.", 409);
+        return course;
+    }
+
+    private static Task<bool> IsActiveStaff(AppDbContext db, string userId) => db.Users.Where(u => u.Id == userId).AnyAsync(AppRoles.ActiveStaff);
+
+    private static void Apply(CourseRequest request, Course course)
+    {
+        course.Slug = request.Slug;
+        course.Title = request.Title.Trim();
+        course.Description = request.Description.Trim();
+        course.Topic = request.Topic;
+        course.Level = request.Level;
+        course.SetCurriculum(request.Content);
     }
 }
