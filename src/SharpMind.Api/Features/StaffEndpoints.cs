@@ -12,11 +12,19 @@ public static class StaffEndpoints
     public static void MapStaff(this IEndpointRouteBuilder api)
     {
         var staff = api.MapGroup("/staff").WithTags("Studio").RequireRole(AppRoles.Staff);
+        staff.MapGet("/courses", Courses);
         staff.MapGet("/enrollments", Enrollments);
         staff.MapPost("/enrollments/{id:int}/decision", Decide);
         staff.MapGet("/submissions", Submissions);
         staff.MapPost("/submissions/{id:guid}/grade", Grade);
     }
+
+    private static Task<PagedList<StaffCourse>> Courses(CurrentUser me, AppDbContext db, CancellationToken aborted, int page = 1) => db.Courses
+        .Where(c => c.MentorId == me.Id || me.IsAdmin).OrderBy(c => c.Title).ThenBy(c => c.Id)
+        .Select(c => new StaffCourse(c.Id, c.Title, c.IsPublished, c.IsArchived, c.Version, c.Mentor.FullName,
+            db.Enrollments.Count(e => e.CourseId == c.Id && e.Status == EnrollmentStatus.Approved),
+            db.Enrollments.Count(e => e.CourseId == c.Id && e.Status == EnrollmentStatus.Pending),
+            db.Certificates.Count(x => x.Enrollment.CourseId == c.Id))).ToPage(page, aborted);
 
     private static Task<PagedList<StaffEnrollment>> Enrollments(CurrentUser me, AppDbContext db, CancellationToken aborted,
         int page = 1, bool all = false) => db.Enrollments

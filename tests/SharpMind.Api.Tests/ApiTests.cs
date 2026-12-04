@@ -9,9 +9,10 @@ namespace SharpMind.Api.Tests;
 public sealed class ApiTests(ApiFixture f) : IClassFixture<ApiFixture>
 {
     [Fact]
-    public async Task SigningInNeedsTheTokenOfThePage()
+    public async Task AuthenticationCsrfRolesAndValidationAreEnforced()
     {
         using var anonymous = f.CreateClient();
+        Assert.Equal(HttpStatusCode.Unauthorized, await anonymous.GetAsync("/api/staff/courses").Status());
         Assert.Equal(HttpStatusCode.BadRequest, (await anonymous.PostAsJsonAsync("/api/auth/login", new { email = "a@b.test", password = "wrong" })).StatusCode);
         using var student = await f.Login("student");
         Assert.Equal(HttpStatusCode.NotFound, await student.GetAsync($"/api/learning/{f.OtherCourseId}/modules/state").Status());
@@ -26,6 +27,19 @@ public sealed class ApiTests(ApiFixture f) : IClassFixture<ApiFixture>
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
             Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
             Assert.Equal("Адресу API не знайдено.", (await response.Json()).Text("title"));
+        }
+    }
+
+    [Fact]
+    public async Task MissingSessionAndMissingRoleAnswerWithAReadableProblem()
+    {
+        using var anonymous = f.CreateClient();
+        using var student = await f.Login("student");
+        foreach (var (response, title) in new[] { (await anonymous.GetAsync("/api/staff/courses"), "Сесія завершилась. Увійдіть до облікового запису."),
+            (await student.GetAsync("/api/staff/courses"), "Для цієї дії немає доступу.") })
+        {
+            Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+            Assert.Equal(title, (await response.Json()).Text("title"));
         }
     }
 
