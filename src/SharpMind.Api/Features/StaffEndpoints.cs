@@ -16,6 +16,7 @@ public static class StaffEndpoints
         staff.MapGet("/courses/{id:int}", Course);
         staff.MapPost("/courses", Create);
         staff.MapPut("/courses/{id:int}", Update);
+        staff.MapPost("/courses/{id:int}/publish", Publish);
         staff.MapGet("/enrollments", Enrollments);
         staff.MapPost("/enrollments/{id:int}/decision", Decide);
         staff.MapGet("/submissions", Submissions);
@@ -57,7 +58,25 @@ public static class StaffEndpoints
         var course = await LockOwned(db, me, id, request.Version);
         var changed = Curriculum.FromJson(course.CurriculumJson).ToJson() != request.Content.ToJson();
         Require(!changed || !await db.HasStudents(id), "За цим курсом уже навчаються. Створіть новий курс для зміненої програми.", 409);
+        if (course.IsPublished) RequireValid(request.Content.Validate());
         Apply(request, course);
+        course.Version++;
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<NoContent> Publish(int id, int version, bool published, CurrentUser me, AppDbContext db)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var course = await LockOwned(db, me, id, version);
+        Require(!course.IsArchived, "Спочатку відновіть курс з архіву.", 409);
+        if (published)
+        {
+            RequireValid(Curriculum.FromJson(course.CurriculumJson).Validate());
+            Require(await IsActiveStaff(db, course.MentorId), "Призначте активного ментора перед публікацією.", 409);
+        }
+        course.IsPublished = published;
         course.Version++;
         await db.SaveChangesAsync();
         await tx.CommitAsync();
