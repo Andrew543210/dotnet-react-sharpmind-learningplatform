@@ -52,6 +52,11 @@ public sealed record EnrollmentDecision(
     [Display(Name = "Причина"), Required(AllowEmptyStrings = true, ErrorMessage = Empty), MaxLength(1000, ErrorMessage = TooLong)]
     string Reason);
 
+public sealed record UserUpdate(
+    [Display(Name = "Роль"), Required(ErrorMessage = Empty), AllowedValues(AppRoles.Student, AppRoles.Mentor, AppRoles.Admin, ErrorMessage = NotAllowed)]
+    string Role,
+    [property: JsonRequired] bool IsDisabled);
+
 public sealed record CourseRequest(
     [Display(Name = "Адреса курсу"), Required(ErrorMessage = Empty), RegularExpression(Course.SlugPattern, ErrorMessage = NotAllowed), MaxLength(100, ErrorMessage = TooLong)]
     string Slug,

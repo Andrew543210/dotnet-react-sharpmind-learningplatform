@@ -28,6 +28,8 @@ public static class ApiCalls
         version
     };
 
+    public static object Account(string role, bool isDisabled = false) => new { role, isDisabled };
+
     public static object Attempt(Dictionary<string, int> answers) => new { requestId = Guid.NewGuid(), answers };
 
     // The answers as a person gives them: the option is chosen by its text, wherever it stands on this learner's page.

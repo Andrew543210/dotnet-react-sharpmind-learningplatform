@@ -25,6 +25,7 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
     public int OtherCourseId { get; private set; }
     public string MentorId { get; private set; } = "";
     public string StudentId { get; private set; } = "";
+    public string OtherStudentId { get; private set; } = "";
     public TestClock Clock { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) => builder.UseEnvironment("Testing")
@@ -41,7 +42,7 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         connection = new NpgsqlConnectionStringBuilder(configured) { Database = database, IncludeErrorDetail = false }.ConnectionString;
         await Change(db => db.Database.MigrateAsync());
         StudentId = await AddUser("student");
-        await AddUser("other");
+        OtherStudentId = await AddUser("other");
         MentorId = await AddUser("mentor", AppRoles.Mentor);
         var foreignMentorId = await AddUser("foreignmentor", AppRoles.Mentor);
         await AddUser("admin", AppRoles.Admin);

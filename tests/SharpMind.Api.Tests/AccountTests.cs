@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.EntityFrameworkCore;
+using SharpMind.Api.Domain;
 using SharpMind.Api.Infrastructure;
 
 namespace SharpMind.Api.Tests;
@@ -41,6 +42,18 @@ public sealed class AccountTests(ApiFixture f) : IClassFixture<ApiFixture>
             var profile = await f.Send(client, "/api/auth/register", new { email, password = $"Unique-{Guid.NewGuid():N}", fullName = "New Learner" }).Succeeds();
             Assert.Equal(email, profile.Text("email"));
         }
+    }
+
+    [Fact]
+    public async Task AdministrativeChangesRevokeExistingSessionsAndProtectTheActingAdmin()
+    {
+        using var admin = await f.Login("admin");
+        using var other = await f.Login("other");
+        var own = await admin.GetJson("/api/auth/me");
+        Assert.Equal(HttpStatusCode.Conflict, await f.Send(admin, $"/api/admin/users/{own.Text("id")}", ApiCalls.Account(AppRoles.Student, isDisabled: true), HttpMethod.Put).Status());
+        await f.Send(admin, $"/api/admin/users/{f.OtherStudentId}", ApiCalls.Account(AppRoles.Student, isDisabled: true), HttpMethod.Put).Succeeds();
+        Assert.Equal(HttpStatusCode.NoContent, await other.GetAsync("/api/auth/me").Status());
+        Assert.Equal(HttpStatusCode.Unauthorized, await f.SignIn(other, "other").Status());
     }
 
     [Fact]

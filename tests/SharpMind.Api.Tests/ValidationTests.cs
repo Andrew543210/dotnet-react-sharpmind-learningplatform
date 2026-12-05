@@ -28,10 +28,12 @@ public sealed class ValidationTests(ApiFixture f) : IClassFixture<ApiFixture>
     }
 
     [Fact]
-    public async Task ANumberLeftOutIsNotReadAsZero()
+    public async Task ANumberOrASwitchLeftOutIsNotReadAsZero()
     {
         using var mentor = await f.Login("mentor");
+        using var admin = await f.Login("admin");
         var grade = new { correctness = 35, reasoning = 20, testing = 20, feedback = "Clarity is missing from this request on purpose." };
         Assert.Equal(FailureHandler.BadFormat, (await Problem(await f.Send(mentor, $"/api/staff/submissions/{Guid.NewGuid()}/grade", grade))).Title);
+        Assert.Equal(FailureHandler.BadFormat, (await Problem(await f.Send(admin, $"/api/admin/users/{f.StudentId}", new { role = "Student" }, HttpMethod.Put))).Title);
     }
 }
