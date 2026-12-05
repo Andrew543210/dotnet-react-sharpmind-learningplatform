@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
 using SharpMind.Api.Domain;
 
 namespace SharpMind.Api.Tests;
@@ -21,8 +23,14 @@ public sealed class StaffScenarioTests(ApiFixture f) : IClassFixture<ApiFixture>
     private async Task<HttpStatusCode> Publish(HttpClient staff, int id, bool published = true) =>
         await f.Send(staff, $"/api/staff/courses/{id}/publish?version={await Version(staff, id)}&published={published}").Status();
 
+    private async Task<HttpStatusCode> Archive(HttpClient staff, int id, bool archived) =>
+        await f.Send(staff, $"/api/staff/courses/{id}/archive?version={await Version(staff, id)}&archived={archived}").Status();
+
     private async Task<HttpStatusCode> Save(HttpClient staff, int id, string slug, Curriculum content, string title = "Курс для перевірки") =>
         await f.Send(staff, $"/api/staff/courses/{id}", ApiCalls.Course(slug, content, await Version(staff, id), title), HttpMethod.Put).Status();
+
+    private Task<HttpResponseMessage> Decide(HttpClient mentor, int enrollment, string status, string reason = "") =>
+        f.Send(mentor, $"/api/staff/enrollments/{enrollment}/decision", new { status, reason });
 
     [Fact]
     public async Task ACourseIsPublishedOnlyWhenCompleteAndStaysCompleteWhilePublished()
@@ -39,7 +47,46 @@ public sealed class StaffScenarioTests(ApiFixture f) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.NoContent, await Publish(mentor, id));
         Assert.Equal(HttpStatusCode.BadRequest, await Save(mentor, id, "scenario-draft", Draft));
 
+        Assert.Equal(HttpStatusCode.NoContent, await Archive(mentor, id, true));
+        Assert.Equal(HttpStatusCode.Conflict, await Publish(mentor, id));
+        Assert.Equal(HttpStatusCode.NoContent, await Archive(mentor, id, false));
         Assert.Equal(HttpStatusCode.NoContent, await Publish(mentor, id, false));
         Assert.Equal(HttpStatusCode.NotFound, await f.Send(mentor, "/api/staff/courses/999999/publish?version=1&published=true").Status());
+    }
+
+    [Fact]
+    public async Task AnEnrollmentIsDecidedOnceArchivingAnswersTheWaitingAndApprovalFixesTheProgramme()
+    {
+        using var mentor = await f.Login("mentor");
+        var id = await Create(mentor, "scenario-decisions", f.Content);
+        Assert.Equal(HttpStatusCode.NoContent, await Publish(mentor, id));
+        await f.AddUser("decided-student");
+        await f.AddUser("waiting-student");
+        using var student = await f.Login("decided-student");
+        using var waiting = await f.Login("waiting-student");
+        var enrollment = (await (await f.Send(student, $"/api/courses/{id}/enroll")).Content.ReadFromJsonAsync<JsonElement>()).Number("id");
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await Decide(mentor, enrollment, "Rejected", "Коротко")).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await Decide(mentor, enrollment, "Rejected", "Спершу пройдіть вступний курс.")).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await Decide(mentor, enrollment, "Rejected", "Повтор того самого рішення.")).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await Decide(mentor, enrollment, "Approved")).StatusCode);
+        var again = await (await f.Send(student, $"/api/courses/{id}/enroll")).Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal((enrollment, "Pending"), (again.Number("id"), again.Text("status")));
+
+        var second = (await (await f.Send(waiting, $"/api/courses/{id}/enroll")).Content.ReadFromJsonAsync<JsonElement>()).Number("id");
+        Assert.Equal(HttpStatusCode.NoContent, await Archive(mentor, id, true));
+        Assert.Equal(HttpStatusCode.Conflict, (await Decide(mentor, second, "Approved")).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, await f.Send(waiting, $"/api/courses/{id}/enroll").Status());
+        var mine = await waiting.GetJson("/api/courses/mine");
+        Assert.Contains("архів", mine.EnumerateArray().Single(c => c.GetProperty("course").Number("id") == id).Text("decisionReason"));
+        Assert.Equal(HttpStatusCode.NoContent, await Archive(mentor, id, false));
+        Assert.Equal(HttpStatusCode.NoContent, await Publish(mentor, id));
+        Assert.Equal(HttpStatusCode.OK, await f.Send(waiting, $"/api/courses/{id}/enroll").Status());
+        Assert.Equal(HttpStatusCode.NoContent, (await Decide(mentor, second, "Approved")).StatusCode);
+
+        var changed = f.Content with { Prerequisites = "Інші передумови курсу." };
+        Assert.Equal(HttpStatusCode.Conflict, await Save(mentor, id, "scenario-decisions", changed));
+        var renamed = await f.Send(mentor, $"/api/staff/courses/{id}", ApiCalls.Course("scenario-decisions", f.Content, await Version(mentor, id), "Нова назва того самого курсу"), HttpMethod.Put);
+        Assert.True(renamed.IsSuccessStatusCode, await renamed.Content.ReadAsStringAsync());
     }
 }

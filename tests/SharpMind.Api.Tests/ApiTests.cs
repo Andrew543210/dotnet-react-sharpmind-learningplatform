@@ -45,6 +45,18 @@ public sealed class ApiTests(ApiFixture f) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task MentorCannotModifyAnotherMentorsCourseOrDecision()
+    {
+        using var mentor = await f.Login("mentor");
+        using var student = await f.Login("other");
+        Assert.Equal(HttpStatusCode.NotFound, await mentor.GetAsync($"/api/staff/courses/{f.OtherCourseId}").Status());
+        var enrolled = await f.Send(student, $"/api/courses/{f.OtherCourseId}/enroll");
+        var id = (await enrolled.Json()).Number("id");
+        Assert.Equal(HttpStatusCode.NotFound, await f.Send(mentor, $"/api/staff/enrollments/{id}/decision", new { status = "Approved", reason = "" }).Status());
+        Assert.Equal(HttpStatusCode.NotFound, await f.Send(mentor, $"/api/staff/courses/{f.OtherCourseId}/archive?version=1&archived=true").Status());
+    }
+
+    [Fact]
     public async Task CompleteLearningWorkflowPreservesIntegrityAndIdempotency()
     {
         using var student = await f.Login("student");

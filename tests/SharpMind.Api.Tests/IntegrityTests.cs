@@ -12,6 +12,24 @@ namespace SharpMind.Api.Tests;
 public sealed class IntegrityTests(ApiFixture f) : IClassFixture<ApiFixture>
 {
     [Fact]
+    public async Task ArchivingCourseRejectsPendingRequests()
+    {
+        using var student = await f.Login("student");
+        using var mentor = await f.Login("mentor");
+        var courseId = await f.AddCourse(new Course { Slug = "archive-check", Title = "Archive check", Description = "Course used to verify archiving.", MentorId = f.MentorId, IsPublished = true });
+        await f.Send(student, $"/api/courses/{courseId}/enroll").Succeeds();
+        var version = (await mentor.GetJson($"/api/staff/courses/{courseId}")).Number("version");
+        await f.Send(mentor, $"/api/staff/courses/{courseId}/archive?version={version}&archived=true").Succeeds();
+        var mine = (await student.GetJson("/api/courses/mine")).EnumerateArray()
+            .Single(x => x.GetProperty("course").Number("id") == courseId);
+        Assert.Equal("Rejected", mine.Text("enrollmentStatus"));
+        Assert.False(string.IsNullOrWhiteSpace(mine.Text("decisionReason")));
+        Assert.Equal(HttpStatusCode.Conflict, await f.Send(student, $"/api/courses/{courseId}/enroll").Status());
+        var pending = await mentor.GetJson("/api/staff/enrollments");
+        Assert.DoesNotContain(pending.Items(), x => x.Number("courseId") == courseId);
+    }
+
+    [Fact]
     public async Task CatalogCardsSummariseTheStoredProgramme()
     {
         using var anonymous = f.CreateClient();

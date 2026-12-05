@@ -17,6 +17,7 @@ public static class StaffEndpoints
         staff.MapPost("/courses", Create);
         staff.MapPut("/courses/{id:int}", Update);
         staff.MapPost("/courses/{id:int}/publish", Publish);
+        staff.MapPost("/courses/{id:int}/archive", Archive);
         staff.MapGet("/enrollments", Enrollments);
         staff.MapPost("/enrollments/{id:int}/decision", Decide);
         staff.MapGet("/submissions", Submissions);
@@ -78,6 +79,29 @@ public static class StaffEndpoints
         }
         course.IsPublished = published;
         course.Version++;
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<NoContent> Archive(int id, int version, bool archived, CurrentUser me, AppDbContext db)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var course = await LockOwned(db, me, id, version);
+        if (!archived)
+        {
+            // A restored course counts again for its mentor, so the mentor must still be active staff, checked under their lock.
+            await db.LockUser(course.MentorId);
+            Require(await IsActiveStaff(db, course.MentorId), "Призначте активного ментора перед відновленням курсу.", 409);
+        }
+        course.IsArchived = archived;
+        course.IsPublished = false;
+        course.Version++;
+        // An archived course can never approve pending requests, so students get a decision instead of waiting forever.
+        if (archived)
+            await db.Enrollments.Where(e => e.CourseId == id && e.Status == EnrollmentStatus.Pending).ExecuteUpdateAsync(s => s
+                .SetProperty(e => e.Status, EnrollmentStatus.Rejected)
+                .SetProperty(e => e.DecisionReason, "Курс перенесено в архів, тому він більше не приймає заявки."));
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         return TypedResults.NoContent();
