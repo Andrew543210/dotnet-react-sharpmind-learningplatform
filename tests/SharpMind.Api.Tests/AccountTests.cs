@@ -16,6 +16,7 @@ public sealed class AccountTests(ApiFixture f) : IClassFixture<ApiFixture>
         result.EnsureSuccessStatusCode();
         var profile = await result.Json();
         Assert.Equal("Student", profile.Text("role"));
+        Assert.Equal(HttpStatusCode.Forbidden, await client.GetAsync("/api/admin/users").Status());
     }
 
     [Fact]

@@ -89,4 +89,25 @@ public sealed class StaffScenarioTests(ApiFixture f) : IClassFixture<ApiFixture>
         var renamed = await f.Send(mentor, $"/api/staff/courses/{id}", ApiCalls.Course("scenario-decisions", f.Content, await Version(mentor, id), "Нова назва того самого курсу"), HttpMethod.Put);
         Assert.True(renamed.IsSuccessStatusCode, await renamed.Content.ReadAsStringAsync());
     }
+
+    [Fact]
+    public async Task ListsRefusePagesOutsideTheirRange()
+    {
+        using var mentor = await f.Login("mentor");
+        using var admin = await f.Login("admin");
+        foreach (var path in new[] { "/api/staff/courses?page=0", "/api/staff/enrollments?page=0", "/api/staff/submissions?page=10001" })
+            Assert.Equal(HttpStatusCode.BadRequest, await mentor.GetAsync(path).Status());
+        Assert.Equal(HttpStatusCode.BadRequest, await admin.GetAsync("/api/admin/users?page=0").Status());
+        Assert.Equal(HttpStatusCode.BadRequest, await admin.GetAsync($"/api/admin/users?search={new string('a', 101)}").Status());
+        var found = await admin.GetJson("/api/admin/users?search=FOREIGNMENTOR");
+        Assert.Equal("foreignmentor@test.invalid", found.GetProperty("items")[0].Text("email"));
+        // The wildcards of a search are plain characters, and Ukrainian letters match in either case.
+        foreach (var wildcard in new[] { "%", "_", "\\" })
+        {
+            Assert.Equal(0, (await admin.GetJson($"/api/admin/users?search={Uri.EscapeDataString(wildcard)}")).Number("total"));
+            Assert.Equal(0, (await admin.GetJson($"/api/courses?search={Uri.EscapeDataString(wildcard)}")).Number("total"));
+        }
+        var upper = await admin.GetJson($"/api/courses?search={Uri.EscapeDataString("СТАН, ФОРМИ")}");
+        Assert.Contains(upper.Items(), c => c.Number("id") == f.CourseId);
+    }
 }

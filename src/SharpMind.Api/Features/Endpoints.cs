@@ -14,6 +14,7 @@ public static class Endpoints
         api.MapLearning();
         api.MapCertificates();
         api.MapStaff();
+        api.MapAdmin();
         api.MapGet("/health/ready", Health.Ready).AllowAnonymous().ExcludeFromDescription();
         // Unknown addresses answer as API errors too.
         api.MapFallback("/{**path}", () => Results.Problem(statusCode: 404, title: "Адресу API не знайдено.")).AllowAnonymous();

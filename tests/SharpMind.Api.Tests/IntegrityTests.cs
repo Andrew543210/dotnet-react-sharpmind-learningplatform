@@ -58,6 +58,19 @@ public sealed class IntegrityTests(ApiFixture f) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task UserListPagesAreStableWhenNamesRepeat()
+    {
+        for (var i = 0; i < 51; i++) await f.AddUser($"twin{i:D2}", fullName: "Pagination Twin");
+        using var admin = await f.Login("admin");
+        var first = await admin.GetJson("/api/admin/users?search=Pagination%20Twin&page=1");
+        var second = await admin.GetJson("/api/admin/users?search=Pagination%20Twin&page=2");
+        var ids = first.Items().Concat(second.Items())
+            .Select(x => x.Text("id")).ToArray();
+        Assert.Equal(51, first.Number("total"));
+        Assert.Equal(51, ids.Distinct().Count());
+    }
+
+    [Fact]
     public async Task ContentImportAppliesTheStudioRulesAndKeepsExistingCourses()
     {
         var environment = f.Services.GetRequiredService<IHostEnvironment>();
