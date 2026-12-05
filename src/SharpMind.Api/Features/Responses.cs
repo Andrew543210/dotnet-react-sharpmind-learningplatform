@@ -8,6 +8,7 @@ public sealed record CreatedGuid(Guid Id);
 public sealed record CsrfToken(string? Token);
 public sealed record UserProfile(string Id, string FullName, string? Email, string Role);
 public sealed record UserAccount(string Id, string FullName, string? Email, string Role, bool IsDisabled);
+public sealed record MentorOption(string Id, string FullName);
 
 public sealed record CourseCard(int Id, string Slug, string Title, string Description, string Topic, string Level,
     string MentorName, int ModuleCount, int Minutes, bool IsPublished, bool IsArchived, int Version);

@@ -57,6 +57,11 @@ public sealed record UserUpdate(
     string Role,
     [property: JsonRequired] bool IsDisabled);
 
+public sealed record AssignmentRequest(
+    [Display(Name = "Ментор"), Required(ErrorMessage = Empty)]
+    string MentorId,
+    [property: JsonRequired] int Version);
+
 public sealed record CourseRequest(
     [Display(Name = "Адреса курсу"), Required(ErrorMessage = Empty), RegularExpression(Course.SlugPattern, ErrorMessage = NotAllowed), MaxLength(100, ErrorMessage = TooLong)]
     string Slug,

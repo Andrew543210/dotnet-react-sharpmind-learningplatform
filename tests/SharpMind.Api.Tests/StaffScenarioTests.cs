@@ -110,4 +110,23 @@ public sealed class StaffScenarioTests(ApiFixture f) : IClassFixture<ApiFixture>
         var upper = await admin.GetJson($"/api/courses?search={Uri.EscapeDataString("СТАН, ФОРМИ")}");
         Assert.Contains(upper.Items(), c => c.Number("id") == f.CourseId);
     }
+
+    [Fact]
+    public async Task AnAdminMovesCoursesOnlyToActiveStaffAndKeepsMentorsWithCourses()
+    {
+        using var admin = await f.Login("admin");
+        var mentorId = await f.AddUser("scenario-owner", AppRoles.Mentor);
+        var studentId = await f.AddUser("scenario-learner");
+        using var owner = await f.Login("scenario-owner");
+        var id = await Create(owner, "scenario-owned", f.Content);
+        var version = await Version(admin, id);
+
+        Assert.Equal(HttpStatusCode.Conflict, await f.Send(admin, $"/api/admin/users/{mentorId}", ApiCalls.Account(AppRoles.Student), HttpMethod.Put).Status());
+        Assert.Equal(HttpStatusCode.NotFound, await f.Send(admin, "/api/admin/users/missing-user", ApiCalls.Account(AppRoles.Student), HttpMethod.Put).Status());
+        Assert.Equal(HttpStatusCode.BadRequest, await f.Send(admin, $"/api/admin/courses/{id}/mentor", new { mentorId = studentId, version }).Status());
+        Assert.Equal(HttpStatusCode.Conflict, await f.Send(admin, $"/api/admin/courses/{id}/mentor", new { mentorId = f.StudentId, version = version + 1 }).Status());
+        Assert.Equal(HttpStatusCode.NotFound, await f.Send(admin, "/api/admin/courses/999999/mentor", new { mentorId, version }).Status());
+        var mentors = await admin.GetJson("/api/admin/mentors");
+        Assert.Contains(mentors.EnumerateArray(), m => m.Text("id") == mentorId);
+    }
 }

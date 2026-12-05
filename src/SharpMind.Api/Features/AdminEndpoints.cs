@@ -14,6 +14,8 @@ public static class AdminEndpoints
         var admin = api.MapGroup("/admin").WithTags("Administration").RequireRole(AppRoles.Admin);
         admin.MapGet("/users", Users);
         admin.MapPut("/users/{id}", UpdateUser);
+        admin.MapGet("/mentors", Mentors);
+        admin.MapPost("/courses/{id:int}/mentor", AssignMentor);
     }
 
     private static Task<PagedList<UserAccount>> Users(AppDbContext db, CancellationToken aborted, string? search = null, int page = 1)
@@ -46,6 +48,23 @@ public static class AdminEndpoints
         user.IsDisabled = request.IsDisabled;
         // One write saves the change with a new stamp, so the account's sessions end together with it.
         Require((await users.UpdateSecurityStampAsync(user)).Succeeded, "Не вдалося змінити обліковий запис.", 409);
+        await tx.CommitAsync();
+        return TypedResults.NoContent();
+    }
+
+    private static Task<List<MentorOption>> Mentors(AppDbContext db, CancellationToken aborted) => db.Users.Where(AppRoles.ActiveStaff)
+        .OrderBy(u => u.FullName).ThenBy(u => u.Id).Select(u => new MentorOption(u.Id, u.FullName)).ToListAsync(aborted);
+
+    private static async Task<NoContent> AssignMentor(int id, AssignmentRequest request, AppDbContext db)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var course = await db.LockCourse(id) ?? throw Missing();
+        Require(course.Version == request.Version, "Курс змінено. Оновіть сторінку.", 409);
+        await db.LockUser(request.MentorId);
+        Require(await db.Users.Where(u => u.Id == request.MentorId).AnyAsync(AppRoles.ActiveStaff), "Оберіть активного ментора.");
+        course.MentorId = request.MentorId;
+        course.Version++;
+        await db.SaveChangesAsync();
         await tx.CommitAsync();
         return TypedResults.NoContent();
     }
