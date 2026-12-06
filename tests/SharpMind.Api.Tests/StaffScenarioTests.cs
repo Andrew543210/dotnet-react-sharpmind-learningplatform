@@ -91,6 +91,16 @@ public sealed class StaffScenarioTests(ApiFixture f) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task AModuleKeepsItsPlaceWhileItHasMedia()
+    {
+        using var mentor = await f.Login("mentor");
+        var id = await Create(mentor, "scenario-media", f.Content);
+        await f.Store(new CourseMedia { Id = Guid.NewGuid(), CourseId = id, ModuleKey = f.Content.Modules[1].Key, Title = "Схема", ContentType = "image/png", Length = 1, CreatedAt = DateTime.UtcNow });
+        var withoutModule = f.Content with { Modules = [f.Content.Modules[0]] };
+        Assert.Equal(HttpStatusCode.Conflict, await Save(mentor, id, "scenario-media", withoutModule));
+    }
+
+    [Fact]
     public async Task ListsRefusePagesOutsideTheirRange()
     {
         using var mentor = await f.Login("mentor");

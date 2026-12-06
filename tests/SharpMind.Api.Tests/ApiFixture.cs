@@ -26,10 +26,11 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
     public string MentorId { get; private set; } = "";
     public string StudentId { get; private set; } = "";
     public string OtherStudentId { get; private set; } = "";
+    public string MediaRoot { get; } = Path.Combine(Path.GetTempPath(), $"sharpmind-test-media-{Guid.NewGuid():N}");
     public TestClock Clock { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) => builder.UseEnvironment("Testing")
-        .UseSetting("ConnectionStrings:Database", connection)
+        .UseSetting("ConnectionStrings:Database", connection).UseSetting("Media:RootPath", MediaRoot)
         .ConfigureTestServices(s => s.AddSingleton<TimeProvider>(Clock));
 
     public async ValueTask InitializeAsync()
@@ -163,5 +164,6 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
             await using var command = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{name}\" WITH (FORCE)", c);
             await command.ExecuteNonQueryAsync();
         }
+        if (Directory.Exists(MediaRoot)) Directory.Delete(MediaRoot, true);
     }
 }

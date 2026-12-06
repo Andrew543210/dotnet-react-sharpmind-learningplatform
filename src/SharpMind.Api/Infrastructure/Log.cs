@@ -6,6 +6,9 @@ public static partial class Log
     [LoggerMessage(Level = LogLevel.Error, Message = "Request failed. Trace identifier: {TraceId}")]
     public static partial void RequestFailed(this ILogger logger, Exception exception, string traceId);
 
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Media file {MediaId} has no record and could not be removed.")]
+    public static partial void MediaFileKept(this ILogger logger, Exception exception, Guid mediaId);
+
     [LoggerMessage(Level = LogLevel.Warning, Message = "AllowedHosts accepts any host name. Set AllowedHosts to the public host names of this site.")]
     public static partial void AnyHostAllowed(this ILogger logger);
 }

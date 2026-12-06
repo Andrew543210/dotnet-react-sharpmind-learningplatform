@@ -58,6 +58,9 @@ public static class StaffEndpoints
         await using var tx = await db.Database.BeginTransactionAsync();
         var course = await LockOwned(db, me, id, request.Version);
         var changed = Curriculum.FromJson(course.CurriculumJson).ToJson() != request.Content.ToJson();
+        var moduleKeys = request.Content.Modules.Select(m => m.Key).ToArray();
+        Require(!await db.CourseMedia.AnyAsync(m => m.CourseId == id && !moduleKeys.Contains(m.ModuleKey)),
+            "Перед видаленням модуля видаліть його медіаматеріали.", 409);
         Require(!changed || !await db.HasStudents(id), "За цим курсом уже навчаються. Створіть новий курс для зміненої програми.", 409);
         if (course.IsPublished) RequireValid(request.Content.Validate());
         Apply(request, course);

@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using SharpMind.Api.Domain;
 
 namespace SharpMind.Api.Features;
@@ -29,6 +30,11 @@ public sealed record SubmissionSummary(Guid Id, string ModuleKey, string Answer,
 public sealed record LearningStatus(ModuleStatus[] Modules, int FinalScore, bool FinalUnlocked, bool CanCertify,
     int Progress, Guid? CertificateId, AttemptSummary[] Attempts, SubmissionSummary[] Submissions);
 public sealed record CourseReference(int Id, string Title);
+public sealed record MediaItem(Guid Id, string ModuleKey, string Title, string ContentType, string Transcript, long Length)
+{
+    public static readonly Expression<Func<CourseMedia, MediaItem>> Selector = m =>
+        new MediaItem(m.Id, m.ModuleKey, m.Title, m.ContentType, m.Transcript, m.Length);
+}
 // The outline and rules let the lesson page render from one request instead of also loading course details.
 public sealed record ModulePage(string Key, string Title, string Lesson, string Practice, CourseReference Course,
     IEnumerable<ModuleOutline> Modules, PassRules Rules, LearningStatus Status);

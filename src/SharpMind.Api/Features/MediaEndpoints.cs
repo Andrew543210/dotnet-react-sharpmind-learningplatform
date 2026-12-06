@@ -1,0 +1,89 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using SharpMind.Api.Domain;
+using SharpMind.Api.Infrastructure;
+using static SharpMind.Api.Features.Rule;
+
+namespace SharpMind.Api.Features;
+
+public static class MediaEndpoints
+{
+    public static void MapMedia(this IEndpointRouteBuilder api)
+    {
+        var media = api.MapGroup("/media").WithTags("Media");
+        media.MapGet("/course/{courseId:int}", List).RequireRole(AppRoles.Staff);
+        // The token is checked for every change of the API, so the form does not ask for it a second time.
+        media.MapPost("/course/{courseId:int}/modules/{key}", Upload).RequireRole(AppRoles.Staff).DisableAntiforgery()
+            .WithMetadata(new RequestSizeLimitAttribute(MediaRules.MaxRequestBytes)).WithFormOptions(multipartBodyLengthLimit: MediaRules.MaxRequestBytes);
+    }
+
+    private static async Task<List<MediaItem>> List(int courseId, CurrentUser me, AppDbContext db, CancellationToken aborted)
+    {
+        await RequireManaged(db, me, courseId, aborted);
+        return await db.CourseMedia.Where(m => m.CourseId == courseId).OrderBy(m => m.CreatedAt).Select(MediaItem.Selector).ToListAsync(aborted);
+    }
+
+    private static async Task<CreatedGuid> Upload(int courseId, string key,
+        IFormFile file, [FromForm] string title, [FromForm] string? transcript,
+        CurrentUser me, AppDbContext db, IMediaStorage storage, TimeProvider clock, CancellationToken aborted)
+    {
+        title = title.Trim();
+        Require(title.Length is > 0 and <= MediaRules.MaxTitleLength, $"Додайте підпис або опис для доступності (до {MediaRules.MaxTitleLength} символів).");
+        Require(file.Length is > 0 and <= MediaRules.MaxVideoBytes, "Максимум 100 МіБ для відео та 5 МіБ для зображення.");
+        await RequireManaged(db, me, courseId, aborted);
+        await using var input = file.OpenReadStream();
+        var buffer = new byte[MediaRules.HeaderBytes];
+        var header = buffer.AsMemory(0, await input.ReadAtLeastAsync(buffer, buffer.Length, throwOnEndOfStream: false, aborted));
+        var contentType = MediaRules.Detect(header.Span)
+            ?? throw new RuleException(400, "Дозволено лише PNG, JPEG, WebP, MP4 та WebM із відповідною сигнатурою файла.");
+        var media = new CourseMedia
+        {
+            CourseId = courseId,
+            ModuleKey = key,
+            Title = title,
+            ContentType = contentType,
+            Transcript = Transcript(transcript, contentType),
+            Length = file.Length,
+            CreatedAt = clock.UtcNow()
+        };
+        Require(MediaRules.IsVideo(contentType) || file.Length <= MediaRules.MaxImageBytes, "Зображення має бути не більше 5 МіБ.");
+        try
+        {
+            // Copying up to 100 MiB takes a while, so it happens before the course lock; the rules are checked again under
+            // the lock and the file is removed if they no longer hold.
+            await storage.Save(media.Id, header, input, aborted);
+            await AddRecord(db, me, media);
+        }
+        catch
+        {
+            storage.Delete(media.Id);
+            throw;
+        }
+        return new(media.Id);
+    }
+
+    private static async Task AddRecord(AppDbContext db, CurrentUser me, CourseMedia media)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var course = await db.LockCourse(media.CourseId) ?? throw Missing();
+        Require(me.Manages(course), "Курс не знайдено.", 404);
+        Require(!await db.HasStudents(course.Id), "Матеріали курсу вже використовуються. Створіть нову версію курсу.", 409);
+        Require(Curriculum.FromJson(course.CurriculumJson).FindModule(media.ModuleKey) is not null, "Спочатку збережіть модуль.", 409);
+        Require(await db.CourseMedia.CountAsync(m => m.CourseId == course.Id) < MediaRules.MaxFilesPerCourse,
+            $"До курсу можна додати до {MediaRules.MaxFilesPerCourse} медіафайлів.");
+        db.CourseMedia.Add(media);
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+    }
+
+    private static async Task RequireManaged(AppDbContext db, CurrentUser me, int courseId, CancellationToken aborted) =>
+        Require(await db.Courses.AnyAsync(c => c.Id == courseId && (c.MentorId == me.Id || me.IsAdmin), aborted), "Курс не знайдено.", 404);
+
+    private static string Transcript(string? transcript, string contentType)
+    {
+        var text = transcript?.Trim() ?? "";
+        Require(text.Length <= MediaRules.MaxTranscriptLength && (!MediaRules.IsVideo(contentType) || text.Length >= MediaRules.MinTranscriptLength),
+            $"Для відео додайте текстову версію або докладний конспект ({MediaRules.MinTranscriptLength}–{MediaRules.MaxTranscriptLength} символів).");
+        return text;
+    }
+}
