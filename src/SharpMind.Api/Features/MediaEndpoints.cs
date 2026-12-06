@@ -17,6 +17,7 @@ public static class MediaEndpoints
         // The token is checked for every change of the API, so the form does not ask for it a second time.
         media.MapPost("/course/{courseId:int}/modules/{key}", Upload).RequireRole(AppRoles.Staff).DisableAntiforgery()
             .WithMetadata(new RequestSizeLimitAttribute(MediaRules.MaxRequestBytes)).WithFormOptions(multipartBodyLengthLimit: MediaRules.MaxRequestBytes);
+        media.MapDelete("/{id:guid}", Delete).RequireRole(AppRoles.Staff);
     }
 
     private static async Task<List<MediaItem>> List(int courseId, CurrentUser me, AppDbContext db, CancellationToken aborted)
@@ -85,6 +86,19 @@ public static class MediaEndpoints
         var file = storage.Open(id) ?? throw new RuleException(404, "Файл недоступний. Зверніться до підтримки.");
         response.Headers.ContentDisposition = "inline";
         return TypedResults.Stream(file, contentType, enableRangeProcessing: true);
+    }
+
+    private static async Task<NoContent> Delete(Guid id, CurrentUser me, AppDbContext db, IMediaStorage storage)
+    {
+        var courseId = await db.CourseMedia.Where(m => m.Id == id).Select(m => (int?)m.CourseId).SingleOrDefaultAsync() ?? throw Missing();
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var course = await db.LockCourse(courseId) ?? throw Missing();
+        Require(me.Manages(course), "Файл не знайдено.", 404);
+        Require(!await db.HasStudents(courseId), "Матеріали курсу вже використовуються.", 409);
+        await db.CourseMedia.Where(m => m.Id == id).ExecuteDeleteAsync();
+        await tx.CommitAsync();
+        storage.Delete(id);
+        return TypedResults.NoContent();
     }
 
     private static async Task RequireManaged(AppDbContext db, CurrentUser me, int courseId, CancellationToken aborted) =>

@@ -35,19 +35,37 @@ public sealed class MediaTests(ApiFixture f) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.PartialContent, ranged.StatusCode);
         Assert.Equal(8, (await ranged.Content.ReadAsByteArrayAsync()).Length);
         Assert.Equal(HttpStatusCode.Conflict, await Upload(mentor, f.CourseId, Png, "second.png").Status());
-        Assert.True(File.Exists(Path.Combine(f.MediaRoot, id.ToString("N"))));
+        Assert.Equal(HttpStatusCode.NotFound, await f.Send(otherMentor, $"/api/media/{id}", method: HttpMethod.Delete).Status());
+        Assert.Equal(HttpStatusCode.Conflict, await f.Send(mentor, $"/api/media/{id}", method: HttpMethod.Delete).Status());
+        Assert.Single(Directory.GetFiles(f.MediaRoot));
         Assert.All(Directory.GetFiles(f.MediaRoot), path => Assert.Matches("^[a-f0-9]{32}$", Path.GetFileName(path)));
     }
 
     [Fact]
-    public async Task VideoRequiresTextAlternative()
+    public async Task VideoRequiresTextAlternativeAndCanBeRemovedBeforeEnrollment()
     {
         using var mentor = await f.Login("foreignmentor");
         const string transcript = "This is a test-only MP4 signature, not a playable educational video. It verifies the upload contract.";
         Assert.Equal(HttpStatusCode.BadRequest, await Upload(mentor, f.OtherCourseId, Heic, "photo.mp4", transcript).Status());
         Assert.Equal(HttpStatusCode.BadRequest, await Upload(mentor, f.OtherCourseId, Matroska, "lesson.webm", transcript).Status());
         Assert.Equal(HttpStatusCode.BadRequest, await Upload(mentor, f.OtherCourseId, Mp4, "lesson.mp4").Status());
-        await Upload(mentor, f.OtherCourseId, Mp4, "lesson.mp4", transcript).Succeeds();
+        var id = (await Upload(mentor, f.OtherCourseId, Mp4, "lesson.mp4", transcript).Succeeds()).Key("id");
+        await f.Send(mentor, $"/api/media/{id}", method: HttpMethod.Delete).Succeeds();
+        Assert.Equal(HttpStatusCode.NotFound, await mentor.GetAsync($"/api/media/{id}").Status());
+    }
+
+    [Fact]
+    public async Task DeletingSucceedsEvenWhenTheFileCannotBeRemoved()
+    {
+        using var mentor = await f.Login("foreignmentor");
+        var id = (await Upload(mentor, f.OtherCourseId, Png, "stuck.png").Succeeds()).Key("id");
+        // A directory in place of the file cannot be deleted as a file on any platform, like a file held open by a backup tool.
+        var path = Path.Combine(f.MediaRoot, id.ToString("N"));
+        File.Delete(path);
+        Directory.CreateDirectory(Path.Combine(path, "busy"));
+        Assert.Equal(HttpStatusCode.NoContent, await f.Send(mentor, $"/api/media/{id}", method: HttpMethod.Delete).Status());
+        Assert.Equal(HttpStatusCode.NotFound, await mentor.GetAsync($"/api/media/{id}").Status());
+        Directory.Delete(path, true);
     }
 
     private Task<HttpResponseMessage> Upload(HttpClient client, int courseId, byte[] bytes, string filename, string? transcript = null)
