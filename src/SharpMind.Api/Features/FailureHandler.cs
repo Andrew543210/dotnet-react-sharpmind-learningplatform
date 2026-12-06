@@ -22,6 +22,9 @@ public sealed class FailureHandler(ILogger<FailureHandler> logger) : IExceptionH
             BadHttpRequestException unreadable => (unreadable.StatusCode, BadFormat),
             DbUpdateConcurrencyException => (409, "Дані змінилися. Оновіть сторінку."),
             _ when SqlState(exception) == PostgresErrorCodes.UniqueViolation => (409, "Такий запис уже існує. Оновіть сторінку."),
+            // PostgreSQL has no place for the NUL character, neither in text nor in jsonb.
+            _ when SqlState(exception) is PostgresErrorCodes.CharacterNotInRepertoire or PostgresErrorCodes.UntranslatableCharacter =>
+                (400, "Текст містить символи, які неможливо зберегти."),
             _ => (500, "Не вдалося виконати запит. Спробуйте ще раз.")
         };
         if (status == 500) logger.RequestFailed(exception, httpContext.TraceIdentifier);

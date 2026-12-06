@@ -49,4 +49,13 @@ public sealed class ValidationTests(ApiFixture f) : IClassFixture<ApiFixture>
         Assert.Equal(FailureHandler.BadFormat, (await Problem(await f.Send(mentor, $"/api/staff/submissions/{Guid.NewGuid()}/grade", grade))).Title);
         Assert.Equal(FailureHandler.BadFormat, (await Problem(await f.Send(admin, $"/api/admin/users/{f.StudentId}", new { role = "Student" }, HttpMethod.Put))).Title);
     }
+
+    [Fact]
+    public async Task TextTheDatabaseCannotStoreIsRefused()
+    {
+        using var client = await f.Login("student");
+        var message = new { requestId = Guid.NewGuid(), subject = "Питання про курс", message = "Повідомлення з нульовим символом \0 усередині." };
+        foreach (var response in new[] { await client.GetAsync("/api/courses?search=%00"), await f.Send(client, "/api/support", message) })
+            Assert.Equal("Текст містить символи, які неможливо зберегти.", (await Problem(response)).Title);
+    }
 }
