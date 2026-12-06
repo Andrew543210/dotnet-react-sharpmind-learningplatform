@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using SharpMind.Api.Domain;
 using SharpMind.Api.Infrastructure;
@@ -14,6 +15,7 @@ public static class SupportEndpoints
         var support = api.MapGroup("/support").WithTags("Support");
         support.MapGet("", List);
         support.MapPost("", Create);
+        support.MapPost("/{id:guid}/reply", Reply).RequireRole(AppRoles.Admin);
     }
 
     private static Task<PagedList<TicketView>> List(CurrentUser me, AppDbContext db, CancellationToken aborted, int page = 1) => db.SupportTickets
@@ -41,5 +43,19 @@ public static class SupportEndpoints
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         return new(request.RequestId);
+    }
+
+    private static async Task<NoContent> Reply(Guid id, ReplyRequest request, AppDbContext db, TimeProvider clock)
+    {
+        var reply = request.Reply.Trim();
+        Require(reply.Length >= 20, "Додайте змістовну відповідь.");
+        var count = await db.SupportTickets.Where(t => t.Id == id && t.ResolvedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.Reply, reply).SetProperty(t => t.ResolvedAt, clock.UtcNow()));
+        if (count == 0)
+        {
+            var ticket = await db.SupportTickets.FindAsync(id) ?? throw Missing();
+            Require(ticket.Reply == reply, "На звернення вже відповіли. Оновіть список.", 409);
+        }
+        return TypedResults.NoContent();
     }
 }

@@ -58,6 +58,10 @@ public sealed record TicketRequest(Guid RequestId,
     [Display(Name = "Повідомлення"), Required(ErrorMessage = Empty), StringLength(4000, MinimumLength = 20, ErrorMessage = WrongLength)]
     string Message);
 
+public sealed record ReplyRequest(
+    [Display(Name = "Відповідь"), Required(ErrorMessage = Empty), StringLength(4000, MinimumLength = 20, ErrorMessage = WrongLength)]
+    string Reply);
+
 public sealed record UserUpdate(
     [Display(Name = "Роль"), Required(ErrorMessage = Empty), AllowedValues(AppRoles.Student, AppRoles.Mentor, AppRoles.Admin, ErrorMessage = NotAllowed)]
     string Role,
