@@ -17,6 +17,7 @@ public sealed class ApiTests(ApiFixture f) : IClassFixture<ApiFixture>
         using var student = await f.Login("student");
         Assert.Equal(HttpStatusCode.Forbidden, await student.GetAsync("/api/admin/users").Status());
         Assert.Equal(HttpStatusCode.Forbidden, await f.Send(student, "/api/staff/courses", new { }).Status());
+        Assert.Equal(HttpStatusCode.BadRequest, await f.Send(student, "/api/support", new { requestId = Guid.NewGuid(), subject = "X", message = "short" }).Status());
         Assert.Equal(HttpStatusCode.NotFound, await student.GetAsync($"/api/learning/{f.OtherCourseId}/modules/state").Status());
     }
 
@@ -138,6 +139,57 @@ public sealed class ApiTests(ApiFixture f) : IClassFixture<ApiFixture>
             Assert.DoesNotContain("\"explanation\"", raw);
         }
         Assert.Equal(HttpStatusCode.TooManyRequests, await f.Send(student, path, ApiCalls.Attempt(wrong)).Status());
+    }
+
+    private SupportTicket Ticket(string userId, string subject) => new()
+    {
+        Id = Guid.NewGuid(),
+        UserId = userId,
+        Subject = subject,
+        Message = "A stored support message for this check.",
+        CreatedAt = f.Clock.GetUtcNow().UtcDateTime
+    };
+
+    [Fact]
+    public async Task SupportIsPrivateAndRepeatedRequestsDoNotDuplicate()
+    {
+        using var first = await f.Login("student");
+        using var second = await f.Login("other");
+        var body = new { requestId = Guid.NewGuid(), subject = "Course access question", message = "Please help with access to my new course materials." };
+        await f.Send(first, "/api/support", body).Succeeds();
+        await f.Send(first, "/api/support", body).Succeeds();
+        var own = await first.GetJson("/api/support");
+        Assert.Single(own.Items());
+        var others = await second.GetJson("/api/support");
+        Assert.Empty(others.Items());
+        Assert.Equal(HttpStatusCode.Conflict, await f.Send(second, "/api/support", body).Status());
+        await f.Store(Enumerable.Range(1, 51).Select(i => Ticket(f.StudentId, $"Pagination question {i}")));
+        var pageOne = await first.GetJson("/api/support?page=1");
+        var pageTwo = await first.GetJson("/api/support?page=2");
+        Assert.Equal(52, pageOne.Number("total"));
+        Assert.Equal(50, pageOne.GetProperty("items").GetArrayLength());
+        Assert.Equal(2, pageTwo.GetProperty("items").GetArrayLength());
+        var ids = pageOne.Items().Select(x => x.Key("id")).ToHashSet();
+        Assert.All(pageTwo.Items(), x => Assert.DoesNotContain(x.Key("id"), ids));
+        Assert.Equal(HttpStatusCode.BadRequest, await first.GetAsync("/api/support?page=0").Status());
+        var privatePage = await second.GetJson("/api/support?page=2");
+        Assert.Equal(0, privatePage.Number("total"));
+    }
+
+    [Fact]
+    public async Task ConcurrentSupportRequestsKeepTheirIdentityAndTheDailyLimit()
+    {
+        var userId = await f.AddUser("support-burst");
+        using var client = await f.Login("support-burst");
+        var body = new { requestId = Guid.NewGuid(), subject = "Повторне натискання", message = "Одне звернення, надіслане кількома кліками поспіль." };
+        var repeats = await Task.WhenAll(Enumerable.Range(0, 6).Select(_ => f.Send(client, "/api/support", body)));
+        Assert.All(repeats, r => Assert.Equal(HttpStatusCode.OK, r.StatusCode));
+        Assert.Single((await Task.WhenAll(repeats.Select(r => r.Json()))).Select(x => x.Key("id")).Distinct());
+        await f.Store(Enumerable.Range(1, 8).Select(i => Ticket(userId, $"Earlier question {i}")));
+        var burst = await Task.WhenAll(Enumerable.Range(0, 5).Select(i => f.Send(client, "/api/support",
+            new { requestId = Guid.NewGuid(), subject = $"Окреме питання {i}", message = "Окреме звернення, надіслане одночасно з іншими." })));
+        Assert.Equal(1, burst.Count(r => r.StatusCode == HttpStatusCode.OK));
+        Assert.Equal(4, burst.Count(r => r.StatusCode == HttpStatusCode.TooManyRequests));
     }
 
     [Fact]

@@ -14,6 +14,7 @@ public static class Endpoints
         api.MapLearning();
         api.MapCertificates();
         api.MapStaff();
+        api.MapSupport();
         api.MapAdmin();
         api.MapGet("/health/ready", Health.Ready).AllowAnonymous().ExcludeFromDescription();
         // Unknown addresses answer as API errors too.

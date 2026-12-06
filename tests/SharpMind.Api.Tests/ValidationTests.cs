@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text;
 using SharpMind.Api.Features;
 
 namespace SharpMind.Api.Tests;
@@ -25,6 +26,18 @@ public sealed class ValidationTests(ApiFixture f) : IClassFixture<ApiFixture>
         using var mentor = await f.Login("mentor");
         var enrollment = await f.Send(mentor, "/api/staff/enrollments/1/decision", new { status = "Approved" });
         Assert.Contains("«Причина»", (await Problem(enrollment)).Errors);
+    }
+
+    [Fact]
+    public async Task UnreadableJsonGetsOnePlainSentence()
+    {
+        using var client = await f.Login("student");
+        foreach (var body in new[] { "{\"requestId\": \"not-a-guid\", \"subject\": \"Тема звернення\", \"message\": \"Повідомлення достатньої довжини.\"}", "{", "" })
+        {
+            var (title, errors) = await Problem(await f.Send(client, "/api/support", new StringContent(body, Encoding.UTF8, "application/json")));
+            Assert.Equal(FailureHandler.BadFormat, title);
+            Assert.Equal("", errors);
+        }
     }
 
     [Fact]

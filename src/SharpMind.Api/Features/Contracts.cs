@@ -52,6 +52,12 @@ public sealed record EnrollmentDecision(
     [Display(Name = "Причина"), Required(AllowEmptyStrings = true, ErrorMessage = Empty), MaxLength(1000, ErrorMessage = TooLong)]
     string Reason);
 
+public sealed record TicketRequest(Guid RequestId,
+    [Display(Name = "Тема"), Required(ErrorMessage = Empty), StringLength(120, MinimumLength = 5, ErrorMessage = WrongLength)]
+    string Subject,
+    [Display(Name = "Повідомлення"), Required(ErrorMessage = Empty), StringLength(4000, MinimumLength = 20, ErrorMessage = WrongLength)]
+    string Message);
+
 public sealed record UserUpdate(
     [Display(Name = "Роль"), Required(ErrorMessage = Empty), AllowedValues(AppRoles.Student, AppRoles.Mentor, AppRoles.Admin, ErrorMessage = NotAllowed)]
     string Role,
