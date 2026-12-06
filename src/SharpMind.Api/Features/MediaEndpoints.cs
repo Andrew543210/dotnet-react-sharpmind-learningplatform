@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SharpMind.Api.Domain;
@@ -11,6 +12,7 @@ public static class MediaEndpoints
     public static void MapMedia(this IEndpointRouteBuilder api)
     {
         var media = api.MapGroup("/media").WithTags("Media");
+        media.MapGet("/{id:guid}", Read);
         media.MapGet("/course/{courseId:int}", List).RequireRole(AppRoles.Staff);
         // The token is checked for every change of the API, so the form does not ask for it a second time.
         media.MapPost("/course/{courseId:int}/modules/{key}", Upload).RequireRole(AppRoles.Staff).DisableAntiforgery()
@@ -76,8 +78,21 @@ public static class MediaEndpoints
         await tx.CommitAsync();
     }
 
+    private static async Task<FileStreamHttpResult> Read(Guid id, HttpResponse response,
+        CurrentUser me, AppDbContext db, IMediaStorage storage, CancellationToken aborted)
+    {
+        var contentType = await Readable(db, me, id).Select(m => m.ContentType).SingleOrDefaultAsync(aborted) ?? throw Missing();
+        var file = storage.Open(id) ?? throw new RuleException(404, "Файл недоступний. Зверніться до підтримки.");
+        response.Headers.ContentDisposition = "inline";
+        return TypedResults.Stream(file, contentType, enableRangeProcessing: true);
+    }
+
     private static async Task RequireManaged(AppDbContext db, CurrentUser me, int courseId, CancellationToken aborted) =>
         Require(await db.Courses.AnyAsync(c => c.Id == courseId && (c.MentorId == me.Id || me.IsAdmin), aborted), "Курс не знайдено.", 404);
+
+    // The mentor of the course, an admin, or a student approved for it may see its media.
+    private static IQueryable<CourseMedia> Readable(AppDbContext db, CurrentUser me, Guid id) => db.CourseMedia.Where(m => m.Id == id
+        && (me.IsAdmin || m.Course.MentorId == me.Id || db.Enrollments.Any(e => e.CourseId == m.CourseId && e.StudentId == me.Id && e.Status == EnrollmentStatus.Approved)));
 
     private static string Transcript(string? transcript, string contentType)
     {

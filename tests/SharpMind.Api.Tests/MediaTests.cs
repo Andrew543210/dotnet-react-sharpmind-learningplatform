@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.Http.Headers;
+using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace SharpMind.Api.Tests;
 
@@ -11,7 +13,7 @@ public sealed class MediaTests(ApiFixture f) : IClassFixture<ApiFixture>
     private static readonly byte[] Matroska = [26, 69, 223, 163, 159, 66, 134, 129, 1, 66, 130, 136, .. "matroska"u8];
 
     [Fact]
-    public async Task UploadChecksOwnershipTypeAndCurriculumLock()
+    public async Task UploadChecksOwnershipTypePrivateReadRangeAndCurriculumLock()
     {
         using var mentor = await f.Login("mentor");
         using var otherMentor = await f.Login("foreignmentor");
@@ -20,7 +22,18 @@ public sealed class MediaTests(ApiFixture f) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.NotFound, await Upload(otherMentor, f.CourseId, Png, "image.png").Status());
         Assert.Equal(HttpStatusCode.BadRequest, await Upload(mentor, f.CourseId, "<svg onload='x'/>"u8.ToArray(), "image.png").Status());
         var id = (await Upload(mentor, f.CourseId, Png, "../../image.png").Succeeds()).Key("id");
+        Assert.Equal(HttpStatusCode.Unauthorized, (await f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }).GetAsync($"/api/media/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, await other.GetAsync($"/api/media/{id}").Status());
         await f.Approve(student, mentor);
+        var visible = await student.GetAsync($"/api/media/{id}");
+        visible.EnsureSuccessStatusCode();
+        Assert.Equal("image/png", visible.Content.Headers.ContentType!.MediaType);
+        Assert.Equal(Png, await visible.Content.ReadAsByteArrayAsync());
+        var range = new HttpRequestMessage(HttpMethod.Get, $"/api/media/{id}");
+        range.Headers.Range = new RangeHeaderValue(0, 7);
+        var ranged = await student.SendAsync(range);
+        Assert.Equal(HttpStatusCode.PartialContent, ranged.StatusCode);
+        Assert.Equal(8, (await ranged.Content.ReadAsByteArrayAsync()).Length);
         Assert.Equal(HttpStatusCode.Conflict, await Upload(mentor, f.CourseId, Png, "second.png").Status());
         Assert.True(File.Exists(Path.Combine(f.MediaRoot, id.ToString("N"))));
         Assert.All(Directory.GetFiles(f.MediaRoot), path => Assert.Matches("^[a-f0-9]{32}$", Path.GetFileName(path)));

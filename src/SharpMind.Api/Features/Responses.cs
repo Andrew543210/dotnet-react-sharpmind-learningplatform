@@ -37,7 +37,7 @@ public sealed record MediaItem(Guid Id, string ModuleKey, string Title, string C
 }
 // The outline and rules let the lesson page render from one request instead of also loading course details.
 public sealed record ModulePage(string Key, string Title, string Lesson, string Practice, CourseReference Course,
-    IEnumerable<ModuleOutline> Modules, PassRules Rules, LearningStatus Status);
+    IEnumerable<ModuleOutline> Modules, PassRules Rules, LearningStatus Status, IReadOnlyList<MediaItem> Media);
 public sealed record QuizQuestion(string Id, string Text, string[] Options);
 public sealed record QuizPage(string Key, int PassScore, int DailyAttempts, int CooldownSeconds,
     IEnumerable<QuizQuestion> Questions, IEnumerable<AttemptSummary> Attempts);

@@ -25,8 +25,10 @@ public static class LearningEndpoints
     {
         var (enrollment, content) = await Open(db, await FindEnrollment(db, me, courseId, aborted), aborted);
         var module = content.FindModule(key) ?? throw Missing();
+        var media = await db.CourseMedia.Where(m => m.CourseId == courseId && m.ModuleKey == key).OrderBy(m => m.CreatedAt)
+            .Select(MediaItem.Selector).ToListAsync(aborted);
         return new(module.Key, module.Title, module.Lesson, module.Practice, new(courseId, enrollment.Course.Title),
-            ModuleOutline.Of(content), LearningRules.Public, await learning.Status(enrollment.Id, content, key, aborted));
+            ModuleOutline.Of(content), LearningRules.Public, await learning.Status(enrollment.Id, content, key, aborted), media);
     }
 
     private static async Task<NoContent> Complete(int courseId, string key, CurrentUser me, AppDbContext db)
