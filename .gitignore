@@ -16,4 +16,5 @@
 data/
 .DS_Store
 Thumbs.db
+dependency-audit.json
 backend-results/

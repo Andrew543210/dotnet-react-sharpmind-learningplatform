@@ -45,9 +45,12 @@ jobs:
         env:
           ASPNETCORE_ENVIRONMENT: Testing
           ConnectionStrings__Database: Host=localhost;Port=5432;Database=sharpmind;Username=sharpmind;Password=ci-only-disposable-database
+      - run: dotnet list package --vulnerable --include-transitive --format json > dependency-audit.json
+      - run: node scripts/check-dotnet-audit.mjs dependency-audit.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: verification-results
           path: |
             backend-results
+            dependency-audit.json

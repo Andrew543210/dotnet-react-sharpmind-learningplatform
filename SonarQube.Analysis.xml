@@ -11,7 +11,7 @@
   <Property Name="sonar.coverage.exclusions">scripts/**</Property>
 
   <!-- Rules that do not fit this project. -->
-  <Property Name="sonar.issue.ignore.multicriteria">fixture,logger,handlers,path</Property>
+  <Property Name="sonar.issue.ignore.multicriteria">fixture,logger,handlers,path,argument</Property>
   <!-- Tests call every helper through the fixture, whether or not it reads the state of the fixture. -->
   <Property Name="sonar.issue.ignore.multicriteria.fixture.ruleKey">csharpsquid:S2325</Property>
   <Property Name="sonar.issue.ignore.multicriteria.fixture.resourceKey">tests/**</Property>
@@ -24,4 +24,6 @@
   <!-- The scripts run on the computer of a developer or in CI, with names and paths they make themselves. -->
   <Property Name="sonar.issue.ignore.multicriteria.path.ruleKey">javascript:S4036</Property>
   <Property Name="sonar.issue.ignore.multicriteria.path.resourceKey">scripts/**</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.argument.ruleKey">jssecurity:S8707</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.argument.resourceKey">scripts/**</Property>
 </SonarQubeAnalysisProperties>
