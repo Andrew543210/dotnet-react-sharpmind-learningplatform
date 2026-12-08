@@ -37,8 +37,15 @@ jobs:
           dotnet-version: "10.0.x"
           cache: true
           cache-dependency-path: "**/packages.lock.json"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
       - run: dotnet tool restore
       - run: dotnet restore --locked-mode
+      - run: npm ci --ignore-scripts --prefix web
+      - run: npm run test:coverage --prefix web -- --coverage.reporter=lcov
       - name: Begin the analysis
         run: >-
           dotnet sonarscanner begin

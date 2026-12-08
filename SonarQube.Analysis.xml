@@ -4,14 +4,36 @@
   <Property Name="sonar.qualitygate.wait">true</Property>
 
   <!-- Written by tools, not by hand, and the texts of the courses, which are content rather than code. -->
-  <Property Name="sonar.exclusions">**/Migrations/**,backend-results/**,**/*lock.json,src/SharpMind.Api/Content/**</Property>
+  <Property Name="sonar.exclusions">**/Migrations/**,**/dist/**,**/coverage/**,backend-results/**,**/*lock.json,src/SharpMind.Api/Content/**</Property>
 
   <Property Name="sonar.cs.cobertura.reportsPaths">backend-results/**/coverage.cobertura.xml</Property>
-  <!-- The scripts have no unit tests. -->
-  <Property Name="sonar.coverage.exclusions">scripts/**</Property>
+  <Property Name="sonar.javascript.lcov.reportPaths">web/coverage/lcov.info</Property>
+  <!-- The entry point, settings and test helpers, as in the coverage reports, and the scripts, which have no unit tests. -->
+  <Property Name="sonar.coverage.exclusions">scripts/**,web/*.config.*,web/src/main.tsx,web/src/test/**</Property>
 
   <!-- Rules that do not fit this project. -->
-  <Property Name="sonar.issue.ignore.multicriteria">fixture,logger,handlers,path,argument</Property>
+  <Property Name="sonar.issue.ignore.multicriteria">props,spacing,status,text,position,motion,context,fixture,logger,handlers,path,argument</Property>
+  <!-- React never changes the props of a component, so marking each of them readonly only adds noise. -->
+  <Property Name="sonar.issue.ignore.multicriteria.props.ruleKey">typescript:S6759</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.props.resourceKey">web/src/**/*.tsx</Property>
+  <!-- Labels, fields and icons are placed with CSS, where a line break in the markup makes no difference. -->
+  <Property Name="sonar.issue.ignore.multicriteria.spacing.ruleKey">typescript:S6772</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.spacing.resourceKey">web/src/**/*.tsx</Property>
+  <!-- The output element is for the result of a calculation, while a status also announces that something is saved or loading. -->
+  <Property Name="sonar.issue.ignore.multicriteria.status.ruleKey">typescript:S6819</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.status.resourceKey">web/src/**/*.tsx</Property>
+  <!-- These fields of a form hold text, never a file. -->
+  <Property Name="sonar.issue.ignore.multicriteria.text.ruleKey">typescript:S6551</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.text.resourceKey">web/src/features/**/*.tsx</Property>
+  <!-- The options of a question have no id and their rows hold no state, so the position is a safe key. -->
+  <Property Name="sonar.issue.ignore.multicriteria.position.ruleKey">typescript:S6479</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.position.resourceKey">web/src/features/**/*.tsx</Property>
+  <!-- One rule in media.css stops every movement for those who prefer less of it. -->
+  <Property Name="sonar.issue.ignore.multicriteria.motion.ruleKey">css:S9440</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.motion.resourceKey">web/src/styles/**</Property>
+  <!-- A test draws the provider once, so its value has nothing to stay the same for. -->
+  <Property Name="sonar.issue.ignore.multicriteria.context.ruleKey">typescript:S6481</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.context.resourceKey">web/src/test/**</Property>
   <!-- Tests call every helper through the fixture, whether or not it reads the state of the fixture. -->
   <Property Name="sonar.issue.ignore.multicriteria.fixture.ruleKey">csharpsquid:S2325</Property>
   <Property Name="sonar.issue.ignore.multicriteria.fixture.resourceKey">tests/**</Property>
