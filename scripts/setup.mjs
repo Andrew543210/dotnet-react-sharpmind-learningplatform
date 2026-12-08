@@ -10,10 +10,13 @@ loadEnvironment()
 compose('up', '-d', '--wait', 'db')
 run('dotnet', ['tool', 'restore'])
 run('dotnet', ['restore', '--locked-mode'])
+run('npm', ['ci', '--prefix', 'web'])
 const tasks = demo ? ['--migrate', '--seed-demo', '--seed-content'] : ['--migrate']
 run('dotnet', ['run', '--project', 'src/SharpMind.Api', '--no-launch-profile', '--', ...tasks])
 
-console.log('Ready. Run node scripts/run.mjs api.')
+console.log(
+  'Ready. Run node scripts/run.mjs api and node scripts/run.mjs web in separate terminals.',
+)
 if (demo) {
   const people = ['admin', 'mentor', 'mentor2', 'mentor3', 'mentor4', 'student']
   const emails = people.map((name) => `${name}@demo.sharpmind.test`).join('; ')
