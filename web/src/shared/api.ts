@@ -48,8 +48,18 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     throw new ApiError(unexpectedMessage, response.status)
   })) as T
 }
+const csrfHeader = async () => ({
+  'X-CSRF-TOKEN': (await request<{ token: string }>('/auth/csrf')).token,
+})
 export const api = {
   get: <T>(path: string, signal?: AbortSignal) => request<T>(path, signal ? { signal } : {}),
+  async send<T = void>(path: string, body?: unknown, method = 'POST'): Promise<T> {
+    return request<T>(path, {
+      method,
+      headers: { 'Content-Type': 'application/json', ...(await csrfHeader()) },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    })
+  },
 }
 export const statusOf = (error: unknown) => (error instanceof ApiError ? error.status : 0)
 export const message = (error: unknown) =>

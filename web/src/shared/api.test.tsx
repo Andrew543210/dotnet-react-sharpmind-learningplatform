@@ -59,6 +59,22 @@ it('shows field errors and problem titles from the server', async () => {
   await expect(api.get('/courses')).resolves.toEqual({ total: 0 })
 })
 
+it('sends a change with a fresh request token and reads an empty answer', async () => {
+  const fetch = vi.fn(async (path: string) =>
+    path.endsWith('/csrf')
+      ? new Response('{"token":"t-1"}', { headers: { 'content-type': 'application/json' } })
+      : new Response(null, { status: 204 }),
+  )
+  vi.stubGlobal('fetch', fetch)
+  await expect(api.send('/courses/3', { title: 'React' }, 'PUT')).resolves.toBeUndefined()
+  expect(fetch).toHaveBeenLastCalledWith('/api/courses/3', {
+    credentials: 'same-origin',
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': 't-1' },
+    body: '{"title":"React"}',
+  })
+})
+
 it.each([
   [403, 'Для цієї дії немає доступу.'],
   [429, 'Забагато спроб. Зачекайте та повторіть.'],
