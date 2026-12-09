@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { expect, it } from 'vitest'
-import { ErrorState } from './ui'
+import { ErrorState, Notice } from './ui'
 
 function show(status: number) {
   const router = createMemoryRouter(
@@ -27,4 +27,13 @@ it('keeps the retry for network and server failures', () => {
   show(0)
   expect(screen.getByRole('heading', { name: 'Не вдалося відкрити дані' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Повторити' })).toBeInTheDocument()
+})
+
+it('keeps the message regions in place before any message arrives', () => {
+  const { rerender } = render(<Notice />)
+  const alert = screen.getByRole('alert')
+  expect(alert).toBeEmptyDOMElement()
+  rerender(<Notice error="Не вдалося зберегти." />)
+  expect(screen.getByRole('alert')).toBe(alert)
+  expect(alert).toHaveTextContent('Не вдалося зберегти.')
 })

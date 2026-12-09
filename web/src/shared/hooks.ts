@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, message, statusOf } from './api'
 
 export function useApi<T>(path: string) {
@@ -37,3 +37,26 @@ export function useApi<T>(path: string) {
 }
 
 export type Query<T> = ReturnType<typeof useApi<T>>
+
+export function useAction() {
+  const lock = useRef(false)
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  // The page follows an action through this state, so callers have nothing to wait for.
+  const run = (action: () => Promise<void>, successText = '') => {
+    if (lock.current) return
+    lock.current = true
+    setPending(true)
+    setError('')
+    setSuccess('')
+    action()
+      .then(() => setSuccess(successText))
+      .catch((error) => setError(message(error)))
+      .finally(() => {
+        lock.current = false
+        setPending(false)
+      })
+  }
+  return { pending, error, success, run }
+}

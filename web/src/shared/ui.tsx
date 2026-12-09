@@ -64,3 +64,17 @@ export function Loaded<T>({
     return <ErrorState error={query.error} status={query.status} retry={query.refresh} />
   return <>{children(query.data)}</>
 }
+// The live regions exist before any message, because screen readers announce only changes inside a region they
+// already know; while empty they take no room in the layout.
+export function Notice({ error, success }: { error?: string; success?: string }) {
+  return (
+    <>
+      <div className="live" role="alert">
+        {error && <p className="notice error">{error}</p>}
+      </div>
+      <div className="live" role="status">
+        {success && <p className="notice success">{success}</p>}
+      </div>
+    </>
+  )
+}
