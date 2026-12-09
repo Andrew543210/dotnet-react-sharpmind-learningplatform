@@ -1,0 +1,30 @@
+import { createBrowserRouter, Link } from 'react-router-dom'
+import { Shell } from './Shell'
+import { Empty } from '../shared/ui'
+
+export const router = createBrowserRouter([
+  {
+    element: <Shell />,
+    errorElement: (
+      <div className="page">
+        <h1>Не вдалося відкрити сторінку</h1>
+        <p>Оновіть сторінку або поверніться до каталогу.</p>
+        <a className="button" href="/">
+          До каталогу
+        </a>
+      </div>
+    ),
+    children: [
+      {
+        path: '*',
+        element: (
+          <Empty page title="Сторінку не знайдено">
+            <Link to="/" className="button">
+              До каталогу
+            </Link>
+          </Empty>
+        ),
+      },
+    ],
+  },
+])

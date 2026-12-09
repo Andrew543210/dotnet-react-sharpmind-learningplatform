@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertCircle, RotateCw } from 'lucide-react'
+import { AlertCircle, BookOpen, RotateCw } from 'lucide-react'
 import type { Query } from './hooks'
 
 export function Loading() {
@@ -63,6 +63,26 @@ export function Loaded<T>({
   if (query.data === null)
     return <ErrorState error={query.error} status={query.status} retry={query.refresh} />
   return <>{children(query.data)}</>
+}
+// "page" marks a state that stands in for the whole page, so its title is the page heading that names the tab and
+// takes the focus.
+export function Empty({
+  title,
+  children,
+  page = false,
+}: {
+  title: string
+  children?: ReactNode
+  page?: boolean
+}) {
+  const Heading = page ? 'h1' : 'h2'
+  return (
+    <div className="state empty">
+      <BookOpen size={30} />
+      <Heading>{title}</Heading>
+      {children}
+    </div>
+  )
 }
 // The live regions exist before any message, because screen readers announce only changes inside a region they
 // already know; while empty they take no room in the layout.
