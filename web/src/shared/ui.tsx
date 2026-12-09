@@ -1,0 +1,66 @@
+import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { AlertCircle, RotateCw } from 'lucide-react'
+import type { Query } from './hooks'
+
+export function Loading() {
+  return (
+    <div className="state" role="status">
+      <span className="spinner" />
+      Завантажуємо дані…
+    </div>
+  )
+}
+const refusals: Record<number, string> = {
+  401: 'Потрібно увійти',
+  403: 'Немає доступу',
+  404: 'Сторінку не знайдено або доступ закрито',
+}
+export function ErrorState({
+  error,
+  retry,
+  status = 0,
+  page = false,
+}: {
+  error: string
+  page?: boolean
+  retry?: () => void
+  status?: number
+}) {
+  const Heading = page ? 'h1' : 'h2'
+  // A refusal is not fixed by retrying, so it gets a destination instead of a retry button.
+  const refusal = refusals[status]
+  return (
+    <div className="state" role="alert">
+      <AlertCircle size={28} />
+      <Heading>{refusal ?? 'Не вдалося відкрити дані'}</Heading>
+      <p>{error}</p>
+      <div className="actions">
+        {retry && !refusal && (
+          <button className="button secondary" onClick={retry}>
+            <RotateCw size={16} />
+            Повторити
+          </button>
+        )}
+        {refusal && (
+          <Link to="/" className="text-link">
+            До каталогу
+          </Link>
+        )}
+      </div>
+    </div>
+  )
+}
+// A part of a page that waits for its own data while the rest of the page is already there.
+export function Loaded<T>({
+  query,
+  children,
+}: {
+  query: Query<T>
+  children: (data: T) => ReactNode
+}) {
+  if (query.loading) return <Loading />
+  if (query.data === null)
+    return <ErrorState error={query.error} status={query.status} retry={query.refresh} />
+  return <>{children(query.data)}</>
+}
