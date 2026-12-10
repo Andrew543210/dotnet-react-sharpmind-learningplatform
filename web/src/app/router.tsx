@@ -1,3 +1,4 @@
+import { AboutPage } from './pages'
 import { createBrowserRouter, Link } from 'react-router-dom'
 import { AuthProvider } from '../features/auth/AuthProvider'
 import { Shell } from './Shell'
@@ -20,6 +21,7 @@ export const router = createBrowserRouter([
       </div>
     ),
     children: [
+      { path: '/about', element: <AboutPage /> },
       {
         path: '*',
         element: (

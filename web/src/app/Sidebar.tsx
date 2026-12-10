@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { ArrowUpRight } from 'lucide-react'
 
 export function Sidebar() {
   return (
@@ -21,6 +22,9 @@ export function Sidebar() {
           <br />
           коли стає вашим рішенням.
         </p>
+        <Link to="/about">
+          Як це працює <ArrowUpRight size={15} />
+        </Link>
       </div>
     </aside>
   )

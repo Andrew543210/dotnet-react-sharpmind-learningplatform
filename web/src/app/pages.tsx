@@ -1,0 +1,10 @@
+import { lazy } from 'react'
+import type { ComponentType } from 'react'
+
+// Pages are named exports, while lazy() expects a default one.
+const page = <Name extends string, Props>(
+  load: () => Promise<Record<Name, ComponentType<Props>>>,
+  name: Name,
+) => lazy(async () => ({ default: (await load())[name] }))
+
+export const AboutPage = page(() => import('./AboutPage'), 'AboutPage')

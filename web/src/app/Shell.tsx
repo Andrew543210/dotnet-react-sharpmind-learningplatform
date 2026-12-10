@@ -1,11 +1,17 @@
-import { useRef } from 'react'
-import { Link, Outlet, ScrollRestoration } from 'react-router-dom'
+import { Suspense, useRef } from 'react'
+import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
+import { Loading } from '../shared/ui'
 import { Sidebar } from './Sidebar'
 import { usePageHeading } from './usePageHeading'
 
+const sections = [[/^\/about\b/, 'Про навчання']] as const
+const sectionOf = (pathname: string) =>
+  sections.find(([address]) => address.test(pathname))?.[1] ?? 'Каталог'
+
 export function Shell() {
   const { user } = useAuth()
+  const { pathname } = useLocation()
   const main = useRef<HTMLElement>(null)
   usePageHeading(main)
   return (
@@ -16,16 +22,22 @@ export function Shell() {
       <Sidebar />
       <div className="workspace">
         <header className="topbar">
-          <span>Навчальна платформа</span>
+          <span>
+            Навчальна платформа <span className="topbar-divider">/</span>{' '}
+            <strong>{sectionOf(pathname)}</strong>
+          </span>
         </header>
         <ScrollRestoration getKey={(place) => place.pathname} />
         <main id="main" ref={main} tabIndex={-1}>
-          {/* A different account gets fresh pages, so nothing of the previous person stays on screen. */}
-          <Outlet key={user?.id ?? 'guest'} />
+          <Suspense fallback={<Loading />}>
+            {/* A different account gets fresh pages, so nothing of the previous person stays on screen. */}
+            <Outlet key={user?.id ?? 'guest'} />
+          </Suspense>
         </main>
         <footer>
           <Link to="/">SharpMind</Link>
           <span>Малі кроки. Відчутний результат.</span>
+          <Link to="/about">Про навчання та приватність</Link>
         </footer>
       </div>
     </div>

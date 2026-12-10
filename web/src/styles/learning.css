@@ -1,0 +1,82 @@
+.prose {
+  font-size: 0.8125rem;
+  line-height: 1.95;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.prose h1 {
+  font-size: 1.6875rem;
+  color: var(--olive-950);
+  line-height: 1.4;
+  margin: 30px 0 22px;
+  letter-spacing: -0.7px;
+}
+
+.prose p {
+  line-height: 1.95;
+  margin-bottom: 20px;
+}
+
+.prose li {
+  margin-bottom: 8px;
+}
+
+.prose a:not(.button) {
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose code {
+  font-family: 'JetBrains Mono Variable', monospace;
+  background: var(--mint);
+  color: var(--olive-600);
+  padding: 2px 5px;
+  font-size: 0.88em;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+
+.prose pre {
+  background: var(--olive-950);
+  padding: 22px 24px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 26px 0;
+  font-size: 0.6875rem;
+  line-height: 1.9;
+  color: var(--mint-strong);
+  max-width: 100%;
+}
+
+.prose pre code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  overflow-wrap: normal;
+  font-size: inherit;
+}
+
+.prose blockquote {
+  border-left: 3px solid var(--olive-350);
+  padding: 10px 20px;
+  margin: 24px 0;
+  background: var(--mint-soft);
+}
+
+@media (max-width: 700px) {
+  .prose {
+    font-size: 0.75rem;
+    line-height: 1.9;
+  }
+
+  .prose h1 {
+    font-size: 1.4375rem;
+  }
+
+  .prose pre {
+    padding: 18px;
+    font-size: 0.625rem;
+  }
+}

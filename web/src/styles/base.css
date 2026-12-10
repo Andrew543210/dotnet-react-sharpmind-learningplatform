@@ -191,6 +191,32 @@ svg {
   background: var(--mint-strong);
 }
 
+.eyebrow {
+  font-weight: 750;
+  letter-spacing: 1.6px;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-bottom: 14px;
+  font-size: 0.625rem;
+}
+
+.eyebrow > span {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--olive-700);
+  margin: 0 8px 1px 0;
+}
+
+.lead {
+  font-size: 0.875rem;
+  color: var(--muted);
+  line-height: 1.85;
+  max-width: 720px;
+  margin-bottom: 28px;
+}
+
 .button {
   display: inline-flex;
   justify-content: center;
@@ -366,5 +392,11 @@ th {
 
   h1 {
     font-size: 1.9375rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .lead {
+    font-size: 0.75rem;
   }
 }

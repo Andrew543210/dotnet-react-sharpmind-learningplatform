@@ -127,6 +127,11 @@
   font-weight: 550;
 }
 
+.topbar-divider {
+  padding: 0 16px;
+  color: var(--muted);
+}
+
 main {
   min-height: calc(100vh - 166px);
 }
@@ -135,6 +140,10 @@ main {
   max-width: 1450px;
   margin: 0 auto;
   padding: 44px 48px 64px;
+}
+
+.page.narrow {
+  max-width: 900px;
 }
 
 footer {
@@ -228,6 +237,10 @@ footer > a:last-child {
 
   .topbar > span {
     font-size: 0.625rem;
+  }
+
+  .topbar-divider {
+    padding: 0 8px;
   }
 
   footer {

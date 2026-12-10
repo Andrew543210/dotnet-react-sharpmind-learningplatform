@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, message, statusOf } from './api'
+import type { Rules } from './contracts'
 
 export function useApi<T>(path: string) {
   const [result, setResult] = useState<{
@@ -60,3 +61,6 @@ export function useAction() {
   }
   return { pending, error, success, run }
 }
+
+// The pass marks, limits and rubric the server applies, for pages that explain them.
+export const useRules = () => useApi<Rules>('/courses/rules').data
