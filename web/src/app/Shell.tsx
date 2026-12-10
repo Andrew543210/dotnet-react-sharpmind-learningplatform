@@ -1,7 +1,9 @@
 import { Link, Outlet, ScrollRestoration } from 'react-router-dom'
+import { useAuth } from '../features/auth/AuthContext'
 import { Sidebar } from './Sidebar'
 
 export function Shell() {
+  const { user } = useAuth()
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main">
@@ -14,7 +16,8 @@ export function Shell() {
         </header>
         <ScrollRestoration getKey={(place) => place.pathname} />
         <main id="main">
-          <Outlet />
+          {/* A different account gets fresh pages, so nothing of the previous person stays on screen. */}
+          <Outlet key={user?.id ?? 'guest'} />
         </main>
         <footer>
           <Link to="/">SharpMind</Link>

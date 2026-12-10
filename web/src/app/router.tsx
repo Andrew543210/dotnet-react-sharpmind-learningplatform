@@ -1,10 +1,15 @@
 import { createBrowserRouter, Link } from 'react-router-dom'
+import { AuthProvider } from '../features/auth/AuthProvider'
 import { Shell } from './Shell'
 import { Empty } from '../shared/ui'
 
 export const router = createBrowserRouter([
   {
-    element: <Shell />,
+    element: (
+      <AuthProvider>
+        <Shell />
+      </AuthProvider>
+    ),
     errorElement: (
       <div className="page">
         <h1>Не вдалося відкрити сторінку</h1>
