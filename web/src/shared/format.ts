@@ -1,3 +1,7 @@
+// Ukrainian writes a decimal comma: 1,5 год, 2,25 МіБ.
+const decimal = (value: number, digits: number) =>
+  new Intl.NumberFormat('uk-UA', { maximumFractionDigits: digits }).format(value)
+export const duration = (minutes: number) => `${decimal(minutes / 60, 1)} год`
 const pluralRules = new Intl.PluralRules('uk-UA')
 // Ukrainian needs three noun forms: 1 модуль, 2 модулі, 5 модулів.
 export const noun = (count: number, one: string, few: string, many: string) => {

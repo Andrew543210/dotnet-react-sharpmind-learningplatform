@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'
-import { ArrowUpRight } from 'lucide-react'
+import { Link, NavLink } from 'react-router-dom'
+import { ArrowUpRight, BookOpen } from 'lucide-react'
 
 export function Sidebar() {
   return (
@@ -10,6 +10,13 @@ export function Sidebar() {
           SharpMind<span className="brand-sub">навчання з практикою</span>
         </span>
       </Link>
+      <p className="nav-caption">ВАШ ПРОСТІР</p>
+      <nav aria-label="Основна навігація">
+        <NavLink to="/" end>
+          <BookOpen size={19} />
+          Каталог курсів
+        </NavLink>
+      </nav>
       <div className="sidebar-note">
         <span className="little-rule" />
         <strong>
