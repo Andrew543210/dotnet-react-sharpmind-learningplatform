@@ -1,4 +1,4 @@
-import { ArrowRight, Search } from 'lucide-react'
+import { ArrowRight, Search, SlidersHorizontal } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useApi, useListParams } from '../../shared/hooks'
 import { Empty, Loaded } from '../../shared/ui'
@@ -94,6 +94,18 @@ export function CatalogPage() {
           />
           <button type="submit">Знайти</button>
         </form>
+        <label className="sort">
+          <SlidersHorizontal size={16} />
+          <span className="sr-only">Сортувати курси</span>
+          <select
+            value={params.get('sort') ?? 'title'}
+            onChange={(e) => update({ sort: e.target.value })}
+          >
+            <option value="title">За назвою</option>
+            <option value="popular">За популярністю</option>
+            <option value="newest">Спочатку нові</option>
+          </select>
+        </label>
       </div>
       <div className="filter-row">
         <div className="topic-filters" role="group" aria-label="Напрям">
