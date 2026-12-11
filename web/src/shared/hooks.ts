@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { api, message, statusOf } from './api'
 import type { Rules } from './contracts'
 
@@ -60,6 +61,28 @@ export function useAction() {
       })
   }
   return { pending, error, success, run }
+}
+
+// List page and filters live in the URL, so Back, reload and shared links keep them.
+export function useListParams() {
+  const [params, setParams] = useSearchParams()
+  const page = Math.max(1, Math.trunc(Number(params.get('page'))) || 1)
+  const update = (changes: Record<string, string | null>) =>
+    setParams((current) => {
+      const next = new URLSearchParams(current)
+      for (const [name, value] of Object.entries(changes))
+        if (value) next.set(name, value)
+        else next.delete(name)
+      if (!('page' in changes)) next.delete('page')
+      return next
+    })
+  return {
+    params,
+    page,
+    update,
+    clear: () => setParams({}),
+    setPage: (value: number) => update({ page: value > 1 ? String(value) : null }),
+  }
 }
 
 // The pass marks, limits and rubric the server applies, for pages that explain them.

@@ -1,12 +1,14 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useApi } from '../../shared/hooks'
+import { useApi, useListParams } from '../../shared/hooks'
 import { Empty, Loaded } from '../../shared/ui'
 import { CourseCard } from './CourseCard'
 import type { Course, PagedList } from '../../shared/contracts'
+import { Pagination } from '../../shared/Pagination'
 
 export function CatalogPage() {
-  const query = useApi<PagedList<Course>>('/courses')
+  const { page, setPage } = useListParams()
+  const query = useApi<PagedList<Course>>(`/courses?page=${page}`)
   return (
     <div className="page">
       <div className="page-intro">
@@ -69,13 +71,16 @@ export function CatalogPage() {
         <span className="muted">Ваш темп. Чітка програма.</span>
       </div>
       <Loaded query={query}>
-        {({ items }) =>
+        {({ items, total }) =>
           items.length > 0 ? (
-            <div className="course-grid">
-              {items.map((course) => (
-                <CourseCard key={course.id} course={course} />
-              ))}
-            </div>
+            <>
+              <div className="course-grid">
+                {items.map((course) => (
+                  <CourseCard key={course.id} course={course} />
+                ))}
+              </div>
+              <Pagination page={page} total={total} size={12} onChange={setPage} />
+            </>
           ) : (
             <Empty title="Курсів поки немає" />
           )
