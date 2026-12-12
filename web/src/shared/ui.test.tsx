@@ -16,6 +16,16 @@ function show(status: number) {
   render(<RouterProvider router={router} />)
 }
 
+it('offers a login that returns to the same page after a 401', () => {
+  show(401)
+  expect(screen.getByRole('heading', { name: 'Потрібно увійти' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Увійти' })).toHaveAttribute(
+    'href',
+    '/login?next=%2Flearn%2F4%3Ftab%3Dpractice',
+  )
+  expect(screen.queryByRole('button', { name: 'Повторити' })).not.toBeInTheDocument()
+})
+
 it('does not suggest a retry or a login for a missing resource', () => {
   show(404)
   expect(screen.getByRole('link', { name: 'До каталогу' })).toBeInTheDocument()

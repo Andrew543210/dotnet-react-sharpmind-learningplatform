@@ -1,7 +1,8 @@
 import { useId, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from './AuthContext'
+import { nextPath } from './nextPath'
 import { api } from '../../shared/api'
 import { useAction, useUnsaved } from '../../shared/hooks'
 import { Notice } from '../../shared/ui'
@@ -19,6 +20,8 @@ export function AuthPage() {
   const { user, setUser } = useAuth()
   const action = useAction()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const next = params.get('next')
   const [show, setShow] = useState(false)
   // The toggle sits next to the input, not inside its label, so the label names only the input.
   const passwordId = useId()
@@ -62,7 +65,7 @@ export function AuthPage() {
               })
               allowNavigation()
               setUser(value)
-              await navigate('/', { replace: true })
+              await navigate(nextPath(next) ?? '/', { replace: true })
             })
           }}
         >

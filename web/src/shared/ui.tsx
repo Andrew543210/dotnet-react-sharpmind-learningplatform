@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { AlertCircle, BookOpen, RotateCw } from 'lucide-react'
 import type { Query } from './hooks'
 
@@ -27,6 +27,7 @@ export function ErrorState({
   retry?: () => void
   status?: number
 }) {
+  const location = useLocation()
   const Heading = page ? 'h1' : 'h2'
   // A refusal is not fixed by retrying, so it gets a destination instead of a retry button.
   const refusal = refusals[status]
@@ -42,7 +43,15 @@ export function ErrorState({
             Повторити
           </button>
         )}
-        {refusal && (
+        {status === 401 && (
+          <Link
+            to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`}
+            className="button"
+          >
+            Увійти
+          </Link>
+        )}
+        {refusal && status !== 401 && (
           <Link to="/" className="text-link">
             До каталогу
           </Link>
