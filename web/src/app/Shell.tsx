@@ -1,6 +1,6 @@
 import { Suspense, useRef } from 'react'
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
-import { ArrowUpRight, LogOut } from 'lucide-react'
+import { ArrowUpRight, LogOut, UserRound } from 'lucide-react'
 import { useAuth } from '../features/auth/AuthContext'
 import { api, statusOf } from '../shared/api'
 import { hasUnsavedChanges, useAction, useUnsavedNavigation } from '../shared/hooks'
@@ -9,7 +9,7 @@ import { Sidebar } from './Sidebar'
 import { usePageHeading } from './usePageHeading'
 
 const sections = [
-  [/^\/(login|register)\b/, 'Обліковий запис'],
+  [/^\/(login|register|account)\b/, 'Обліковий запис'],
   [/^\/about\b/, 'Про навчання'],
 ] as const
 const sectionOf = (pathname: string) =>
@@ -57,6 +57,9 @@ export function Shell() {
             )}
             {user && (
               <div className="mobile-account">
+                <Link to="/account" aria-label="Налаштування облікового запису">
+                  <UserRound size={17} />
+                </Link>
                 <button aria-label="Вийти" disabled={action.pending} onClick={logout}>
                   <LogOut size={17} />
                 </button>

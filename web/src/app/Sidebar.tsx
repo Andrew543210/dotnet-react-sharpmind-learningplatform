@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
-import { ArrowUpRight, BookOpen, LogOut, UserRound } from 'lucide-react'
+import { ArrowUpRight, BookOpen, LogOut, Settings, UserRound } from 'lucide-react'
 import { useAuth } from '../features/auth/AuthContext'
 import { roles } from '../shared/labels'
 
@@ -39,13 +39,14 @@ export function Sidebar({ leaving, onLogout }: { leaving: boolean; onLogout: () 
       <div className="sidebar-account">
         {user ? (
           <>
-            <div className="account-link">
+            <Link to="/account" className="account-link">
               <span className="avatar">{user.fullName.slice(0, 1)}</span>
               <span>
                 <strong>{user.fullName}</strong>
                 <small>{roles[user.role]}</small>
               </span>
-            </div>
+              <Settings size={16} />
+            </Link>
             <button className="logout" disabled={leaving} onClick={onLogout}>
               <LogOut size={16} />
               Вийти
