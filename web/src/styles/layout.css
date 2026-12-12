@@ -114,6 +114,48 @@
   font-weight: 650;
 }
 
+.sidebar-account {
+  border-top: 1px solid var(--mint-strong);
+  padding-top: 19px;
+}
+
+.account-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.75rem;
+}
+
+.account-link > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.account-link strong {
+  display: block;
+  font-size: 0.6875rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-link small {
+  display: block;
+  font-size: 0.625rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.avatar {
+  border-radius: 50%;
+  background: var(--mint-strong);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font-weight: 700;
+}
+
 .workspace {
   grid-column: 2;
   min-width: 0;
@@ -291,7 +333,8 @@ footer > a:last-child {
   }
 
   .nav-caption,
-  .sidebar-note {
+  .sidebar-note,
+  .sidebar-account {
     display: none;
   }
 

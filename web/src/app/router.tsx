@@ -1,4 +1,4 @@
-import { CatalogPage, AboutPage } from './pages'
+import { CatalogPage, AuthPage, AboutPage } from './pages'
 import { createBrowserRouter, Link } from 'react-router-dom'
 import { AuthProvider } from '../features/auth/AuthProvider'
 import { Shell } from './Shell'
@@ -23,6 +23,7 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: <CatalogPage /> },
       { path: '/about', element: <AboutPage /> },
+      { path: '/login', element: <AuthPage /> },
       {
         path: '*',
         element: (

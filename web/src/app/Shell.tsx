@@ -6,7 +6,10 @@ import { Loading } from '../shared/ui'
 import { Sidebar } from './Sidebar'
 import { usePageHeading } from './usePageHeading'
 
-const sections = [[/^\/about\b/, 'Про навчання']] as const
+const sections = [
+  [/^\/login\b/, 'Обліковий запис'],
+  [/^\/about\b/, 'Про навчання'],
+] as const
 const sectionOf = (pathname: string) =>
   sections.find(([address]) => address.test(pathname))?.[1] ?? 'Каталог'
 

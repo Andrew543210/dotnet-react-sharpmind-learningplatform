@@ -1,0 +1,109 @@
+import { useId, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowRight, Eye, EyeOff } from 'lucide-react'
+import { useAuth } from './AuthContext'
+import { api } from '../../shared/api'
+import { useAction, useUnsaved } from '../../shared/hooks'
+import { Notice } from '../../shared/ui'
+import type { User } from '../../shared/contracts'
+
+const login = {
+  address: '/auth/login',
+  welcome: 'Добре, що ви повернулися.',
+  eyebrow: 'ВАШЕ НАВЧАННЯ ЧЕКАЄ',
+  heading: 'Увійти в SharpMind',
+  submit: 'Увійти',
+}
+
+export function AuthPage() {
+  const { user, setUser } = useAuth()
+  const action = useAction()
+  const navigate = useNavigate()
+  const [show, setShow] = useState(false)
+  // The toggle sits next to the input, not inside its label, so the label names only the input.
+  const passwordId = useId()
+  const [dirty, setDirty] = useState(false)
+  const allowNavigation = useUnsaved(dirty && !user)
+  if (user)
+    return (
+      <div className="page narrow">
+        <h1>Ви вже увійшли</h1>
+        <Link className="button" to="/">
+          До каталогу <ArrowRight size={17} />
+        </Link>
+      </div>
+    )
+  return (
+    <div className="page auth-page">
+      <div className="auth-story">
+        <p className="eyebrow">SHARPMIND / ОСОБИСТИЙ ПРОСТІР</p>
+        <p className="auth-title">{login.welcome}</p>
+        <p>
+          Продовжуйте з того місця, де зупинилися.
+          <br />
+          Уроки, роботи й відгуки — в одному просторі.
+        </p>
+        <div className="auth-decoration" aria-hidden="true">
+          {'{ learn; build; repeat; }'}
+        </div>
+      </div>
+      <div className="auth-form panel">
+        <p className="eyebrow">{login.eyebrow}</p>
+        <h1>{login.heading}</h1>
+        <form
+          onChange={() => setDirty(true)}
+          onSubmit={(event) => {
+            event.preventDefault()
+            const form = new FormData(event.currentTarget)
+            action.run(async () => {
+              const value = await api.send<User>(login.address, {
+                email: form.get('email'),
+                password: form.get('password'),
+              })
+              allowNavigation()
+              setUser(value)
+              await navigate('/', { replace: true })
+            })
+          }}
+        >
+          <label>
+            Електронна пошта
+            <input
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              maxLength={254}
+              placeholder="you@example.com"
+            />
+          </label>
+          <div className="field">
+            <label htmlFor={passwordId}>Пароль</label>
+            <div className="password-field">
+              <input
+                id={passwordId}
+                name="password"
+                type={show ? 'text' : 'password'}
+                autoComplete="current-password"
+                required
+                maxLength={128}
+              />
+              <button
+                type="button"
+                aria-label={show ? 'Приховати пароль' : 'Показати пароль'}
+                onClick={() => setShow((v) => !v)}
+              >
+                {show ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+          </div>
+          <Notice error={action.error} />
+          <button type="submit" className="button full" disabled={action.pending}>
+            {action.pending ? 'Зачекайте…' : login.submit}
+            <ArrowRight size={17} />
+          </button>
+        </form>
+      </div>
+    </div>
+  )
+}

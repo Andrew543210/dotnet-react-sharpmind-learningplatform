@@ -142,6 +142,23 @@ label select {
   font-weight: 450;
 }
 
+.field {
+  margin: 16px 0;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.65;
+}
+
+.field > label {
+  margin: 0;
+}
+
+.field input {
+  display: block;
+  margin-top: 7px;
+  font-weight: 450;
+}
+
 fieldset {
   border: 0;
   padding: 0;
@@ -277,6 +294,11 @@ svg {
   font-size: 0.625rem;
 }
 
+.button.full {
+  width: 100%;
+  margin-top: 12px;
+}
+
 .text-link {
   display: inline-flex;
   align-items: center;
@@ -294,6 +316,14 @@ svg {
   gap: 12px;
   align-items: center;
   flex-wrap: wrap;
+}
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 25px;
+  background: var(--paper);
+  margin-bottom: 22px;
 }
 
 .live:empty {
@@ -404,6 +434,27 @@ svg {
   border: 1px solid var(--line);
 }
 
+.password-field {
+  display: flex;
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 44px;
+}
+
+.password-field button {
+  position: absolute;
+  right: 4px;
+  top: 12px;
+  background: transparent;
+  border: 0;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  color: var(--muted);
+}
+
 summary {
   cursor: pointer;
   font-size: 0.8125rem;
@@ -476,6 +527,10 @@ th {
 
   .section-heading > .muted {
     display: none;
+  }
+
+  .panel {
+    padding: 21px;
   }
 
   .lead {

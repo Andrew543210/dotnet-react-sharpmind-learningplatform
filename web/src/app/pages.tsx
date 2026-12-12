@@ -8,4 +8,5 @@ const page = <Name extends string, Props>(
 ) => lazy(async () => ({ default: (await load())[name] }))
 
 export const CatalogPage = page(() => import('../features/catalog/CatalogPage'), 'CatalogPage')
+export const AuthPage = page(() => import('../features/auth/AuthPage'), 'AuthPage')
 export const AboutPage = page(() => import('./AboutPage'), 'AboutPage')
