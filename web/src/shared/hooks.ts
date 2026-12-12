@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useBeforeUnload, useBlocker, useSearchParams } from 'react-router-dom'
 import { api, message, statusOf } from './api'
 import type { Rules } from './contracts'
+
+export const refreshFailedEvent = 'sharpmind:refresh-failed'
 const checkUnsavedEvent = 'sharpmind:check-unsaved'
 
 export function useApi<T>(path: string) {
@@ -14,6 +16,10 @@ export function useApi<T>(path: string) {
   } | null>(null)
   const [revision, setRevision] = useState(0)
   const refresh = useCallback(() => setRevision((value) => value + 1), [])
+  const stale = useRef<{ path: string; data: T } | null>(null)
+  useEffect(() => {
+    stale.current = result?.data == null ? null : { path: result.path, data: result.data }
+  }, [result])
   useEffect(() => {
     const controller = new AbortController()
     api
@@ -23,7 +29,13 @@ export function useApi<T>(path: string) {
       })
       .catch((error) => {
         if (controller.signal.aborted) return
-        setResult({ path, revision, data: null, error: message(error), status: statusOf(error) })
+        // A failed reload of data already on screen keeps that data and the page's own messages; the shell reports it.
+        if (stale.current?.path === path) {
+          const { data } = stale.current
+          window.dispatchEvent(new CustomEvent(refreshFailedEvent, { detail: message(error) }))
+          setResult({ path, revision, data, error: '', status: 200 })
+        } else
+          setResult({ path, revision, data: null, error: message(error), status: statusOf(error) })
       })
     return () => controller.abort()
   }, [path, revision])

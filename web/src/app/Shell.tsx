@@ -5,6 +5,7 @@ import { useAuth } from '../features/auth/AuthContext'
 import { api, statusOf } from '../shared/api'
 import { hasUnsavedChanges, useAction, useUnsavedNavigation } from '../shared/hooks'
 import { Loading, Notice } from '../shared/ui'
+import { RefreshFailed } from './RefreshFailed'
 import { SessionExpired } from './SessionExpired'
 import { Sidebar } from './Sidebar'
 import { usePageHeading } from './usePageHeading'
@@ -71,6 +72,7 @@ export function Shell() {
         <ScrollRestoration getKey={(place) => place.pathname} />
         <main id="main" ref={main} tabIndex={-1}>
           <Notice error={action.error} />
+          <RefreshFailed />
           <SessionExpired />
           <Suspense fallback={<Loading />}>
             {/* A different account gets fresh pages, so nothing of the previous person stays on screen. */}
