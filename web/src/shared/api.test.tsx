@@ -1,5 +1,12 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { api, ApiError, offlineMessage, statusOf, unexpectedMessage } from './api'
+import {
+  api,
+  ApiError,
+  offlineMessage,
+  sessionExpiredEvent,
+  statusOf,
+  unexpectedMessage,
+} from './api'
 
 afterEach(() => vi.unstubAllGlobals())
 const respond = (body: string, status: number, type: string) =>
@@ -73,6 +80,17 @@ it('sends a change with a fresh request token and reads an empty answer', async 
     headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': 't-1' },
     body: '{"title":"React"}',
   })
+})
+
+it('announces an expired session except for wrong credentials', async () => {
+  const expired = vi.fn()
+  window.addEventListener(sessionExpiredEvent, expired)
+  respond('{}', 401, 'application/json')
+  await expect(api.get('/courses/mine')).rejects.toMatchObject({ status: 401 })
+  expect(expired).toHaveBeenCalledOnce()
+  await expect(api.get('/auth/login')).rejects.toMatchObject({ status: 401 })
+  expect(expired).toHaveBeenCalledOnce()
+  window.removeEventListener(sessionExpiredEvent, expired)
 })
 
 it.each([

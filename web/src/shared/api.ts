@@ -5,6 +5,9 @@ export class ApiError extends Error {
     this.status = status
   }
 }
+// Wrong credentials on these endpoints are also 401, but they do not mean an existing session expired.
+const credentialPaths = new Set(['/auth/login', '/auth/register'])
+export const sessionExpiredEvent = 'sharpmind:session-expired'
 export const offlineMessage = 'Немає з’єднання із сервером. Перевірте інтернет і повторіть.'
 export const unexpectedMessage =
   'Сервер повернув неочікувану відповідь. Оновіть сторінку й повторіть.'
@@ -40,6 +43,8 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     if (error instanceof DOMException && error.name === 'AbortError') throw error
     throw new ApiError(offlineMessage, 0)
   }
+  if (response.status === 401 && !credentialPaths.has(path))
+    window.dispatchEvent(new Event(sessionExpiredEvent))
   if (!response.ok) throw await failure(response)
   if (response.status === 204) return undefined as T
   // A page or proxy error instead of API data must not surface as a JSON parser message.

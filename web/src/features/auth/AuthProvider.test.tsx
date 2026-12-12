@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { expect, it, vi } from 'vitest'
-import { api } from '../../shared/api'
+import { api, sessionExpiredEvent } from '../../shared/api'
+import { Protected } from './Protected'
 import { Shell } from '../../app/Shell'
 import { AuthProvider } from './AuthProvider'
 
@@ -35,6 +36,14 @@ function renderApp(path = '/') {
         ),
         children: [
           { path: '/', element: <Draft /> },
+          {
+            path: '/support',
+            element: (
+              <Protected>
+                <Draft />
+              </Protected>
+            ),
+          },
           { path: '/login', element: <h1>Вхід</h1> },
         ],
       },
@@ -43,6 +52,25 @@ function renderApp(path = '/') {
   )
   render(<RouterProvider router={router} />)
 }
+
+it('keeps unsaved work on the page when the session expires and resumes after a new sign-in', async () => {
+  const user = userEvent.setup()
+  const me = vi.spyOn(api, 'get').mockResolvedValue(student)
+  renderApp('/support')
+  await user.type(await screen.findByRole('textbox', { name: 'Чернетка' }), 'Незбережена відповідь')
+  act(() => {
+    window.dispatchEvent(new Event(sessionExpiredEvent))
+  })
+  expect(await screen.findByText(/Сесія завершилась/)).toBeInTheDocument()
+  expect(screen.getByRole('textbox', { name: 'Чернетка' })).toHaveValue('Незбережена відповідь')
+  me.mockResolvedValueOnce(null)
+  await user.click(screen.getByRole('button', { name: 'Продовжити' }))
+  expect(await screen.findByText('Вхід ще не виконано.')).toBeInTheDocument()
+  me.mockResolvedValueOnce(student)
+  await user.click(screen.getByRole('button', { name: 'Продовжити' }))
+  expect(screen.queryByText(/Сесія завершилась/)).not.toBeInTheDocument()
+  expect(screen.getByRole('textbox', { name: 'Чернетка' })).toHaveValue('Незбережена відповідь')
+})
 
 it('clears the previous account from the page after signing out', async () => {
   const user = userEvent.setup()

@@ -13,8 +13,10 @@ export function Account({
   setUser?: (user: User | null) => void
   children: ReactNode
 }) {
-  const session = { user, setUser, loading: false, failed: false }
+  const session = { user, setUser, loading: false, failed: false, expired: false }
   return (
-    <AuthContext.Provider value={{ ...session, reload: vi.fn() }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ ...session, reload: vi.fn(), resume: vi.fn() }}>
+      {children}
+    </AuthContext.Provider>
   )
 }
