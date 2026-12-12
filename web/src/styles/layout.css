@@ -156,6 +156,18 @@
   font-weight: 700;
 }
 
+.logout {
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  padding: 12px 0 0;
+  margin-left: 44px;
+}
+
 .workspace {
   grid-column: 2;
   min-width: 0;
@@ -222,6 +234,10 @@ footer > a:first-child {
 
 footer > a:last-child {
   margin-left: auto;
+}
+
+.mobile-account {
+  display: none;
 }
 
 .brand-icon {
@@ -400,6 +416,22 @@ footer > a:last-child {
 
   footer > a:first-child {
     font-size: 0.75rem;
+  }
+
+  .mobile-account {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .mobile-account a,
+  .mobile-account button {
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: var(--green);
+    padding: 7px;
   }
 }
 
