@@ -1,6 +1,7 @@
 import { Suspense, useRef } from 'react'
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
+import { useUnsavedNavigation } from '../shared/hooks'
 import { Loading } from '../shared/ui'
 import { Sidebar } from './Sidebar'
 import { usePageHeading } from './usePageHeading'
@@ -10,6 +11,7 @@ const sectionOf = (pathname: string) =>
   sections.find(([address]) => address.test(pathname))?.[1] ?? 'Каталог'
 
 export function Shell() {
+  useUnsavedNavigation()
   const { user } = useAuth()
   const { pathname } = useLocation()
   const main = useRef<HTMLElement>(null)

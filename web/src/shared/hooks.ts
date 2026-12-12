@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useBeforeUnload, useBlocker, useSearchParams } from 'react-router-dom'
 import { api, message, statusOf } from './api'
 import type { Rules } from './contracts'
+const checkUnsavedEvent = 'sharpmind:check-unsaved'
 
 export function useApi<T>(path: string) {
   const [result, setResult] = useState<{
@@ -63,7 +64,48 @@ export function useAction() {
   return { pending, error, success, run }
 }
 
-// List page and filters live in the URL, so Back, reload and shared links keep them.
+export function useUnsaved(dirty: boolean) {
+  const allow = useRef(false)
+  useEffect(() => {
+    const check = (event: Event) => {
+      if (dirty && !allow.current) event.preventDefault()
+    }
+    window.addEventListener(checkUnsavedEvent, check)
+    return () => window.removeEventListener(checkUnsavedEvent, check)
+  }, [dirty])
+  return () => {
+    allow.current = true
+  }
+}
+
+// Every form with unsaved text objects to the event, so one question covers the whole page.
+export function hasUnsavedChanges() {
+  return !window.dispatchEvent(new CustomEvent(checkUnsavedEvent, { cancelable: true }))
+}
+
+// A single router blocker protects every registered form on the current page.
+export function useUnsavedNavigation() {
+  useBeforeUnload(
+    useCallback((event: BeforeUnloadEvent) => {
+      if (hasUnsavedChanges()) event.preventDefault()
+    }, []),
+  )
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      (currentLocation.pathname !== nextLocation.pathname ||
+        currentLocation.search !== nextLocation.search) &&
+      hasUnsavedChanges(),
+  )
+  useEffect(() => {
+    if (blocker.state === 'blocked') {
+      if (window.confirm('Є незбережені зміни. Залишити цю сторінку?')) blocker.proceed()
+      else blocker.reset()
+    }
+  }, [blocker])
+}
+
+// List page and filters live in the URL, so Back, reload and shared links keep them. Changing them is a
+// navigation, which the router blocker above guards when a form on the page has unsaved changes.
 export function useListParams() {
   const [params, setParams] = useSearchParams()
   const page = Math.max(1, Math.trunc(Number(params.get('page'))) || 1)
