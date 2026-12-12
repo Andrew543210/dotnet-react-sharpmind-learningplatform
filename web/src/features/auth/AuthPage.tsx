@@ -14,9 +14,22 @@ const login = {
   eyebrow: 'ВАШЕ НАВЧАННЯ ЧЕКАЄ',
   heading: 'Увійти в SharpMind',
   submit: 'Увійти',
+  question: 'Ще не з нами?',
+  otherPage: '/register',
+  otherLabel: 'Зареєструватися',
+}
+const registration: typeof login = {
+  address: '/auth/register',
+  welcome: 'Ваша наступна навичка — тут.',
+  eyebrow: 'ПОЧНІМО ЗІ ЗНАЙОМСТВА',
+  heading: 'Створити акаунт',
+  submit: 'Створити акаунт',
+  question: 'Уже маєте акаунт?',
+  otherPage: '/login',
+  otherLabel: 'Увійти',
 }
 
-export function AuthPage() {
+export function AuthPage({ register = false }: { register?: boolean }) {
   const { user, setUser } = useAuth()
   const action = useAction()
   const navigate = useNavigate()
@@ -27,6 +40,8 @@ export function AuthPage() {
   const passwordId = useId()
   const [dirty, setDirty] = useState(false)
   const allowNavigation = useUnsaved(dirty && !user)
+  const text = register ? registration : login
+  const query = next ? `?next=${encodeURIComponent(next)}` : ''
   if (user)
     return (
       <div className="page narrow">
@@ -40,7 +55,7 @@ export function AuthPage() {
     <div className="page auth-page">
       <div className="auth-story">
         <p className="eyebrow">SHARPMIND / ОСОБИСТИЙ ПРОСТІР</p>
-        <p className="auth-title">{login.welcome}</p>
+        <p className="auth-title">{text.welcome}</p>
         <p>
           Продовжуйте з того місця, де зупинилися.
           <br />
@@ -51,17 +66,18 @@ export function AuthPage() {
         </div>
       </div>
       <div className="auth-form panel">
-        <p className="eyebrow">{login.eyebrow}</p>
-        <h1>{login.heading}</h1>
+        <p className="eyebrow">{text.eyebrow}</p>
+        <h1>{text.heading}</h1>
         <form
           onChange={() => setDirty(true)}
           onSubmit={(event) => {
             event.preventDefault()
             const form = new FormData(event.currentTarget)
             action.run(async () => {
-              const value = await api.send<User>(login.address, {
+              const value = await api.send<User>(text.address, {
                 email: form.get('email'),
                 password: form.get('password'),
+                ...(register ? { fullName: form.get('fullName') } : {}),
               })
               allowNavigation()
               setUser(value)
@@ -69,6 +85,19 @@ export function AuthPage() {
             })
           }}
         >
+          {register && (
+            <label>
+              Повне ім’я
+              <input
+                name="fullName"
+                autoComplete="name"
+                required
+                minLength={2}
+                maxLength={120}
+                placeholder="Як вас звати?"
+              />
+            </label>
+          )}
           <label>
             Електронна пошта
             <input
@@ -87,9 +116,11 @@ export function AuthPage() {
                 id={passwordId}
                 name="password"
                 type={show ? 'text' : 'password'}
-                autoComplete="current-password"
+                autoComplete={register ? 'new-password' : 'current-password'}
                 required
+                minLength={register ? 15 : 1}
                 maxLength={128}
+                aria-describedby={register ? 'password-help' : undefined}
               />
               <button
                 type="button"
@@ -100,12 +131,24 @@ export function AuthPage() {
               </button>
             </div>
           </div>
+          {register && (
+            <small id="password-help">
+              Від 15 до 128 символів. Довга унікальна фраза добре підходить.
+            </small>
+          )}
           <Notice error={action.error} />
           <button type="submit" className="button full" disabled={action.pending}>
-            {action.pending ? 'Зачекайте…' : login.submit}
+            {action.pending ? 'Зачекайте…' : text.submit}
             <ArrowRight size={17} />
           </button>
         </form>
+        <p className="auth-switch">
+          {text.question} <Link to={text.otherPage + query}>{text.otherLabel}</Link>
+        </p>
+        <p className="fine-print">
+          Реєструючись, ви створюєте обліковий запис студента.{' '}
+          <Link to="/about">Як ми зберігаємо дані</Link>.
+        </p>
       </div>
     </div>
   )

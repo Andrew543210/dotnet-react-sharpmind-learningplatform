@@ -1,5 +1,6 @@
 import { Suspense, useRef } from 'react'
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
+import { ArrowUpRight } from 'lucide-react'
 import { useAuth } from '../features/auth/AuthContext'
 import { useUnsavedNavigation } from '../shared/hooks'
 import { Loading } from '../shared/ui'
@@ -7,7 +8,7 @@ import { Sidebar } from './Sidebar'
 import { usePageHeading } from './usePageHeading'
 
 const sections = [
-  [/^\/login\b/, 'Обліковий запис'],
+  [/^\/(login|register)\b/, 'Обліковий запис'],
   [/^\/about\b/, 'Про навчання'],
 ] as const
 const sectionOf = (pathname: string) =>
@@ -31,6 +32,13 @@ export function Shell() {
             Навчальна платформа <span className="topbar-divider">/</span>{' '}
             <strong>{sectionOf(pathname)}</strong>
           </span>
+          <div className="topbar-actions">
+            {!user && (
+              <Link to="/register" className="button small">
+                Створити акаунт <ArrowUpRight size={15} />
+              </Link>
+            )}
+          </div>
         </header>
         <ScrollRestoration getKey={(place) => place.pathname} />
         <main id="main" ref={main} tabIndex={-1}>

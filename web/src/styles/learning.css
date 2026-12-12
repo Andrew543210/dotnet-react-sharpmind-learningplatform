@@ -65,6 +65,46 @@
   background: var(--mint-soft);
 }
 
+.question {
+  padding: 18px 25px 25px;
+  margin-bottom: 22px;
+  min-width: 0;
+}
+
+.question legend {
+  padding: 0 8px;
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.8;
+  max-width: 100%;
+}
+
+.question legend > span {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  margin-right: 13px;
+}
+
+.question label {
+  border: 1px solid var(--line);
+  padding: 13px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 0.75rem;
+  font-weight: 450;
+  border-radius: 5px;
+  margin: 9px 0;
+}
+
+.question input {
+  width: 15px;
+  height: 15px;
+  margin: 3px 0 0;
+  flex-shrink: 0;
+  accent-color: var(--green);
+}
+
 @media (max-width: 700px) {
   .prose {
     font-size: 0.75rem;
@@ -78,5 +118,17 @@
   .prose pre {
     padding: 18px;
     font-size: 0.625rem;
+  }
+
+  .question {
+    padding: 15px 17px 18px;
+  }
+
+  .question legend {
+    font-size: 0.75rem;
+  }
+
+  .question label {
+    font-size: 0.6875rem;
   }
 }

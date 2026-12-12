@@ -47,6 +47,29 @@
   color: var(--muted);
 }
 
+.auth-switch {
+  font-size: 0.6875rem;
+  text-align: center;
+  margin: 23px 0 18px;
+  color: var(--muted);
+}
+
+.auth-switch a {
+  font-weight: 650;
+  color: var(--olive-700);
+}
+
+.fine-print {
+  font-size: 0.625rem;
+  line-height: 1.9;
+  color: var(--muted);
+  margin-bottom: 0;
+}
+
+.fine-print a {
+  text-decoration: underline;
+}
+
 @media (max-width: 1250px) {
   .auth-page {
     grid-template-columns: 1fr;

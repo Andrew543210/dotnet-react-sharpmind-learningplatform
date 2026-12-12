@@ -23,7 +23,9 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: <CatalogPage /> },
       { path: '/about', element: <AboutPage /> },
-      { path: '/login', element: <AuthPage /> },
+      // Separate keys give each form its own state, so an error or typed text does not follow the person to the other one.
+      { path: '/login', element: <AuthPage key="login" /> },
+      { path: '/register', element: <AuthPage key="register" register /> },
       {
         path: '*',
         element: (

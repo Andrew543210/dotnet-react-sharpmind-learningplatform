@@ -183,6 +183,12 @@
   color: var(--muted);
 }
 
+.topbar-actions {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+}
+
 main {
   min-height: calc(100vh - 166px);
 }
@@ -363,6 +369,16 @@ footer > a:last-child {
   }
 
   .topbar strong {
+    font-size: 0.625rem;
+  }
+
+  .topbar-actions {
+    gap: 10px;
+  }
+
+  .topbar-actions .button.small {
+    min-height: 30px;
+    padding: 6px 9px;
     font-size: 0.625rem;
   }
 

@@ -3,9 +3,16 @@ import type { ReactNode } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { vi } from 'vitest'
 import { api } from '../shared/api'
-import type { Course, User } from '../shared/contracts'
+import type { Course, Role, User } from '../shared/contracts'
 import { Account } from './Account'
 import { rules } from './rules'
+
+export const person = (role: Role): User => ({
+  id: `${role}-1`,
+  fullName: 'Марія Шевченко',
+  email: 'maria@example.test',
+  role,
+})
 
 export const course: Course = {
   id: 3,
