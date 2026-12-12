@@ -54,7 +54,7 @@ jobs:
       - run: npm run lint --prefix web -- --deny-warnings
       - run: npm run format:check --prefix web
       - run: npm run typecheck --prefix web
-      - run: npm test --prefix web
+      - run: npm run test:coverage --prefix web
       - run: npm run build --prefix web
       - run: dotnet list package --vulnerable --include-transitive --format json > dependency-audit.json
       - run: node scripts/check-dotnet-audit.mjs dependency-audit.json
