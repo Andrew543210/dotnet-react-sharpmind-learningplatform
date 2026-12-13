@@ -79,6 +79,11 @@
   background: var(--mint);
 }
 
+.sidebar nav a.active {
+  background: var(--mint-strong);
+  color: var(--green);
+}
+
 .sidebar-note {
   margin: auto 14px 34px;
   padding-top: 54px;

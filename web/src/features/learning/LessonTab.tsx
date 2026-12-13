@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { ArrowRight, Check } from 'lucide-react'
 import { api } from '../../shared/api'
 import type { ModulePage } from '../../shared/contracts'
 import type { useAction } from '../../shared/hooks'
@@ -9,11 +9,13 @@ export function LessonTab({
   read,
   action,
   refresh,
+  onPractice,
 }: {
   lesson: ModulePage
   read: boolean
   action: ReturnType<typeof useAction>
   refresh: () => void
+  onPractice: () => void
 }) {
   const { course } = lesson
   return (
@@ -38,6 +40,12 @@ export function LessonTab({
         >
           <Check size={17} />
           {read ? 'Прочитано' : 'Позначити прочитаним'}
+        </button>
+      </div>
+      <div className="actions">
+        <button className="text-link" onClick={onPractice}>
+          До практики
+          <ArrowRight size={16} />
         </button>
       </div>
     </>

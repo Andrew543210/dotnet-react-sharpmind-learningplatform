@@ -1,9 +1,10 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useAction, useApi } from '../../shared/hooks'
 import { ErrorState, Loading, Notice, Progress } from '../../shared/ui'
 import type { ModulePage } from '../../shared/contracts'
 import { LessonTab } from './LessonTab'
+import { PracticeTab } from './PracticeTab'
 
 export function LessonPage() {
   const { id, key } = useParams()
@@ -14,6 +15,9 @@ export function LessonPage() {
   return <LessonContent key={`${id}-${key}`} lesson={query.data} refresh={query.refresh} />
 }
 function LessonContent({ lesson, refresh }: { lesson: ModulePage; refresh: () => void }) {
+  const [params, setParams] = useSearchParams()
+  const tab = params.get('tab') === 'practice' ? 'practice' : 'lesson'
+  const setTab = (value: string) => setParams({ tab: value }, { replace: true })
   const { course, modules, rules } = lesson
   const action = useAction()
   const state = lesson.status.modules.find((x) => x.key === lesson.key)!
@@ -59,8 +63,34 @@ function LessonContent({ lesson, refresh }: { lesson: ModulePage; refresh: () =>
             <span className="muted">{state.read ? 'Урок прочитано ✓' : 'У вашому темпі'}</span>
           </div>
           <h1>{lesson.title}</h1>
+          <div className="tabs" role="group" aria-label="Вміст модуля">
+            <button
+              className={tab === 'lesson' ? 'active' : ''}
+              aria-pressed={tab === 'lesson'}
+              onClick={() => setTab('lesson')}
+            >
+              Матеріал
+            </button>
+            <button
+              className={tab === 'practice' ? 'active' : ''}
+              aria-pressed={tab === 'practice'}
+              onClick={() => setTab('practice')}
+            >
+              Практична робота
+            </button>
+          </div>
           <Notice error={action.error} success={action.success} />
-          <LessonTab lesson={lesson} read={state.read} action={action} refresh={refresh} />
+          {tab === 'practice' ? (
+            <PracticeTab lesson={lesson} action={action} refresh={refresh} />
+          ) : (
+            <LessonTab
+              lesson={lesson}
+              read={state.read}
+              action={action}
+              refresh={refresh}
+              onPractice={() => setTab('practice')}
+            />
+          )}
           {next && (
             <Link className="next-module" to={`/learn/${course.id}/${next.key}`}>
               <span>

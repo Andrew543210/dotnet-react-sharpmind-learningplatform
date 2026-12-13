@@ -1,3 +1,5 @@
+export const date = (value: string) =>
+  new Intl.DateTimeFormat('uk-UA', { dateStyle: 'medium' }).format(new Date(value))
 // Ukrainian writes a decimal comma: 1,5 год, 2,25 МіБ.
 const decimal = (value: number, digits: number) =>
   new Intl.NumberFormat('uk-UA', { maximumFractionDigits: digits }).format(value)

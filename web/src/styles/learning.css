@@ -353,6 +353,43 @@
   font-size: 0.8125rem;
 }
 
+.practice-form h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.practice-form textarea {
+  font-family: 'JetBrains Mono Variable', monospace;
+  font-size: 0.6875rem;
+  tab-size: 2;
+}
+
+.submitted-answer {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--mint-soft);
+  border-radius: 6px;
+  padding: 20px;
+  font-family: 'JetBrains Mono Variable', monospace;
+  font-size: 0.6875rem;
+  line-height: 1.8;
+  max-height: 430px;
+  overflow-y: auto;
+}
+
+.feedback {
+  background: var(--mint-soft);
+  border-left: 3px solid var(--olive-400);
+  padding: 14px 18px;
+  white-space: pre-wrap;
+  font-size: 0.75rem;
+}
+
+.submission-history {
+  margin: 30px 0;
+}
+
 .question {
   padding: 18px 25px 25px;
   margin-bottom: 22px;
