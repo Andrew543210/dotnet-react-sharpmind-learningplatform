@@ -572,6 +572,11 @@ th {
   background: var(--mint-soft);
 }
 
+.preserve-lines {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);

@@ -430,6 +430,44 @@
   accent-color: var(--green);
 }
 
+.media-gallery {
+  margin: 28px 0;
+}
+
+.media-gallery figure {
+  margin: 0 0 24px;
+}
+
+.media-gallery img {
+  display: block;
+  max-width: 100%;
+  max-height: 560px;
+  width: auto;
+  border-radius: 7px;
+  background: var(--mint-soft);
+}
+
+.media-gallery video {
+  display: block;
+  max-width: 100%;
+  max-height: 560px;
+  border-radius: 7px;
+  background: var(--mint-soft);
+  width: 100%;
+}
+
+.media-gallery figcaption {
+  font-size: 0.6875rem;
+  line-height: 1.8;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.media-gallery details {
+  font-size: 0.75rem;
+  margin-top: 12px;
+}
+
 @media (max-width: 1250px) {
   .detail-layout {
     grid-template-columns: minmax(0, 1fr) 285px;

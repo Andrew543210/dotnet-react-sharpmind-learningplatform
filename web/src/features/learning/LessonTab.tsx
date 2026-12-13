@@ -2,6 +2,7 @@ import { ArrowRight, Check } from 'lucide-react'
 import { api } from '../../shared/api'
 import type { ModulePage } from '../../shared/contracts'
 import type { useAction } from '../../shared/hooks'
+import { MediaGallery } from '../../shared/MediaGallery'
 import { Prose } from '../../shared/Prose'
 
 export function LessonTab({
@@ -22,6 +23,7 @@ export function LessonTab({
     <>
       <div className="prose">
         <Prose>{lesson.lesson}</Prose>
+        <MediaGallery items={lesson.media} />
       </div>
       <div className="lesson-complete">
         <div>
