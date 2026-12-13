@@ -1,16 +1,18 @@
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, CheckCircle2, Clock3 } from 'lucide-react'
 import { CourseCover } from '../catalog/CourseCard'
-import { useApi } from '../../shared/hooks'
-import { ErrorState, Loading } from '../../shared/ui'
+import { useAction, useApi } from '../../shared/hooks'
+import { ErrorState, Loading, Notice } from '../../shared/ui'
 import type { CourseDetail } from '../../shared/contracts'
 import { duration, plural } from '../../shared/format'
 import { levels, topics } from '../../shared/labels'
+import { EnrollmentAction } from './EnrollmentAction'
 import { Locked, ModuleRow } from './ModuleRow'
 
 export function CoursePage() {
   const { id } = useParams()
   const query = useApi<CourseDetail>(`/courses/${id}`)
+  const action = useAction()
   if (query.loading) return <Loading />
   if (query.error || !query.data)
     return <ErrorState page error={query.error} status={query.status} retry={query.refresh} />
@@ -77,6 +79,8 @@ export function CoursePage() {
             <span className="eyebrow">НАВЧАННЯ З МЕНТОРОМ</span>
             <h2>Безкоштовно</h2>
             <p>Повні матеріали, перевірка робіт і сертифікат за результатами.</p>
+            <Notice error={action.error} success={action.success} />
+            <EnrollmentAction detail={query.data} action={action} refresh={query.refresh} />
             <div className="certificate-rules">
               <h3>Сертифікат — за ваш результат</h3>
               <ul>

@@ -1,4 +1,4 @@
-import type { Level, Role, Topic } from './contracts'
+import type { EnrollmentState, Level, Role, Topic } from './contracts'
 
 export const topics: Record<Topic, string> = {
   Programming: 'Програмування',
@@ -10,6 +10,11 @@ export const levels: Record<Level, string> = {
   Beginner: 'Початковий',
   Intermediate: 'Середній',
   Advanced: 'Просунутий',
+}
+export const statuses: Record<EnrollmentState, string> = {
+  Pending: 'На розгляді',
+  Approved: 'Доступ відкрито',
+  Rejected: 'Заявку відхилено',
 }
 export const roles: Record<Role, string> = {
   Student: 'Студент',
