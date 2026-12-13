@@ -16,7 +16,8 @@ export function CoursePage() {
   if (query.loading) return <Loading />
   if (query.error || !query.data)
     return <ErrorState page error={query.error} status={query.status} retry={query.refresh} />
-  const { course, outcomes, prerequisites, modules, rules } = query.data
+  const { course, outcomes, prerequisites, modules, enrollment, rules } = query.data
+  const approved = enrollment?.status === 'Approved'
   return (
     <div className="page">
       <Link to="/" className="back-link">
@@ -58,7 +59,14 @@ export function CoursePage() {
               <span className="muted">Крок за кроком</span>
             </div>
             {modules.map((m, i) => (
-              <ModuleRow key={m.key} module={m} number={i + 1} rules={rules} />
+              <ModuleRow
+                key={m.key}
+                courseId={course.id}
+                module={m}
+                number={i + 1}
+                rules={rules}
+                open={approved}
+              />
             ))}
             <div className="syllabus-row">
               <span className="module-number">↗</span>

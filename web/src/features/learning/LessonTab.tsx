@@ -1,0 +1,45 @@
+import { Check } from 'lucide-react'
+import { api } from '../../shared/api'
+import type { ModulePage } from '../../shared/contracts'
+import type { useAction } from '../../shared/hooks'
+import { Prose } from '../../shared/Prose'
+
+export function LessonTab({
+  lesson,
+  read,
+  action,
+  refresh,
+}: {
+  lesson: ModulePage
+  read: boolean
+  action: ReturnType<typeof useAction>
+  refresh: () => void
+}) {
+  const { course } = lesson
+  return (
+    <>
+      <div className="prose">
+        <Prose>{lesson.lesson}</Prose>
+      </div>
+      <div className="lesson-complete">
+        <div>
+          <h2>{read ? 'Ще один крок зроблено' : 'Розібралися з матеріалом?'}</h2>
+          <p>Закріпіть його тестом і власним рішенням.</p>
+        </div>
+        <button
+          className="button"
+          disabled={read || action.pending}
+          onClick={() =>
+            action.run(async () => {
+              await api.send(`/learning/${course.id}/modules/${lesson.key}/complete`)
+              refresh()
+            }, 'Урок позначено прочитаним.')
+          }
+        >
+          <Check size={17} />
+          {read ? 'Прочитано' : 'Позначити прочитаним'}
+        </button>
+      </div>
+    </>
+  )
+}

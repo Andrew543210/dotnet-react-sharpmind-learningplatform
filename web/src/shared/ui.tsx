@@ -107,3 +107,11 @@ export function Notice({ error, success }: { error?: string; success?: string })
     </>
   )
 }
+export function Progress({ value }: { value: number }) {
+  return (
+    <div className="progress-wrap">
+      <progress value={value} max={100} aria-label={`Прогрес ${value}%`} />
+      <span>{value}%</span>
+    </div>
+  )
+}

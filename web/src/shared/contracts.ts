@@ -48,6 +48,25 @@ export type CourseDetail = {
   status: LearningStatus | null
   rules: Rules
 }
+export type ModulePage = {
+  key: string
+  title: string
+  lesson: string
+  practice: string
+  course: { id: number; title: string }
+  modules: CourseDetail['modules']
+  rules: CourseDetail['rules']
+  status: LearningStatus
+  media: Media[]
+}
+export type Media = {
+  id: string
+  title: string
+  contentType: string
+  transcript: string
+  length: number
+  moduleKey?: string
+}
 export type Rules = {
   modulePass: number
   practicePass: number

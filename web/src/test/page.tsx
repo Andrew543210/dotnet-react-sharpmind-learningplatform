@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { vi } from 'vitest'
 import { api } from '../shared/api'
-import type { Course, Role, User } from '../shared/contracts'
+import type { Course, LearningStatus, Role, User } from '../shared/contracts'
 import { Account } from './Account'
 import { rules } from './rules'
 
@@ -28,6 +28,21 @@ export const course: Course = {
   isArchived: false,
   version: 1,
 }
+
+export const status = (changes: Partial<LearningStatus> = {}): LearningStatus => ({
+  modules: [
+    { key: 'state', read: true, quizScore: 90, practiceGrade: 80 },
+    { key: 'forms', read: false, quizScore: 0, practiceGrade: 0 },
+  ],
+  finalScore: 0,
+  finalUnlocked: false,
+  canCertify: false,
+  progress: 42,
+  certificateId: null,
+  attempts: [],
+  submissions: [],
+  ...changes,
+})
 
 type Answers = Record<string, unknown>
 
