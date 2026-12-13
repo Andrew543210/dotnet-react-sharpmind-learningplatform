@@ -5,10 +5,11 @@ import type { CourseDetail } from '../../shared/contracts'
 import type { useAction } from '../../shared/hooks'
 import { statuses } from '../../shared/labels'
 import { useAuth } from '../auth/AuthContext'
+import { moduleDone } from './moduleDone'
 
 type Props = { detail: CourseDetail; action: ReturnType<typeof useAction>; refresh: () => void }
 
-// The one next step for whoever is looking at the course: sign in, apply or wait.
+// The one next step for whoever is looking at the course: sign in, apply, wait or continue.
 export function EnrollmentAction({ detail, action, refresh }: Props) {
   const { user } = useAuth()
   if (!user)
@@ -19,13 +20,24 @@ export function EnrollmentAction({ detail, action, refresh }: Props) {
       </Link>
     )
   if (user.role !== 'Student') return null
-  if (detail.enrollment?.status === 'Approved')
-    return <p className="notice success">Заявку схвалено.</p>
+  if (detail.enrollment?.status === 'Approved') return <ContinueLearning detail={detail} />
   if (detail.enrollment?.status === 'Pending')
     return (
       <p className="notice success">Заявка на розгляді. Ментор відкриє доступ після схвалення.</p>
     )
   return <Apply detail={detail} action={action} refresh={refresh} />
+}
+function ContinueLearning({ detail }: Pick<Props, 'detail'>) {
+  const { modules, status, rules } = detail
+  const { id } = detail.course
+  const stateOf = (key: string) => status?.modules.find((x) => x.key === key)
+  const next = modules.find((m) => !moduleDone(stateOf(m.key), rules)) ?? modules[0]
+  return (
+    <Link className="button full" to={`/learn/${id}/${next?.key}`}>
+      Продовжити навчання
+      <ArrowRight size={17} />
+    </Link>
+  )
 }
 function Apply({ detail, action, refresh }: Props) {
   const { enrollment } = detail

@@ -132,6 +132,11 @@
   font-size: 0.75rem;
 }
 
+.module-number.done {
+  background: var(--mint);
+  color: var(--muted);
+}
+
 .syllabus-row > div {
   flex: 1;
   min-width: 0;

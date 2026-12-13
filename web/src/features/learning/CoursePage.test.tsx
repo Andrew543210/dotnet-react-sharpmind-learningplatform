@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 import { api } from '../../shared/api'
 import type { CourseDetail, User } from '../../shared/contracts'
-import { course, person, renderPage } from '../../test/page'
+import { course, person, renderPage, status } from '../../test/page'
 import { rules } from '../../test/rules'
 import { CoursePage } from './CoursePage'
 
@@ -26,6 +26,7 @@ const open = (answer: unknown, user: User | null) =>
     user,
     answers: { '/courses/3': answer },
   })
+const approved = { id: 1, status: 'Approved', decisionReason: '' } as const
 
 it('asks a visitor to sign in and return to the course', async () => {
   open(detail, null)
@@ -55,4 +56,15 @@ it('explains a refusal and lets the student apply again', async () => {
   )
   expect(await screen.findByText(/Спершу основи JS\./)).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Подати заявку повторно' })).toBeEnabled()
+})
+
+it('continues with the first unfinished module and keeps the exam locked', async () => {
+  open({ ...detail, enrollment: approved, status: status() }, person('Student'))
+  expect(await screen.findByRole('link', { name: 'Продовжити навчання' })).toHaveAttribute(
+    'href',
+    '/learn/3/forms',
+  )
+  expect(screen.getByText('Модуль 1 завершено')).toBeInTheDocument()
+  expect(screen.queryByText('Модуль 2 завершено')).not.toBeInTheDocument()
+  expect(screen.getByText('Відкриється після завершення всіх модулів')).toBeInTheDocument()
 })

@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, CheckCircle2, Clock3 } from 'lucide-react'
 import { CourseCover } from '../catalog/CourseCard'
 import { useAction, useApi } from '../../shared/hooks'
-import { ErrorState, Loading, Notice } from '../../shared/ui'
+import { ErrorState, Loading, Notice, Progress } from '../../shared/ui'
 import type { CourseDetail } from '../../shared/contracts'
 import { duration, plural } from '../../shared/format'
 import { levels, topics } from '../../shared/labels'
@@ -16,7 +16,7 @@ export function CoursePage() {
   if (query.loading) return <Loading />
   if (query.error || !query.data)
     return <ErrorState page error={query.error} status={query.status} retry={query.refresh} />
-  const { course, outcomes, prerequisites, modules, enrollment, rules } = query.data
+  const { course, outcomes, prerequisites, modules, enrollment, status, rules } = query.data
   const approved = enrollment?.status === 'Approved'
   return (
     <div className="page">
@@ -64,6 +64,7 @@ export function CoursePage() {
                 courseId={course.id}
                 module={m}
                 number={i + 1}
+                state={status?.modules.find((x) => x.key === m.key)}
                 rules={rules}
                 open={approved}
               />
@@ -87,6 +88,12 @@ export function CoursePage() {
             <span className="eyebrow">НАВЧАННЯ З МЕНТОРОМ</span>
             <h2>Безкоштовно</h2>
             <p>Повні матеріали, перевірка робіт і сертифікат за результатами.</p>
+            {status && (
+              <>
+                <Progress value={status.progress} />
+                <p className="muted">Фінальний тест: {status.finalScore}%</p>
+              </>
+            )}
             <Notice error={action.error} success={action.success} />
             <EnrollmentAction detail={query.data} action={action} refresh={query.refresh} />
             <div className="certificate-rules">
