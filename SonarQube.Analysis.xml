@@ -12,7 +12,7 @@
   <Property Name="sonar.coverage.exclusions">scripts/**,web/*.config.*,web/src/main.tsx,web/src/test/**</Property>
 
   <!-- Rules that do not fit this project. -->
-  <Property Name="sonar.issue.ignore.multicriteria">props,spacing,status,text,position,motion,context,fixture,logger,handlers,path,argument</Property>
+  <Property Name="sonar.issue.ignore.multicriteria">props,spacing,status,text,position,motion,context,scroll,fixture,logger,handlers,path,argument</Property>
   <!-- React never changes the props of a component, so marking each of them readonly only adds noise. -->
   <Property Name="sonar.issue.ignore.multicriteria.props.ruleKey">typescript:S6759</Property>
   <Property Name="sonar.issue.ignore.multicriteria.props.resourceKey">web/src/**/*.tsx</Property>
@@ -34,6 +34,9 @@
   <!-- A test draws the provider once, so its value has nothing to stay the same for. -->
   <Property Name="sonar.issue.ignore.multicriteria.context.ruleKey">typescript:S6481</Property>
   <Property Name="sonar.issue.ignore.multicriteria.context.resourceKey">web/src/test/**</Property>
+  <!-- Long lines of code scroll sideways, and only an element with the focus scrolls from the keyboard. -->
+  <Property Name="sonar.issue.ignore.multicriteria.scroll.ruleKey">typescript:S6845</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.scroll.resourceKey">web/src/shared/Prose.tsx</Property>
   <!-- Tests call every helper through the fixture, whether or not it reads the state of the fixture. -->
   <Property Name="sonar.issue.ignore.multicriteria.fixture.ruleKey">csharpsquid:S2325</Property>
   <Property Name="sonar.issue.ignore.multicriteria.fixture.resourceKey">tests/**</Property>
