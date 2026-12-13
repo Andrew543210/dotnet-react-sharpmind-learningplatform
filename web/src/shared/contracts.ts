@@ -3,6 +3,7 @@ export type PagedList<T> = { items: T[]; total: number; page: number }
 export type Role = 'Student' | 'Mentor' | 'Admin'
 export type Topic = 'Programming' | 'WebDevelopment' | 'DataScience' | 'DevOps'
 export type Level = 'Beginner' | 'Intermediate' | 'Advanced'
+export type EnrollmentState = 'Pending' | 'Approved' | 'Rejected'
 export type User = { id: string; fullName: string; email: string; role: Role }
 export type Course = {
   id: number
@@ -17,6 +18,35 @@ export type Course = {
   isPublished: boolean
   isArchived: boolean
   version: number
+}
+export type ModuleStatus = { key: string; read: boolean; quizScore: number; practiceGrade: number }
+export type Submission = {
+  id: string
+  moduleKey: string
+  answer: string
+  grade: number | null
+  feedback: string
+  rubric: number[]
+  submittedAt: string
+}
+export type LearningStatus = {
+  modules: ModuleStatus[]
+  finalScore: number
+  finalUnlocked: boolean
+  canCertify: boolean
+  progress: number
+  certificateId: string | null
+  attempts: { id: string; assessmentKey: string; score: number; submittedAt: string }[]
+  submissions: Submission[]
+}
+export type CourseDetail = {
+  course: Course
+  outcomes: string[]
+  prerequisites: string
+  modules: { key: string; title: string; minutes: number }[]
+  enrollment: { id: number; status: EnrollmentState; decisionReason: string } | null
+  status: LearningStatus | null
+  rules: Rules
 }
 export type Rules = {
   modulePass: number

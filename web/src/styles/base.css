@@ -311,6 +311,19 @@ svg {
   padding: 0;
 }
 
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 30px;
+}
+
 .actions {
   display: flex;
   gap: 12px;

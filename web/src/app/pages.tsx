@@ -10,4 +10,5 @@ const page = <Name extends string, Props>(
 export const CatalogPage = page(() => import('../features/catalog/CatalogPage'), 'CatalogPage')
 export const AuthPage = page(() => import('../features/auth/AuthPage'), 'AuthPage')
 export const AccountPage = page(() => import('../features/auth/AccountPage'), 'AccountPage')
+export const CoursePage = page(() => import('../features/learning/CoursePage'), 'CoursePage')
 export const AboutPage = page(() => import('./AboutPage'), 'AboutPage')
