@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { RefObject } from 'react'
 import { useBeforeUnload, useBlocker, useSearchParams } from 'react-router-dom'
 import { api, message, statusOf } from './api'
 import type { Rules } from './contracts'
@@ -76,23 +77,27 @@ export function useAction() {
   return { pending, error, success, run }
 }
 
-export function useUnsaved(dirty: boolean) {
+// A stored text is back when its page is opened again, so it is lost only together with the tab or the session.
+export function useUnsaved(dirty: boolean, stored?: RefObject<boolean>) {
   const allow = useRef(false)
   useEffect(() => {
     const check = (event: Event) => {
-      if (dirty && !allow.current) event.preventDefault()
+      const { staysInTab } = (event as CustomEvent<{ staysInTab: boolean }>).detail
+      const safe = staysInTab && stored?.current
+      if (dirty && !safe && !allow.current) event.preventDefault()
     }
     window.addEventListener(checkUnsavedEvent, check)
     return () => window.removeEventListener(checkUnsavedEvent, check)
-  }, [dirty])
+  }, [dirty, stored])
   return () => {
     allow.current = true
   }
 }
 
 // Every form with unsaved text objects to the event, so one question covers the whole page.
-export function hasUnsavedChanges() {
-  return !window.dispatchEvent(new CustomEvent(checkUnsavedEvent, { cancelable: true }))
+export function hasUnsavedChanges({ staysInTab = false } = {}) {
+  const detail = { staysInTab }
+  return !window.dispatchEvent(new CustomEvent(checkUnsavedEvent, { cancelable: true, detail }))
 }
 
 // A single router blocker protects every registered form on the current page.
@@ -106,7 +111,7 @@ export function useUnsavedNavigation() {
     ({ currentLocation, nextLocation }) =>
       (currentLocation.pathname !== nextLocation.pathname ||
         currentLocation.search !== nextLocation.search) &&
-      hasUnsavedChanges(),
+      hasUnsavedChanges({ staysInTab: true }),
   )
   useEffect(() => {
     if (blocker.state === 'blocked') {
@@ -137,6 +142,35 @@ export function useListParams() {
     clear: () => setParams({}),
     setPage: (value: number) => update({ page: value > 1 ? String(value) : null }),
   }
+}
+
+const readDraft = (key: string) => {
+  try {
+    return sessionStorage.getItem(key) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+export function useDraft(key: string) {
+  // The text is kept together with its key, so a new key reads its own draft instead of saving the old text under it.
+  const [draft, setDraft] = useState(() => ({ key, value: readDraft(key) }))
+  if (draft.key !== key) setDraft({ key, value: readDraft(key) })
+  const value = draft.key === key ? draft.value : readDraft(key)
+  const setValue = useCallback((next: string) => setDraft({ key, value: next }), [key])
+  const stored = useRef(false)
+  useEffect(() => {
+    try {
+      if (draft.value) sessionStorage.setItem(draft.key, draft.value)
+      else sessionStorage.removeItem(draft.key)
+      stored.current = true
+    } catch {
+      stored.current = false
+      /* A private browser may block storage; the in-memory form remains usable. */
+    }
+  }, [draft])
+  useUnsaved(Boolean(value), stored)
+  return [value, setValue] as const
 }
 
 // The pass marks, limits and rubric the server applies, for pages that explain them.
