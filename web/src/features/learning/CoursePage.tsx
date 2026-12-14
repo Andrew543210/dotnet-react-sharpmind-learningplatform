@@ -3,6 +3,7 @@ import { ArrowLeft, CheckCircle2, Clock3 } from 'lucide-react'
 import { CourseCover } from '../catalog/CourseCard'
 import { useAction, useApi } from '../../shared/hooks'
 import { ErrorState, Loading, Notice, Progress } from '../../shared/ui'
+import { finalKey } from '../../shared/contracts'
 import type { CourseDetail } from '../../shared/contracts'
 import { duration, plural } from '../../shared/format'
 import { levels, topics } from '../../shared/labels'
@@ -78,7 +79,13 @@ export function CoursePage() {
                   результат {rules.finalPass}%
                 </p>
               </div>
-              <Locked reason="Відкриється після завершення всіх модулів" />
+              {status?.finalUnlocked ? (
+                <Link className="button secondary small" to={`/quiz/${id}/${finalKey}`}>
+                  Скласти
+                </Link>
+              ) : (
+                <Locked reason="Відкриється після завершення всіх модулів" />
+              )}
             </div>
           </section>
         </div>

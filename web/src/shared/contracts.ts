@@ -3,6 +3,8 @@ export type PagedList<T> = { items: T[]; total: number; page: number }
 export type Role = 'Student' | 'Mentor' | 'Admin'
 export type Topic = 'Programming' | 'WebDevelopment' | 'DataScience' | 'DevOps'
 export type Level = 'Beginner' | 'Intermediate' | 'Advanced'
+// The key of the course-wide final test, kept apart from module keys.
+export const finalKey = 'final'
 export type EnrollmentState = 'Pending' | 'Approved' | 'Rejected'
 export type User = { id: string; fullName: string; email: string; role: Role }
 export type Course = {
@@ -58,6 +60,27 @@ export type ModulePage = {
   rules: CourseDetail['rules']
   status: LearningStatus
   media: Media[]
+}
+export type Quiz = {
+  key: string
+  passScore: number
+  dailyAttempts: number
+  cooldownSeconds: number
+  questions: { id: string; text: string; options: string[] }[]
+  attempts: { id: string; score: number; submittedAt: string }[]
+}
+export type QuizResult = {
+  score: number
+  passed: boolean
+  // Empty after a failed attempt: the server reveals correct options only after a pass.
+  feedback: {
+    id: string
+    text: string
+    selected: number
+    correct: number
+    options: string[]
+    explanation: string
+  }[]
 }
 export type Media = {
   id: string

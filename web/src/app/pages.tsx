@@ -12,4 +12,5 @@ export const AuthPage = page(() => import('../features/auth/AuthPage'), 'AuthPag
 export const AccountPage = page(() => import('../features/auth/AccountPage'), 'AccountPage')
 export const CoursePage = page(() => import('../features/learning/CoursePage'), 'CoursePage')
 export const LessonPage = page(() => import('../features/learning/LessonPage'), 'LessonPage')
+export const QuizPage = page(() => import('../features/learning/QuizPage'), 'QuizPage')
 export const AboutPage = page(() => import('./AboutPage'), 'AboutPage')

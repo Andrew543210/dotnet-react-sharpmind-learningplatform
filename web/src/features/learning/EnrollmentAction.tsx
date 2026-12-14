@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { api } from '../../shared/api'
+import { finalKey } from '../../shared/contracts'
 import type { CourseDetail } from '../../shared/contracts'
 import type { useAction } from '../../shared/hooks'
 import { statuses } from '../../shared/labels'
@@ -32,9 +33,13 @@ function ContinueLearning({ detail }: Pick<Props, 'detail'>) {
   const { id } = detail.course
   const stateOf = (key: string) => status?.modules.find((x) => x.key === key)
   const next = modules.find((m) => !moduleDone(stateOf(m.key), rules)) ?? modules[0]
+  const onlyExamLeft = status?.finalUnlocked && !status.canCertify
   return (
-    <Link className="button full" to={`/learn/${id}/${next?.key}`}>
-      Продовжити навчання
+    <Link
+      className="button full"
+      to={onlyExamLeft ? `/quiz/${id}/${finalKey}` : `/learn/${id}/${next?.key}`}
+    >
+      {onlyExamLeft ? 'До фінального іспиту' : 'Продовжити навчання'}
       <ArrowRight size={17} />
     </Link>
   )

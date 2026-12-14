@@ -78,6 +78,9 @@ function LessonContent({ lesson, refresh }: { lesson: ModulePage; refresh: () =>
             >
               Практична робота
             </button>
+            <Link to={`/quiz/${course.id}/${lesson.key}`}>
+              Тест · {state.quizScore}%<ArrowRight size={14} />
+            </Link>
           </div>
           <Notice error={action.error} success={action.success} />
           {tab === 'practice' ? (

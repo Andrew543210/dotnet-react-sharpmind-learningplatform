@@ -68,3 +68,14 @@ it('continues with the first unfinished module and keeps the exam locked', async
   expect(screen.queryByText('Модуль 2 завершено')).not.toBeInTheDocument()
   expect(screen.getByText('Відкриється після завершення всіх модулів')).toBeInTheDocument()
 })
+
+it('leads to the exam when only the exam is left', async () => {
+  open(
+    { ...detail, enrollment: approved, status: status({ finalUnlocked: true }) },
+    person('Student'),
+  )
+  expect(await screen.findByRole('link', { name: 'До фінального іспиту' })).toHaveAttribute(
+    'href',
+    '/quiz/3/final',
+  )
+})

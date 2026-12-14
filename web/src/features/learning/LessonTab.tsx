@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { ArrowRight, Check } from 'lucide-react'
 import { api } from '../../shared/api'
 import type { ModulePage } from '../../shared/contracts'
@@ -45,6 +46,10 @@ export function LessonTab({
         </button>
       </div>
       <div className="actions">
+        <Link className="button secondary" to={`/quiz/${course.id}/${lesson.key}`}>
+          До тесту
+          <ArrowRight size={16} />
+        </Link>
         <button className="text-link" onClick={onPractice}>
           До практики
           <ArrowRight size={16} />
