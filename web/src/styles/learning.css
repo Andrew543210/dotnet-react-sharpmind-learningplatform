@@ -475,6 +475,26 @@
   margin: 7px;
 }
 
+.quiz-feedback {
+  margin-top: 30px;
+}
+
+.quiz-feedback h3 {
+  font-size: 0.875rem;
+}
+
+.quiz-feedback p {
+  font-size: 0.75rem;
+}
+
+.quiz-feedback .correct {
+  border-left: 3px solid var(--olive-400);
+}
+
+.quiz-feedback .incorrect {
+  border-left: 3px solid var(--clay);
+}
+
 .attempt-history {
   margin-top: 30px;
   font-size: 0.75rem;

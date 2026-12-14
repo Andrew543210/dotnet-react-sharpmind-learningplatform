@@ -30,7 +30,7 @@ function QuizContent({
 }) {
   const [result, setResult] = useState<QuizResult | null>(null)
   const passed = quiz.attempts.some((a) => a.score >= quiz.passScore)
-  // The result comes first: a test just passed is also one already passed, and its result is to be read now.
+  // The result comes first: a test just passed is also one already passed, but its answers are to be read now.
   const step = () => {
     if (result)
       return (
@@ -71,7 +71,7 @@ function QuizContent({
       <p className="muted">
         Між спробами — {plural(quiz.cooldownSeconds, 'секунда', 'секунди', 'секунд')}. До{' '}
         {plural(quiz.dailyAttempts, 'спроби', 'спроб', 'спроб')} за 24 години. Кращий результат
-        зберігається.
+        зберігається. Правильні відповіді й пояснення відкриваються після успішної спроби.
       </p>
       {step()}
       {quiz.attempts.length > 0 && (

@@ -51,10 +51,22 @@ describe('Quiz workflow', () => {
     resolve({
       score: 80,
       passed: true,
-      feedback: [],
+      feedback: [
+        {
+          id: 'q0',
+          text: 'Question 1',
+          selected: 0,
+          correct: 1,
+          options: ['Answer 1-0', 'Answer 1-1', 'Answer 1-2', 'Answer 1-3'],
+          explanation: 'Explanation for the first question',
+        },
+      ],
     })
     expect(await screen.findByRole('heading', { name: 'Знання підтверджено' })).toBeInTheDocument()
     expect(screen.getByText('80%')).toBeInTheDocument()
+    expect(screen.getByText('Explanation for the first question')).toBeInTheDocument()
+    expect(screen.getByText('Правильна: Answer 1-1')).toBeInTheDocument()
+    expect(screen.getByText('неправильно')).toBeInTheDocument()
   })
 
   it('shows only the score after a failed attempt and offers the lesson', async () => {
