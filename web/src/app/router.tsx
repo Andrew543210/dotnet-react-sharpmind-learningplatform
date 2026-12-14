@@ -3,6 +3,7 @@ import {
   AuthPage,
   AccountPage,
   CoursePage,
+  DashboardPage,
   LessonPage,
   QuizPage,
   AboutPage,
@@ -54,6 +55,7 @@ export const router = createBrowserRouter([
       signedIn(
         ['Student'],
         [
+          { path: '/my-learning', element: <DashboardPage /> },
           { path: '/learn/:id/:key', element: <LessonPage /> },
           { path: '/quiz/:id/:key', element: <QuizPage /> },
         ],

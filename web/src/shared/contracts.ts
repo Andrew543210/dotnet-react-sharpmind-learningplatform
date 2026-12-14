@@ -90,6 +90,12 @@ export type Media = {
   length: number
   moduleKey?: string
 }
+export type DashboardCourse = {
+  course: Course
+  enrollmentStatus: EnrollmentState
+  decisionReason: string
+  status: { progress: number; certificateId: string | null } | null
+}
 export type Rules = {
   modulePass: number
   practicePass: number

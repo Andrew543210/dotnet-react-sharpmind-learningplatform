@@ -154,6 +154,59 @@
   color: var(--muted);
 }
 
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin: 32px 0 40px;
+}
+
+.stat-grid > div {
+  border: 1px solid var(--line);
+  padding: 24px;
+  background: var(--paper);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 17px;
+  border-radius: 9px;
+}
+
+.stat-grid svg {
+  grid-row: span 2;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.stat-grid strong {
+  font-size: 1.8125rem;
+  line-height: 1.2;
+}
+
+.stat-grid span {
+  font-size: 0.625rem;
+  color: var(--muted);
+}
+
+.dashboard-course {
+  display: flex;
+  gap: 28px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dashboard-course > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.dashboard-course h3 {
+  font-size: 1.25rem;
+}
+
+.dashboard-course .progress-wrap {
+  max-width: 450px;
+}
+
 .lesson-layout {
   display: grid;
   grid-template-columns: 230px minmax(0, 1fr);
@@ -633,6 +686,25 @@
   .lesson-content {
     max-width: none;
   }
+
+  .stat-grid {
+    gap: 10px;
+  }
+
+  .stat-grid > div {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dashboard-course {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dashboard-course .actions {
+    align-self: flex-start;
+  }
 }
 
 @media (max-width: 700px) {
@@ -679,6 +751,32 @@
   .syllabus-row .button.small {
     font-size: 0.625rem;
     padding: 7px 9px;
+  }
+
+  .stat-grid {
+    margin: 25px 0 30px;
+    gap: 8px;
+  }
+
+  .stat-grid > div {
+    padding: 15px 12px;
+    gap: 9px;
+  }
+
+  .stat-grid strong {
+    font-size: 1.5625rem;
+  }
+
+  .stat-grid svg {
+    width: 18px;
+  }
+
+  .dashboard-course h3 {
+    font-size: 1.1875rem;
+  }
+
+  .dashboard-course .button {
+    font-size: 0.625rem;
   }
 
   .lesson-content > h1 {

@@ -11,7 +11,7 @@ import { Sidebar } from './Sidebar'
 import { usePageHeading } from './usePageHeading'
 
 const sections = [
-  [/^\/(learn|quiz)\b/, 'Моє навчання'],
+  [/^\/(my-learning|learn|quiz)\b/, 'Моє навчання'],
   [/^\/(login|register|account)\b/, 'Обліковий запис'],
   [/^\/about\b/, 'Про навчання'],
 ] as const

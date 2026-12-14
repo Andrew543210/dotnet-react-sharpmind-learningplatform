@@ -1,10 +1,11 @@
 import { Link, NavLink } from 'react-router-dom'
-import { ArrowUpRight, BookOpen, LogOut, Settings, UserRound } from 'lucide-react'
+import { ArrowUpRight, BookOpen, GraduationCap, LogOut, Settings, UserRound } from 'lucide-react'
 import { useAuth } from '../features/auth/AuthContext'
 import { roles } from '../shared/labels'
 
 export function Sidebar({ leaving, onLogout }: { leaving: boolean; onLogout: () => void }) {
   const { user } = useAuth()
+  const isStaff = user !== null && user.role !== 'Student'
   return (
     <aside className="sidebar" aria-label="Бічна панель">
       <Link to="/" className="brand">
@@ -19,6 +20,12 @@ export function Sidebar({ leaving, onLogout }: { leaving: boolean; onLogout: () 
           <BookOpen size={19} />
           Каталог курсів
         </NavLink>
+        {!isStaff && (
+          <NavLink to="/my-learning">
+            <GraduationCap size={19} />
+            Моє навчання
+          </NavLink>
+        )}
       </nav>
       <div className="sidebar-note">
         <span className="little-rule" />
