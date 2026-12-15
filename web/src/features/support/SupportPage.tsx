@@ -47,11 +47,13 @@ export function SupportPage() {
                       {user?.role === 'Admin' && ` · ${t.userName}`}
                     </small>
                     <p className="preserve-lines">{t.message}</p>
-                    {t.reply && (
+                    {t.reply ? (
                       <div className="ticket-reply">
                         <strong>Відповідь підтримки</strong>
                         <p className="preserve-lines">{t.reply}</p>
                       </div>
+                    ) : (
+                      user?.role === 'Admin' && <ReplyForm ticket={t} refresh={query.refresh} />
                     )}
                   </article>
                 ))
@@ -116,5 +118,33 @@ export function SupportPage() {
         </form>
       </div>
     </div>
+  )
+}
+function ReplyForm({ ticket, refresh }: { ticket: Ticket; refresh: () => void }) {
+  const action = useAction()
+  const [dirty, setDirty] = useState(false)
+  useUnsaved(dirty || action.pending)
+  return (
+    <form
+      onChange={() => setDirty(true)}
+      onSubmit={(e) => {
+        e.preventDefault()
+        const reply = new FormData(e.currentTarget).get('reply')
+        action.run(async () => {
+          await api.send(`/support/${ticket.id}/reply`, { reply })
+          setDirty(false)
+          refresh()
+        })
+      }}
+    >
+      <label>
+        Відповідь
+        <textarea name="reply" minLength={20} maxLength={4000} required rows={4} />
+      </label>
+      <Notice error={action.error} />
+      <button type="submit" className="button small" disabled={action.pending}>
+        Відповісти й закрити
+      </button>
+    </form>
   )
 }
