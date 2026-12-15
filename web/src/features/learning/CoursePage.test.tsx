@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 import { api } from '../../shared/api'
@@ -78,4 +78,34 @@ it('leads to the exam when only the exam is left', async () => {
     'href',
     '/quiz/3/final',
   )
+})
+
+it('issues the certificate and opens it', async () => {
+  vi.spyOn(api, 'send').mockResolvedValue({ id: 'c-1' })
+  const { router } = open(
+    {
+      ...detail,
+      enrollment: approved,
+      status: status({ canCertify: true, finalUnlocked: true, finalScore: 90 }),
+    },
+    person('Student'),
+  )
+  expect(await screen.findByRole('link', { name: 'Скласти' })).toHaveAttribute(
+    'href',
+    '/quiz/3/final',
+  )
+  await userEvent.click(screen.getByRole('button', { name: 'Отримати сертифікат' }))
+  await waitFor(() => expect(router.state.location.pathname).toBe('/certificates/c-1'))
+})
+
+it('links an issued certificate instead of issuing another', async () => {
+  open(
+    { ...detail, enrollment: approved, status: status({ canCertify: true, certificateId: 'c-9' }) },
+    person('Student'),
+  )
+  expect(await screen.findByRole('link', { name: 'Ваш сертифікат' })).toHaveAttribute(
+    'href',
+    '/certificates/c-9',
+  )
+  expect(screen.queryByRole('button', { name: 'Отримати сертифікат' })).not.toBeInTheDocument()
 })
