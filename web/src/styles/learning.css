@@ -553,6 +553,115 @@
   font-size: 0.75rem;
 }
 
+.certificate-page {
+  max-width: 1100px;
+}
+
+.certificate {
+  background: var(--paper);
+  border: 1px solid var(--olive-200);
+  padding: 54px;
+  text-align: center;
+  position: relative;
+  outline: 5px solid var(--mint-soft);
+  outline-offset: -11px;
+  color: var(--olive-600);
+  margin: 12px 0 30px;
+}
+
+.certificate-brand {
+  font-size: 1.5625rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: 35px;
+}
+
+.certificate-brand span {
+  display: block;
+  font-size: 0.625rem;
+  letter-spacing: 3px;
+  margin-top: 5px;
+  font-weight: 500;
+}
+
+.certificate-type {
+  letter-spacing: 3px;
+  font-size: 0.6875rem;
+  color: var(--muted);
+  margin-bottom: 35px;
+}
+
+.certificate > p {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.certificate h1 {
+  font-size: 2.3125rem;
+  font-weight: 550;
+  margin: 25px 0;
+  letter-spacing: -0.5px;
+}
+
+.certificate h2 {
+  font-size: 1.5625rem;
+  line-height: 1.5;
+  max-width: 650px;
+  margin: 20px auto;
+}
+
+.certificate-divider {
+  width: 60px;
+  height: 1px;
+  background: var(--olive-350);
+  margin: 30px auto;
+}
+
+.certificate-score strong {
+  font-size: 1.125rem;
+  color: var(--olive-600);
+}
+
+.certificate-signatures {
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  margin: 40px 0 35px;
+}
+
+.certificate-signatures small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.625rem;
+  margin-bottom: 9px;
+}
+
+.certificate-signatures strong {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.certificate-verification {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-top: 1px solid var(--mint-strong);
+  padding-top: 22px;
+  margin-bottom: 15px;
+  font-size: 0.625rem;
+  overflow-wrap: anywhere;
+}
+
+.certificate > small {
+  font-size: 0.625rem;
+  color: var(--muted);
+}
+
+.certificate-page > .muted {
+  margin-top: 18px;
+}
+
 .media-gallery {
   margin: 28px 0;
 }
@@ -589,6 +698,11 @@
 .media-gallery details {
   font-size: 0.75rem;
   margin-top: 12px;
+}
+
+.certificate-brand img {
+  display: block;
+  margin: 0 auto 10px;
 }
 
 @media (max-width: 1250px) {
@@ -829,5 +943,43 @@
 
   .result-card {
     padding: 21px;
+  }
+
+  .certificate {
+    padding: 35px 23px;
+  }
+
+  .certificate h1 {
+    font-size: 1.75rem;
+  }
+
+  .certificate h2 {
+    font-size: 1.25rem;
+  }
+
+  .certificate-type {
+    letter-spacing: 1.6px;
+    font-size: 0.625rem;
+  }
+
+  .certificate > p {
+    font-size: 0.625rem;
+  }
+
+  .certificate-signatures {
+    gap: 20px;
+  }
+
+  .certificate-signatures strong {
+    font-size: 0.625rem;
+  }
+
+  .certificate-verification {
+    align-items: flex-start;
+    line-height: 1.8;
+  }
+
+  .certificate-verification svg {
+    width: 14px;
   }
 }

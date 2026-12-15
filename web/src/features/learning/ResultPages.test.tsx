@@ -1,6 +1,9 @@
 import { screen } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { expect, it, vi } from 'vitest'
+import type { User } from '../../shared/contracts'
 import { course, person, renderPage } from '../../test/page'
+import { CertificatePage } from './CertificatePage'
 import { DashboardPage } from './DashboardPage'
 
 const dashboard = (rows: unknown) =>
@@ -8,6 +11,22 @@ const dashboard = (rows: unknown) =>
     at: '/my-learning',
     user: person('Student'),
     answers: { '/courses/mine': rows },
+  })
+const certificate = (user: User | null) =>
+  renderPage(<CertificatePage />, {
+    at: '/certificates/c-1',
+    route: '/certificates/:id',
+    user,
+    answers: {
+      '/certificates/c-1': {
+        id: 'c-1',
+        fullName: 'Марія Шевченко',
+        courseTitle: 'React',
+        mentorName: 'Ірина Мельник',
+        finalScore: 90,
+        issuedAt: '2026-12-01T10:00:00Z',
+      },
+    },
   })
 
 it('invites a new student to the catalog', async () => {
@@ -34,5 +53,36 @@ it('counts active, finished and waiting courses apart', async () => {
   expect((await screen.findByText('активний курс')).parentElement).toHaveTextContent('1')
   expect(screen.getByText('отриманий сертифікат').parentElement).toHaveTextContent('1')
   expect(screen.getByText('заявка на розгляді').parentElement).toHaveTextContent('1')
+  expect(screen.getByRole('link', { name: 'Сертифікат' })).toHaveAttribute(
+    'href',
+    '/certificates/c-1',
+  )
   expect(screen.getByText('Спершу основи.')).toBeInTheDocument()
+})
+
+it.each([[null, 'До каталогу', '/']])(
+  'verifies a certificate and leads to the catalog',
+  async (user, name, href) => {
+    certificate(user)
+    expect(await screen.findByText('Справжність підтверджено · № c-1')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name })).toHaveAttribute('href', href)
+  },
+)
+
+it('copies the certificate link or explains how to', async () => {
+  const user = userEvent.setup()
+  const print = vi.fn()
+  vi.stubGlobal('print', print)
+  const copy = vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValueOnce(new Error('denied'))
+  certificate(null)
+  const button = await screen.findByRole('button', { name: 'Посилання для перевірки' })
+  await user.click(button)
+  expect(screen.getByRole('alert')).toHaveTextContent('Копіювання недоступне')
+  copy.mockResolvedValue()
+  await user.click(button)
+  expect(await screen.findByText('Посилання скопійовано.')).toBeInTheDocument()
+  expect(screen.getByRole('alert')).toBeEmptyDOMElement()
+  await user.click(screen.getByRole('button', { name: 'Друк / зберегти PDF' }))
+  expect(print).toHaveBeenCalledOnce()
+  vi.unstubAllGlobals()
 })

@@ -10,12 +10,26 @@
   .sidebar,
   .topbar,
   footer,
+  .no-print,
   .skip-link {
     display: none !important;
   }
   .app-shell,
   .workspace {
     display: block;
+  }
+  .page.certificate-page {
+    padding: 0;
+    max-width: none;
+  }
+  .certificate {
+    margin: 0;
+    border: 1px solid var(--olive-400);
+    break-inside: avoid;
+    box-shadow: none;
+  }
+  .certificate-page .notice {
+    display: none;
   }
   body {
     background: var(--paper);

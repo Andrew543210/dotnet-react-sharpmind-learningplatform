@@ -76,6 +76,12 @@ export function DashboardPage() {
                 {x.status && <Progress value={x.status.progress} />}
               </div>
               <div className="actions">
+                {x.status?.certificateId && (
+                  <Link className="button secondary" to={`/certificates/${x.status.certificateId}`}>
+                    Сертифікат
+                    <Award size={16} />
+                  </Link>
+                )}
                 <Link className="button" to={`/courses/${x.course.id}`}>
                   {x.enrollmentStatus === 'Approved' ? 'Продовжити' : 'Переглянути заявку'}
                   <ArrowRight size={16} />

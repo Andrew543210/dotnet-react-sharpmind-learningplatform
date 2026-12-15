@@ -82,6 +82,14 @@ export type QuizResult = {
     explanation: string
   }[]
 }
+export type Certificate = {
+  id: string
+  fullName: string
+  courseTitle: string
+  mentorName: string
+  finalScore: number
+  issuedAt: string
+}
 export type Media = {
   id: string
   title: string

@@ -6,6 +6,7 @@ import {
   DashboardPage,
   LessonPage,
   QuizPage,
+  CertificatePage,
   AboutPage,
 } from './pages'
 import { createBrowserRouter, Link, Outlet } from 'react-router-dom'
@@ -51,6 +52,7 @@ export const router = createBrowserRouter([
       { path: '/login', element: <AuthPage key="login" /> },
       { path: '/register', element: <AuthPage key="register" register /> },
       { path: '/courses/:id', element: <CoursePage /> },
+      { path: '/certificates/:id', element: <CertificatePage /> },
       signedIn(undefined, [{ path: '/account', element: <AccountPage /> }]),
       signedIn(
         ['Student'],

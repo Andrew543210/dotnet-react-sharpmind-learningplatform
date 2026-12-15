@@ -17,4 +17,8 @@ export const DashboardPage = page(
 )
 export const LessonPage = page(() => import('../features/learning/LessonPage'), 'LessonPage')
 export const QuizPage = page(() => import('../features/learning/QuizPage'), 'QuizPage')
+export const CertificatePage = page(
+  () => import('../features/learning/CertificatePage'),
+  'CertificatePage',
+)
 export const AboutPage = page(() => import('./AboutPage'), 'AboutPage')
