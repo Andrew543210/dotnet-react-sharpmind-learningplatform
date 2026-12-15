@@ -7,6 +7,7 @@ import {
   LessonPage,
   QuizPage,
   CertificatePage,
+  RankingPage,
   AboutPage,
 } from './pages'
 import { createBrowserRouter, Link, Outlet } from 'react-router-dom'
@@ -60,6 +61,7 @@ export const router = createBrowserRouter([
           { path: '/my-learning', element: <DashboardPage /> },
           { path: '/learn/:id/:key', element: <LessonPage /> },
           { path: '/quiz/:id/:key', element: <QuizPage /> },
+          { path: '/courses/:id/ranking', element: <RankingPage /> },
         ],
       ),
       {

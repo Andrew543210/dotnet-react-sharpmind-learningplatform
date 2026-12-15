@@ -5,6 +5,7 @@ import type { User } from '../../shared/contracts'
 import { course, person, renderPage } from '../../test/page'
 import { CertificatePage } from './CertificatePage'
 import { DashboardPage } from './DashboardPage'
+import { RankingPage } from './RankingPage'
 
 const dashboard = (rows: unknown) =>
   renderPage(<DashboardPage />, {
@@ -58,6 +59,32 @@ it('counts active, finished and waiting courses apart', async () => {
     '/certificates/c-1',
   )
   expect(screen.getByText('Спершу основи.')).toBeInTheDocument()
+})
+
+it('marks the reader in the ranking', async () => {
+  renderPage(<RankingPage />, {
+    at: '/courses/3/ranking',
+    route: '/courses/:id/ranking',
+    user: person('Student'),
+    answers: {
+      '/courses/3/ranking': [
+        { rank: 1, alias: 'Учасник 1', isMe: false, points: 300 },
+        { rank: 2, alias: 'Учасник 2', isMe: true, points: 250 },
+      ],
+    },
+  })
+  const rows = await screen.findAllByRole('row')
+  expect(rows[2]).toHaveTextContent('Учасник 2 · це ви')
+  expect(rows[1]).not.toHaveTextContent('це ви')
+})
+
+it('says so when a ranking has no results', async () => {
+  renderPage(<RankingPage />, {
+    at: '/courses/3/ranking',
+    route: '/courses/:id/ranking',
+    answers: { '/courses/3/ranking': [] },
+  })
+  expect(await screen.findByText('Результатів ще немає')).toBeInTheDocument()
 })
 
 it.each([[null, 'До каталогу', '/']])(

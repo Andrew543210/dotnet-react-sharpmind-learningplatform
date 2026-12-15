@@ -551,6 +551,12 @@ details[open] > summary {
   margin-bottom: 15px;
 }
 
+.table-wrap {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+
 table {
   border-collapse: collapse;
   width: 100%;
@@ -569,6 +575,10 @@ th {
   font-size: 0.625rem;
   color: var(--muted);
   font-weight: 650;
+  background: var(--mint-soft);
+}
+
+.me-row {
   background: var(--mint-soft);
 }
 

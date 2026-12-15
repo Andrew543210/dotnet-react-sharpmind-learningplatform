@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, CheckCircle2, Clock3 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock3 } from 'lucide-react'
 import { CourseCover } from '../catalog/CourseCard'
 import { useAction, useApi } from '../../shared/hooks'
 import { ErrorState, Loading, Notice, Progress } from '../../shared/ui'
@@ -88,6 +88,18 @@ export function CoursePage() {
               )}
             </div>
           </section>
+          {approved && (
+            <div className="panel">
+              <h2>Власний прогрес, спільний рух</h2>
+              <p>
+                Рейтинг відображає найкращі оцінки за тести й практику. Імена інших студентів
+                приховано.
+              </p>
+              <Link to={`/courses/${id}/ranking`} className="text-link">
+                Переглянути рейтинг <ArrowRight size={16} />
+              </Link>
+            </div>
+          )}
         </div>
         <aside className="course-aside" aria-label="Запис на курс">
           <CourseCover course={course} />

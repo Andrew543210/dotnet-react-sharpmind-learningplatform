@@ -90,6 +90,7 @@ export type Certificate = {
   finalScore: number
   issuedAt: string
 }
+export type RankingRow = { rank: number; alias: string; isMe: boolean; points: number }
 export type Media = {
   id: string
   title: string
