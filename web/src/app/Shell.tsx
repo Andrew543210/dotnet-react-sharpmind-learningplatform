@@ -14,6 +14,7 @@ const sections = [
   [/^\/(my-learning|learn|quiz)\b/, 'Моє навчання'],
   [/^\/(login|register|account)\b/, 'Обліковий запис'],
   [/^\/certificates\b/, 'Сертифікат'],
+  [/^\/support\b/, 'Підтримка'],
   [/^\/about\b/, 'Про навчання'],
 ] as const
 const sectionOf = (pathname: string) =>

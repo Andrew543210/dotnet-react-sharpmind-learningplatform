@@ -1,5 +1,13 @@
 import { Link, NavLink } from 'react-router-dom'
-import { ArrowUpRight, BookOpen, GraduationCap, LogOut, Settings, UserRound } from 'lucide-react'
+import {
+  ArrowUpRight,
+  BookOpen,
+  CircleHelp,
+  GraduationCap,
+  LogOut,
+  Settings,
+  UserRound,
+} from 'lucide-react'
 import { useAuth } from '../features/auth/AuthContext'
 import { roles } from '../shared/labels'
 
@@ -26,6 +34,10 @@ export function Sidebar({ leaving, onLogout }: { leaving: boolean; onLogout: () 
             Моє навчання
           </NavLink>
         )}
+        <NavLink to="/support">
+          <CircleHelp size={19} />
+          Підтримка
+        </NavLink>
       </nav>
       <div className="sidebar-note">
         <span className="little-rule" />

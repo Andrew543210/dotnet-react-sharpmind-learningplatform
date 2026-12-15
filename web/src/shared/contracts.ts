@@ -91,6 +91,15 @@ export type Certificate = {
   issuedAt: string
 }
 export type RankingRow = { rank: number; alias: string; isMe: boolean; points: number }
+export type Ticket = {
+  id: string
+  subject: string
+  message: string
+  reply: string
+  createdAt: string
+  resolvedAt: string | null
+  userName: string
+}
 export type Media = {
   id: string
   title: string

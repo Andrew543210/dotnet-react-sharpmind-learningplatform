@@ -22,4 +22,5 @@ export const CertificatePage = page(
   'CertificatePage',
 )
 export const RankingPage = page(() => import('../features/learning/RankingPage'), 'RankingPage')
+export const SupportPage = page(() => import('../features/support/SupportPage'), 'SupportPage')
 export const AboutPage = page(() => import('./AboutPage'), 'AboutPage')

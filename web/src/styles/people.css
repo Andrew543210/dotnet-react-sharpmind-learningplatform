@@ -70,6 +70,47 @@
   text-decoration: underline;
 }
 
+.support-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
+  gap: 35px;
+}
+
+.support-layout > section > h2 {
+  margin: 0 0 24px;
+}
+
+.support-form {
+  align-self: start;
+  position: sticky;
+  top: 25px;
+}
+
+.ticket h3 {
+  margin: 15px 0 5px;
+}
+
+.ticket > small {
+  color: var(--muted);
+  font-size: 0.625rem;
+}
+
+.ticket > p {
+  font-size: 0.75rem;
+  margin-top: 20px;
+}
+
+.ticket-reply {
+  border-left: 3px solid var(--olive-400);
+  background: var(--mint-soft);
+  padding: 17px;
+  font-size: 0.75rem;
+}
+
+.ticket-reply p {
+  margin: 10px 0 0;
+}
+
 @media (max-width: 1250px) {
   .auth-page {
     grid-template-columns: 1fr;
@@ -82,6 +123,17 @@
 
   .auth-form {
     margin-top: 15px;
+  }
+}
+
+@media (max-width: 950px) {
+  .support-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .support-form {
+    position: static;
+    order: -1;
   }
 }
 

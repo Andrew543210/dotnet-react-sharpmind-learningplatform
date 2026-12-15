@@ -364,6 +364,22 @@ svg {
   color: var(--forest);
 }
 
+.badge {
+  display: inline-flex;
+  padding: 5px 9px;
+  background: var(--mint-soft);
+  color: var(--muted);
+  border-radius: 4px;
+  font-size: 0.625rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.badge.green {
+  background: var(--mint);
+  color: var(--forest);
+}
+
 .section-heading {
   display: flex;
   justify-content: space-between;
