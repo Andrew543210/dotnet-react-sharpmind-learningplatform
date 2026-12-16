@@ -20,7 +20,12 @@ export function EnrollmentAction({ detail, action, refresh }: Props) {
         <ArrowRight size={17} />
       </Link>
     )
-  if (user.role !== 'Student') return null
+  if (user.role !== 'Student')
+    return (
+      <Link className="button secondary full" to="/studio">
+        До майстерні
+      </Link>
+    )
   if (detail.enrollment?.status === 'Approved')
     return <ContinueLearning detail={detail} action={action} />
   if (detail.enrollment?.status === 'Pending')

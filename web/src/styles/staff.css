@@ -1,0 +1,41 @@
+.staff-course-list {
+  display: grid;
+  gap: 0;
+}
+
+.staff-course-list h2 {
+  font-size: 1.3125rem;
+  margin-top: 12px;
+}
+
+.mini-stats {
+  display: flex;
+  gap: 35px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+
+.mini-stats strong {
+  color: var(--olive-900);
+  font-size: 1.25rem;
+  margin-right: 5px;
+}
+
+@media (max-width: 700px) {
+  .mini-stats {
+    gap: 17px;
+    flex-wrap: wrap;
+    font-size: 0.625rem;
+  }
+
+  .mini-stats strong {
+    font-size: 1.0625rem;
+  }
+
+  .staff-course-list .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

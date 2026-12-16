@@ -4,6 +4,7 @@ import {
   BookOpen,
   CircleHelp,
   GraduationCap,
+  LayoutDashboard,
   LogOut,
   Settings,
   UserRound,
@@ -32,6 +33,12 @@ export function Sidebar({ leaving, onLogout }: { leaving: boolean; onLogout: () 
           <NavLink to="/my-learning">
             <GraduationCap size={19} />
             Моє навчання
+          </NavLink>
+        )}
+        {isStaff && (
+          <NavLink to="/studio">
+            <LayoutDashboard size={19} />
+            Майстерня ментора
           </NavLink>
         )}
         <NavLink to="/support">

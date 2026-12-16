@@ -21,3 +21,8 @@ export const roles: Record<Role, string> = {
   Mentor: 'Ментор',
   Admin: 'Адміністратор',
 }
+
+export const courseState = (course: { isArchived: boolean; isPublished: boolean }) => {
+  if (course.isArchived) return 'Архів'
+  return course.isPublished ? 'Опубліковано' : 'Чернетка'
+}

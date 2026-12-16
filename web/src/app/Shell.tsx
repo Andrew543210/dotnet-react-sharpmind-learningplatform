@@ -12,6 +12,7 @@ import { usePageHeading } from './usePageHeading'
 
 const sections = [
   [/^\/(my-learning|learn|quiz)\b/, 'Моє навчання'],
+  [/^\/studio\b/, 'Майстерня'],
   [/^\/(login|register|account)\b/, 'Обліковий запис'],
   [/^\/certificates\b/, 'Сертифікат'],
   [/^\/support\b/, 'Підтримка'],

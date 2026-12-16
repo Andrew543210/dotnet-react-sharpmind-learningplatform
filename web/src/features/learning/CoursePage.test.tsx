@@ -37,6 +37,12 @@ it('asks a visitor to sign in and return to the course', async () => {
   expect(screen.getAllByText('Відкриється після схвалення заявки')).toHaveLength(2)
 })
 
+it('sends staff to the studio instead of an application', async () => {
+  open(detail, person('Mentor'))
+  expect(await screen.findByRole('link', { name: 'До майстерні' })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Подати заявку' })).not.toBeInTheDocument()
+})
+
 it('applies for a course and then shows the request as waiting', async () => {
   let server = detail
   const send = vi.spyOn(api, 'send').mockImplementation(async () => {
