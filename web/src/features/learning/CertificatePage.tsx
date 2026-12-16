@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, CheckCircle2, Copy, Printer } from 'lucide-react'
+import { useAuth } from '../auth/AuthContext'
+import { homeOf } from '../auth/homeOf'
 import { useApi } from '../../shared/hooks'
 import { ErrorState, Loading, Notice } from '../../shared/ui'
 import type { Certificate } from '../../shared/contracts'
@@ -9,6 +11,7 @@ import { date } from '../../shared/format'
 export function CertificatePage() {
   const { id } = useParams()
   const query = useApi<Certificate>(`/certificates/${id}`)
+  const { user } = useAuth()
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState('')
   const copy = async () => {
@@ -25,11 +28,13 @@ export function CertificatePage() {
   if (query.error || !query.data)
     return <ErrorState page error={query.error} status={query.status} retry={query.refresh} />
   const c = query.data
+  // The page is public for verification, so the way back depends on who is reading it.
+  const backLabel = user?.role === 'Student' ? 'Моє навчання' : 'До майстерні'
   return (
     <div className="page certificate-page">
-      <Link to="/" className="back-link no-print">
+      <Link to={user ? homeOf(user) : '/'} className="back-link no-print">
         <ArrowLeft size={16} />
-        До каталогу
+        {user ? backLabel : 'До каталогу'}
       </Link>
       <div className="certificate">
         <div className="certificate-brand">

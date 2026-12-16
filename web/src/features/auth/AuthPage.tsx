@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from './AuthContext'
+import { homeOf } from './homeOf'
 import { nextPath } from './nextPath'
 import { api } from '../../shared/api'
 import { useAction, useUnsaved } from '../../shared/hooks'
@@ -46,8 +47,8 @@ export function AuthPage({ register = false }: { register?: boolean }) {
     return (
       <div className="page narrow">
         <h1>Ви вже увійшли</h1>
-        <Link className="button" to="/">
-          До каталогу <ArrowRight size={17} />
+        <Link className="button" to={homeOf(user)}>
+          До свого простору <ArrowRight size={17} />
         </Link>
       </div>
     )
@@ -81,7 +82,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
               })
               allowNavigation()
               setUser(value)
-              await navigate(nextPath(next) ?? '/', { replace: true })
+              await navigate(nextPath(next) ?? homeOf(value), { replace: true })
             })
           }}
         >

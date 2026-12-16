@@ -87,14 +87,15 @@ it('says so when a ranking has no results', async () => {
   expect(await screen.findByText('Результатів ще немає')).toBeInTheDocument()
 })
 
-it.each([[null, 'До каталогу', '/']])(
-  'verifies a certificate and leads to the catalog',
-  async (user, name, href) => {
-    certificate(user)
-    expect(await screen.findByText('Справжність підтверджено · № c-1')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name })).toHaveAttribute('href', href)
-  },
-)
+it.each([
+  [null, 'До каталогу', '/'],
+  [person('Student'), 'Моє навчання', '/my-learning'],
+  [person('Mentor'), 'До майстерні', '/studio'],
+])('verifies a certificate and leads each reader back', async (user, name, href) => {
+  certificate(user)
+  expect(await screen.findByText('Справжність підтверджено · № c-1')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name })).toHaveAttribute('href', href)
+})
 
 it('copies the certificate link or explains how to', async () => {
   const user = userEvent.setup()

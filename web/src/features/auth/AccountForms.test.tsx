@@ -28,6 +28,28 @@ it('registers a student and opens the page they came for', async () => {
   })
 })
 
+it.each([
+  ['Student', '/my-learning'],
+  ['Mentor', '/studio'],
+] as const)('sends a %s home instead of to another site', async (role, home) => {
+  vi.spyOn(api, 'send').mockResolvedValue(person(role))
+  const { router } = renderPage(<AuthPage />, {
+    at: `/login?next=${encodeURIComponent('/\\evil.example')}`,
+    route: '/login',
+  })
+  await userEvent.type(screen.getByLabelText('Електронна пошта'), 'maria@example.test')
+  await userEvent.type(screen.getByLabelText('Пароль', { exact: true }), 'secret')
+  await userEvent.click(screen.getByRole('button', { name: 'Показати пароль' }))
+  expect(screen.getByLabelText('Пароль', { exact: true })).toHaveAttribute('type', 'text')
+  await userEvent.click(screen.getByRole('button', { name: 'Увійти' }))
+  await waitFor(() => expect(router.state.location.pathname).toBe(home))
+})
+
+it('offers a signed-in person their own space', () => {
+  renderPage(<AuthPage />, { at: '/login', user: person('Mentor') })
+  expect(screen.getByRole('link', { name: 'До свого простору' })).toHaveAttribute('href', '/studio')
+})
+
 it('changes the password and empties the form only after success', async () => {
   const send = vi.spyOn(api, 'send').mockRejectedValueOnce(new Error('Поточний пароль невірний.'))
   renderPage(<AccountPage />, { at: '/account', user: person('Student') })
