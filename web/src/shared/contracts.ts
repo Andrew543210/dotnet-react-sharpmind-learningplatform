@@ -102,6 +102,15 @@ export type StaffCourse = {
   mentorName: string
   version: number
 }
+export type StaffEnrollment = {
+  id: number
+  courseId: number
+  courseTitle: string
+  studentName: string
+  status: EnrollmentState
+  decisionReason: string
+  requestedAt: string
+}
 export type Ticket = {
   id: string
   subject: string

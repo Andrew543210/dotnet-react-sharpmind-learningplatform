@@ -1,11 +1,34 @@
+import { useSearchParams } from 'react-router-dom'
+import { EnrollmentList } from './EnrollmentList'
 import { StaffCourses } from './StaffCourses'
 
+const tabs = {
+  courses: { label: 'Курси та статистика', content: <StaffCourses /> },
+  enrollments: { label: 'Заявки студентів', content: <EnrollmentList /> },
+}
+const isTab = (name: string | null): name is keyof typeof tabs => Object.hasOwn(tabs, name ?? '')
+
 export function StudioPage() {
+  const [params, setParams] = useSearchParams()
+  const requested = params.get('tab')
+  const current = isTab(requested) ? requested : 'courses'
   return (
     <div className="page">
       <p className="eyebrow">КУРСИ, ЛЮДИ ТА ЇХНІ РЕЗУЛЬТАТИ</p>
       <h1>Майстерня ментора</h1>
-      <StaffCourses />
+      <div className="tabs">
+        {Object.entries(tabs).map(([name, { label }]) => (
+          <button
+            key={name}
+            className={name === current ? 'active' : ''}
+            aria-pressed={name === current}
+            onClick={() => setParams({ tab: name })}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {tabs[current].content}
     </div>
   )
 }

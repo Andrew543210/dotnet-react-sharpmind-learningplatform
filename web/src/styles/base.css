@@ -603,6 +603,20 @@ th {
   overflow-wrap: anywhere;
 }
 
+.check-label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 450;
+}
+
+.check-label input {
+  width: 15px;
+  accent-color: var(--green);
+  margin: 0;
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
