@@ -111,6 +111,12 @@ export type StaffEnrollment = {
   decisionReason: string
   requestedAt: string
 }
+export type Review = Submission & {
+  courseId: number
+  courseTitle: string
+  moduleTitle: string
+  studentName: string
+}
 export type Ticket = {
   id: string
   subject: string

@@ -23,6 +23,30 @@
   margin-right: 5px;
 }
 
+.rubric-grid {
+  display: grid;
+  gap: 0 20px;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.grade-card h2 {
+  font-size: 1.3125rem;
+}
+
+.grade-card p {
+  font-size: 0.75rem;
+}
+
+.grade-card .submitted-answer {
+  margin-top: 20px;
+}
+
+@media (max-width: 1250px) {
+  .rubric-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 @media (max-width: 700px) {
   .mini-stats {
     gap: 17px;
@@ -37,5 +61,21 @@
   .staff-course-list .section-heading {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .grade-card .section-heading {
+    align-items: flex-start;
+  }
+
+  .grade-card h2 {
+    font-size: 1.125rem;
+  }
+
+  .rubric-grid {
+    gap: 0 12px;
+  }
+
+  .rubric-grid label {
+    font-size: 0.625rem;
   }
 }

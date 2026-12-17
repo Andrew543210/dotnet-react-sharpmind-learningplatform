@@ -1,10 +1,12 @@
 import { useSearchParams } from 'react-router-dom'
 import { EnrollmentList } from './EnrollmentList'
+import { ReviewList } from './ReviewList'
 import { StaffCourses } from './StaffCourses'
 
 const tabs = {
   courses: { label: 'Курси та статистика', content: <StaffCourses /> },
   enrollments: { label: 'Заявки студентів', content: <EnrollmentList /> },
+  submissions: { label: 'Перевірка практик', content: <ReviewList /> },
 }
 const isTab = (name: string | null): name is keyof typeof tabs => Object.hasOwn(tabs, name ?? '')
 
