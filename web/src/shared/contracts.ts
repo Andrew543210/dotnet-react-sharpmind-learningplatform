@@ -50,6 +50,27 @@ export type CourseDetail = {
   status: LearningStatus | null
   rules: Rules
 }
+export type Question = {
+  id: string
+  text: string
+  options: string[]
+  correct: number
+  explanation: string
+}
+export type CurriculumModule = {
+  key: string
+  title: string
+  minutes: number
+  lesson: string
+  practice: string
+  questions: Question[]
+}
+export type Curriculum = {
+  outcomes: string[]
+  prerequisites: string
+  modules: CurriculumModule[]
+  finalQuestions: Question[]
+}
 export type ModulePage = {
   key: string
   title: string
@@ -81,6 +102,20 @@ export type QuizResult = {
     options: string[]
     explanation: string
   }[]
+}
+export type EditableCourse = {
+  id: number
+  slug: string
+  title: string
+  description: string
+  topic: Topic
+  level: Level
+  isPublished: boolean
+  isArchived: boolean
+  version: number
+  content: Curriculum
+  contentLocked: boolean
+  mentorId: string
 }
 export type Certificate = {
   id: string

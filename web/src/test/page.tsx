@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { vi } from 'vitest'
 import { api } from '../shared/api'
-import type { Course, LearningStatus, Role, User } from '../shared/contracts'
+import type { Course, EditableCourse, LearningStatus, Role, User } from '../shared/contracts'
 import { Account } from './Account'
 import { rules } from './rules'
 
@@ -27,6 +27,22 @@ export const course: Course = {
   isPublished: true,
   isArchived: false,
   version: 1,
+}
+
+// The same course as its mentor edits it.
+export const editable: EditableCourse = {
+  id: 5,
+  slug: 'react-forms',
+  title: 'React і форми',
+  description: 'Курс про стан компонентів і форми з перевіркою.',
+  topic: 'WebDevelopment',
+  level: 'Beginner',
+  isPublished: false,
+  isArchived: false,
+  version: 3,
+  content: { outcomes: ['Стан'], prerequisites: 'JavaScript', modules: [], finalQuestions: [] },
+  contentLocked: false,
+  mentorId: 'm1',
 }
 
 export const status = (changes: Partial<LearningStatus> = {}): LearningStatus => ({

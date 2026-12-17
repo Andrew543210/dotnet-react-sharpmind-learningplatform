@@ -1,4 +1,5 @@
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Plus } from 'lucide-react'
 import { EnrollmentList } from './EnrollmentList'
 import { ReviewList } from './ReviewList'
 import { StaffCourses } from './StaffCourses'
@@ -17,7 +18,13 @@ export function StudioPage() {
   return (
     <div className="page">
       <p className="eyebrow">КУРСИ, ЛЮДИ ТА ЇХНІ РЕЗУЛЬТАТИ</p>
-      <h1>Майстерня ментора</h1>
+      <div className="section-heading">
+        <h1>Майстерня ментора</h1>
+        <Link to="/studio/courses/new" className="button">
+          <Plus size={17} />
+          Новий курс
+        </Link>
+      </div>
       <div className="tabs">
         {Object.entries(tabs).map(([name, { label }]) => (
           <button

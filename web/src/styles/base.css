@@ -617,6 +617,12 @@ th {
   margin: 0;
 }
 
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -674,5 +680,9 @@ th {
   .tabs > button,
   .tabs > a {
     font-size: 0.625rem;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
   }
 }

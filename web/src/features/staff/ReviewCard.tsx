@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../../shared/api'
 import type { Review, Rules } from '../../shared/contracts'
 import { date } from '../../shared/format'
@@ -27,6 +28,9 @@ export function ReviewCard({ submission, rules, refresh }: Props) {
           {submission.grade === null ? 'На перевірці' : `${submission.grade}/100`}
         </span>
       </div>
+      <Link to={`/studio/courses/${submission.courseId}`} className="text-link">
+        Відкрити завдання й програму курсу
+      </Link>
       <pre className="submitted-answer">{submission.answer}</pre>
       {submission.grade === null ? (
         <GradeForm submission={submission} rules={rules} refresh={refresh} />

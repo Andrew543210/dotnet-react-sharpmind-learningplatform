@@ -41,6 +41,40 @@
   margin-top: 20px;
 }
 
+.editor-page {
+  max-width: 1150px;
+}
+
+.editor-page h1 {
+  font-size: 1.875rem;
+  line-height: 1.4;
+}
+
+.editor-page h2 {
+  font-size: 1.3125rem;
+}
+
+.editor-save {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  background: var(--mint-soft);
+  padding: 20px;
+  border-radius: 7px;
+  margin: 25px 0;
+}
+
+.editor-save p {
+  font-size: 0.625rem;
+  color: var(--muted);
+  margin: 0;
+  max-width: 480px;
+}
+
+.editor-save button {
+  flex-shrink: 0;
+}
+
 @media (max-width: 1250px) {
   .rubric-grid {
     grid-template-columns: 1fr 1fr;
@@ -61,6 +95,19 @@
   .staff-course-list .section-heading {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .editor-save {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .editor-page .section-heading {
+    flex-wrap: wrap;
+  }
+
+  .editor-page h1 {
+    font-size: 1.625rem;
   }
 
   .grade-card .section-heading {

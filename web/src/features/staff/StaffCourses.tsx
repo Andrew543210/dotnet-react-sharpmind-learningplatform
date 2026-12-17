@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
 import type { PagedList, StaffCourse } from '../../shared/contracts'
 import { noun } from '../../shared/format'
 import { useApi, useListParams } from '../../shared/hooks'
@@ -28,6 +30,10 @@ export function StaffCourses() {
                 <h2>{c.title}</h2>
                 <p className="muted">{c.mentorName}</p>
               </div>
+              <Link to={`/studio/courses/${c.id}`} className="button secondary">
+                Керувати
+                <ArrowRight size={16} />
+              </Link>
             </div>
             <div className="mini-stats">
               <span>
