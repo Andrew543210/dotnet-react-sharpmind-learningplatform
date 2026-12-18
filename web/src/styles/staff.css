@@ -118,6 +118,22 @@
   flex-shrink: 0;
 }
 
+.editor-preview {
+  margin-top: 25px;
+}
+
+.editor-preview details {
+  border-top: 1px solid var(--line);
+  padding: 15px 0;
+}
+
+.editor-preview pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.6875rem;
+  line-height: 1.8;
+}
+
 .curriculum-editor:disabled {
   opacity: 0.75;
 }

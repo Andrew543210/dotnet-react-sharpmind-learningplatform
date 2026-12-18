@@ -105,11 +105,42 @@ it('reorders modules and removes one only after a confirmation', async () => {
   expect(sent.content.modules.map((m) => m.key)).toEqual(['b'])
 })
 
-it('protects a programme that has students', async () => {
+it('publishes, archives after a confirmation and restores a course', async () => {
+  let server = course
+  const send = vi.spyOn(api, 'send').mockImplementation(async (path: string) => {
+    const on = path.endsWith('=true')
+    server = path.includes('/publish')
+      ? { ...server, isPublished: on, version: server.version + 1 }
+      : { ...server, isArchived: on, isPublished: false, version: server.version + 1 }
+    return undefined as never
+  })
+  vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true)
+  open(() => server)
+  await userEvent.click(await screen.findByRole('button', { name: 'Опублікувати' }))
+  expect(await screen.findByText('Курс опубліковано.')).toBeInTheDocument()
+  const archive = await screen.findByRole('button', { name: 'Архівувати' })
+  await waitFor(() => expect(screen.getByText('Опубліковано')).toBeInTheDocument())
+  await userEvent.click(archive)
+  expect(send).toHaveBeenCalledOnce()
+  await userEvent.click(archive)
+  expect(await screen.findByText('Курс перенесено в архів.')).toBeInTheDocument()
+  await userEvent.click(await screen.findByRole('button', { name: 'Відновити з архіву' }))
+  expect(await screen.findByText(/Курс відновлено як прихований/)).toBeInTheDocument()
+  expect(send.mock.calls.map(([path]) => path)).toEqual([
+    '/staff/courses/5/publish?version=3&published=true',
+    '/staff/courses/5/archive?version=4&archived=true',
+    '/staff/courses/5/archive?version=5&archived=false',
+  ])
+})
+
+it('protects a programme that has students but previews it', async () => {
   open({ ...course, contentLocked: true })
   expect(await screen.findByText(/За програмою вже навчаються/)).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Додати модуль' })).toBeDisabled()
   expect(screen.getByLabelText('Назва')).toBeEnabled()
+  await userEvent.click(screen.getByRole('button', { name: 'Переглянути матеріали' }))
+  await userEvent.click(screen.getByText('Форми'))
+  expect(screen.getByText('Урок Форми')).toBeInTheDocument()
 })
 
 it('prepares the test of a module that has no questions yet', async () => {

@@ -8,6 +8,7 @@ import { courseState, levels, topics } from '../../shared/labels'
 import { Notice } from '../../shared/ui'
 import { sameWritten, tidy } from './courseDraft'
 import { CurriculumEditor } from './CurriculumEditor'
+import { PublishPanel } from './PublishPanel'
 
 export function CourseEditor({
   initial,
@@ -21,7 +22,7 @@ export function CourseEditor({
   const [course, setCourse] = useState(initial)
   const [saved, setSaved] = useState(initial)
   const [base, setBase] = useState(initial)
-  // A saved course comes back with a new version. When the written content on the server
+  // Publishing and archiving give the course a new version. When the written content on the server
   // is still what this form last saved, the new version and status are taken over and the person's edits stay. If
   // someone else changed the content, the old version stays, so the next save reports the conflict instead of
   // overwriting their work.
@@ -161,6 +162,15 @@ export function CourseEditor({
           </div>
         </fieldset>
       </form>
+      {refresh && (
+        <PublishPanel
+          course={initial}
+          modules={course.content.modules}
+          dirty={dirty}
+          action={action}
+          refresh={refresh}
+        />
+      )}
     </div>
   )
 }
