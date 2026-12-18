@@ -77,6 +77,26 @@
   font-size: 0.625rem;
 }
 
+.question-editor > details {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+.question-editor summary {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.question-editor label {
+  font-size: 0.6875rem;
+}
+
+.question-editor textarea,
+.question-editor input {
+  font-size: 0.75rem;
+}
+
 .editor-save {
   display: flex;
   gap: 22px;

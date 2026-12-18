@@ -1,10 +1,13 @@
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react'
 import type { CurriculumModule } from '../../shared/contracts'
+import { plural } from '../../shared/format'
+import { QuestionEditor } from './QuestionEditor'
 
 export function ModuleEditor({
   module,
   first,
   last,
+  perTest,
   onChange,
   onMove,
   onRemove,
@@ -12,6 +15,7 @@ export function ModuleEditor({
   module: CurriculumModule
   first: boolean
   last: boolean
+  perTest: number
   onChange: (module: CurriculumModule) => void
   onMove: (delta: number) => void
   onRemove: () => void
@@ -85,6 +89,12 @@ export function ModuleEditor({
           maxLength={12000}
         />
       </label>
+      <h3>Тест модуля · {plural(perTest, 'питання', 'питання', 'питань')}</h3>
+      <QuestionEditor
+        questions={module.questions}
+        perTest={perTest}
+        onChange={(questions) => onChange({ ...module, questions })}
+      />
     </>
   )
 }

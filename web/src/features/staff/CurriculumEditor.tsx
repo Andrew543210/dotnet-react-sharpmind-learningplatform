@@ -1,8 +1,10 @@
 import { Plus } from 'lucide-react'
 import type { Curriculum, CurriculumModule } from '../../shared/contracts'
 import { Fold } from '../../shared/Fold'
+import { useRules } from '../../shared/hooks'
 import { blankModule, maxModules, moveBy, removeAt, replaceAt } from './courseDraft'
 import { ModuleEditor } from './ModuleEditor'
+import { QuestionEditor } from './QuestionEditor'
 
 export function CurriculumEditor({
   content,
@@ -13,6 +15,7 @@ export function CurriculumEditor({
   locked: boolean
   onChange: (content: Curriculum) => void
 }) {
+  const perTest = useRules()?.questionsPerTest ?? 0
   const { modules } = content
   const setModules = (next: CurriculumModule[]) => onChange({ ...content, modules: next })
   return (
@@ -43,7 +46,7 @@ export function CurriculumEditor({
           type="button"
           className="button secondary small"
           disabled={modules.length >= maxModules}
-          onClick={() => setModules([...modules, blankModule()])}
+          onClick={() => setModules([...modules, blankModule(perTest)])}
         >
           <Plus size={16} />
           Додати модуль
@@ -55,12 +58,25 @@ export function CurriculumEditor({
             module={m}
             first={i === 0}
             last={i === modules.length - 1}
+            perTest={perTest}
             onChange={(next) => setModules(replaceAt(modules, i, next))}
             onMove={(delta) => setModules(moveBy(modules, i, delta))}
             onRemove={() => setModules(removeAt(modules, i))}
           />
         </Fold>
       ))}
+      <section className="panel">
+        <h2>Фінальний іспит</h2>
+        <p>
+          {perTest > 0 && `Рівно ${perTest} змістовних питань із поясненнями. `}Краще перевіряти
+          застосування знань, а не повторювати формулювання модульних тестів.
+        </p>
+        <QuestionEditor
+          questions={content.finalQuestions}
+          perTest={perTest}
+          onChange={(finalQuestions) => onChange({ ...content, finalQuestions })}
+        />
+      </section>
     </fieldset>
   )
 }

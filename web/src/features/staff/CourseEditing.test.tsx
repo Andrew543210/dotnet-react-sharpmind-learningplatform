@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 import { api } from '../../shared/api'
@@ -29,7 +29,7 @@ const set = (name: string | RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(name), { target: { value } })
 const save = () => userEvent.click(screen.getByRole('button', { name: 'Зберегти курс' }))
 
-it('creates a draft with a module and opens it for editing', async () => {
+it('creates a draft with a module and its test and opens it for editing', async () => {
   const send = vi.spyOn(api, 'send').mockResolvedValue({ id: 5 })
   const { router } = open(course, '/studio/courses/new')
   expect(screen.getByRole('heading', { level: 1, name: 'Почнімо з ідеї' })).toBeInTheDocument()
@@ -40,12 +40,20 @@ it('creates a draft with a module and opens it for editing', async () => {
   set('Опис', 'Опис нового курсу, достатньо довгий для перевірки.')
   set('Що студент уже має знати', 'Основи')
   set('Результати навчання (кожен з нового рядка)', 'Перший\n\n Другий ')
+  // The rules say how many questions a test has, so the button appears once they arrive.
+  await userEvent.click(await screen.findByRole('button', { name: 'Підготувати 10 питань' }))
   await userEvent.click(screen.getByRole('button', { name: 'Додати модуль' }))
   await userEvent.click(screen.getByText('1. Новий модуль'))
   set('Назва модуля', 'Вступ')
   set('Час із практикою, хвилини', '45')
   set(/Матеріал уроку/, '# Урок')
   set(/Практична робота: вимоги/, 'Завдання')
+  const module = within(screen.getByText('1. Вступ').closest('details')!)
+  await userEvent.click(module.getByText('Питання 1: додайте формулювання'))
+  set('Питання', 'Що таке стан?')
+  set('Варіант 2', 'Дані компонента')
+  set('Правильний варіант', '1')
+  set('Пояснення правильної відповіді', 'Стан належить компоненту.')
   await save()
   await waitFor(() => expect(router.state.location.pathname).toBe('/studio/courses/5'))
   expect(await screen.findByText(/Чернетку курсу створено/)).toBeInTheDocument()
@@ -59,12 +67,19 @@ it('creates a draft with a module and opens it for editing', async () => {
     level: 'Advanced',
     content: { outcomes: ['Перший', 'Другий'], prerequisites: 'Основи' },
   })
+  expect(sent.content.finalQuestions).toHaveLength(10)
   expect(sent.content.modules).toHaveLength(1)
   expect(sent.content.modules[0]).toMatchObject({
     title: 'Вступ',
     minutes: 45,
     lesson: '# Урок',
     practice: 'Завдання',
+  })
+  expect(sent.content.modules[0]!.questions[0]).toMatchObject({
+    text: 'Що таке стан?',
+    options: ['', 'Дані компонента', '', ''],
+    correct: 1,
+    explanation: 'Стан належить компоненту.',
   })
 })
 
@@ -95,4 +110,12 @@ it('protects a programme that has students', async () => {
   expect(await screen.findByText(/За програмою вже навчаються/)).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Додати модуль' })).toBeDisabled()
   expect(screen.getByLabelText('Назва')).toBeEnabled()
+})
+
+it('prepares the test of a module that has no questions yet', async () => {
+  open(course)
+  await userEvent.click(await screen.findByText('1. Стан'))
+  const module = within(screen.getByText('1. Стан').closest('details')!)
+  await userEvent.click(await module.findByRole('button', { name: 'Підготувати 10 питань' }))
+  expect(module.getAllByText(/^Питання \d+: додайте формулювання$/)).toHaveLength(10)
 })

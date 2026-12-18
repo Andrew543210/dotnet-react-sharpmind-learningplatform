@@ -1,4 +1,4 @@
-import type { CurriculumModule, EditableCourse } from '../../shared/contracts'
+import type { CurriculumModule, EditableCourse, Question } from '../../shared/contracts'
 import { same } from '../../shared/same'
 
 export const maxModules = 20
@@ -41,13 +41,22 @@ export const tidy = (course: EditableCourse): EditableCourse => ({
   },
 })
 
-export const blankModule = (): CurriculumModule => ({
+export const blankQuestions = (count: number): Question[] =>
+  Array.from({ length: count }, () => ({
+    id: crypto.randomUUID(),
+    text: '',
+    options: ['', '', '', ''],
+    correct: 0,
+    explanation: '',
+  }))
+
+export const blankModule = (questions: number): CurriculumModule => ({
   key: `module-${crypto.randomUUID()}`,
   title: '',
   minutes: 120,
   lesson: '',
   practice: '',
-  questions: [],
+  questions: blankQuestions(questions),
 })
 
 export const replaceAt = <T>(items: T[], index: number, next: T) =>
