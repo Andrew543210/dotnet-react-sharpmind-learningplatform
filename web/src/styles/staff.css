@@ -1,3 +1,9 @@
+.code-input {
+  font-family: 'JetBrains Mono Variable', monospace;
+  font-size: 0.6875rem;
+  tab-size: 2;
+}
+
 .staff-course-list {
   display: grid;
   gap: 0;
@@ -54,6 +60,23 @@
   font-size: 1.3125rem;
 }
 
+.module-controls {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-bottom: 15px;
+}
+
+.module-controls button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 0.625rem;
+}
+
 .editor-save {
   display: flex;
   gap: 22px;
@@ -73,6 +96,10 @@
 
 .editor-save button {
   flex-shrink: 0;
+}
+
+.curriculum-editor:disabled {
+  opacity: 0.75;
 }
 
 @media (max-width: 1250px) {

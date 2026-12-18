@@ -7,6 +7,7 @@ import { useAction, useUnsaved } from '../../shared/hooks'
 import { courseState, levels, topics } from '../../shared/labels'
 import { Notice } from '../../shared/ui'
 import { sameWritten, tidy } from './courseDraft'
+import { CurriculumEditor } from './CurriculumEditor'
 
 export function CourseEditor({
   initial,
@@ -137,6 +138,17 @@ export function CourseEditor({
               />
             </label>
           </section>
+          {initial.contentLocked && (
+            <p className="notice success">
+              За програмою вже навчаються. Матеріали захищено від змін. Для іншої програми створіть
+              новий курс; опис і назву можна оновити.
+            </p>
+          )}
+          <CurriculumEditor
+            content={course.content}
+            locked={initial.contentLocked}
+            onChange={(content) => setCourse((old) => ({ ...old, content }))}
+          />
           <div className="editor-save">
             <button type="submit" className="button" disabled={action.pending || !dirty}>
               <Save size={17} />

@@ -1,5 +1,7 @@
-import type { EditableCourse } from '../../shared/contracts'
+import type { CurriculumModule, EditableCourse } from '../../shared/contracts'
 import { same } from '../../shared/same'
+
+export const maxModules = 20
 
 export const emptyCourse: EditableCourse = {
   id: 0,
@@ -38,3 +40,21 @@ export const tidy = (course: EditableCourse): EditableCourse => ({
     outcomes: course.content.outcomes.map((x) => x.trim()).filter(Boolean),
   },
 })
+
+export const blankModule = (): CurriculumModule => ({
+  key: `module-${crypto.randomUUID()}`,
+  title: '',
+  minutes: 120,
+  lesson: '',
+  practice: '',
+  questions: [],
+})
+
+export const replaceAt = <T>(items: T[], index: number, next: T) =>
+  items.map((item, i) => (i === index ? next : item))
+export const removeAt = <T>(items: T[], index: number) => items.filter((_, i) => i !== index)
+export function moveBy<T>(items: T[], index: number, delta: number) {
+  const next = [...items]
+  next.splice(index + delta, 0, ...next.splice(index, 1))
+  return next
+}
