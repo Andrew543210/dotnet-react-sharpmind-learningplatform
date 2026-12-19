@@ -80,6 +80,15 @@ it('sends a change with a fresh request token and reads an empty answer', async 
     headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': 't-1' },
     body: '{"title":"React"}',
   })
+  const form = new FormData()
+  await api.upload('/media', form)
+  // The browser sets the multipart boundary itself, so the upload names no content type.
+  expect(fetch).toHaveBeenLastCalledWith('/api/media', {
+    credentials: 'same-origin',
+    method: 'POST',
+    headers: { 'X-CSRF-TOKEN': 't-1' },
+    body: form,
+  })
 })
 
 it('announces an expired session except for wrong credentials', async () => {

@@ -65,6 +65,9 @@ export const api = {
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     })
   },
+  async upload<T>(path: string, form: FormData): Promise<T> {
+    return request<T>(path, { method: 'POST', headers: await csrfHeader(), body: form })
+  },
 }
 export const statusOf = (error: unknown) => (error instanceof ApiError ? error.status : 0)
 export const message = (error: unknown) =>

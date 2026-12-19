@@ -8,6 +8,7 @@ import { courseState, levels, topics } from '../../shared/labels'
 import { Notice } from '../../shared/ui'
 import { sameWritten, tidy } from './courseDraft'
 import { CurriculumEditor } from './CurriculumEditor'
+import { MediaManager } from './MediaManager'
 import { PublishPanel } from './PublishPanel'
 
 export function CourseEditor({
@@ -163,13 +164,20 @@ export function CourseEditor({
         </fieldset>
       </form>
       {refresh && (
-        <PublishPanel
-          course={initial}
-          modules={course.content.modules}
-          dirty={dirty}
-          action={action}
-          refresh={refresh}
-        />
+        <>
+          <PublishPanel
+            course={initial}
+            modules={course.content.modules}
+            dirty={dirty}
+            action={action}
+            refresh={refresh}
+          />
+          <MediaManager
+            courseId={initial.id}
+            modules={initial.content.modules}
+            locked={initial.contentLocked}
+          />
+        </>
       )}
     </div>
   )

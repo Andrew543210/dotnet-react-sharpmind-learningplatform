@@ -138,6 +138,16 @@
   opacity: 0.75;
 }
 
+.media-item {
+  border-bottom: 1px solid var(--line);
+  padding: 20px 0;
+}
+
+.media-item video,
+.media-item img {
+  max-height: 300px;
+}
+
 @media (max-width: 1250px) {
   .rubric-grid {
     grid-template-columns: 1fr 1fr;

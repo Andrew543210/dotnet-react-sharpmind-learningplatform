@@ -23,7 +23,7 @@ const open = (answer: unknown, at = '/studio/courses/5') =>
     at,
     route: '/studio/courses/:id',
     user: person('Mentor'),
-    answers: { '/staff/courses/5': answer },
+    answers: { '/staff/courses/5': answer, '/media/course/5': [] },
   })
 const set = (name: string | RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(name), { target: { value } })
