@@ -18,7 +18,7 @@ public static class Endpoints
         api.MapSupport();
         api.MapAdmin();
         api.MapGet("/health/ready", Health.Ready).AllowAnonymous().ExcludeFromDescription();
-        // Unknown addresses answer as API errors too.
+        // Unknown API addresses answer as API errors; only page addresses open the React app.
         api.MapFallback("/{**path}", () => Results.Problem(statusCode: 404, title: "Адресу API не знайдено.")).AllowAnonymous();
     }
 

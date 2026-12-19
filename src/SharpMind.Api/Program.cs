@@ -12,6 +12,7 @@ builder.Services.AddValidation();
 builder.Services.AddProblemResponses();
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<LearningService>();
+builder.Services.AddSingleton<PageTemplate>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHsts(o => o.MaxAge = TimeSpan.FromDays(365));
 builder.AddTrustedProxy();
@@ -34,12 +35,19 @@ app.UseSecurityHeaders();
 app.UseExceptionHandler();
 if (!app.Environment.IsLocal() && app.Configuration["AllowedHosts"] is null or "*")
     app.Logger.AnyHostAllowed();
+// Built assets carry a content hash and never change.
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl =
+        ctx.Context.Request.Path.StartsWithSegments("/assets") ? "public, max-age=31536000, immutable" : "public, max-age=3600"
+});
 // A client over its limit is refused before its session costs a query.
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseCsrfProtection();
 app.MapApi();
+app.MapPages();
 // The description of the API is for its developers: /openapi/v1.json.
 if (app.Environment.IsDevelopment()) app.MapOpenApi().AllowAnonymous();
 await app.RunAsync();
