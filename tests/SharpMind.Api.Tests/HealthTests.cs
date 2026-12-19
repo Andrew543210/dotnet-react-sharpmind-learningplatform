@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Options;
+using SharpMind.Api.Infrastructure;
 
 namespace SharpMind.Api.Tests;
 
@@ -29,5 +30,28 @@ public sealed class HealthTests(ApiFixture f) : IClassFixture<ApiFixture>
             Assert.Contains("Media__RootPath", error.Message);
         }
         finally { if (Directory.Exists(keys)) Directory.Delete(keys, true); }
+    }
+
+    [Theory]
+    [InlineData("http://+:8080", null, "http://localhost:8080/api/health/ready")]
+    [InlineData("https://+:8443;http://*:5080", null, "http://localhost:5080/api/health/ready")]
+    [InlineData(null, "9000", "http://localhost:9000/api/health/ready")]
+    [InlineData(null, null, "http://localhost:8080/api/health/ready")]
+    public void TheContainerProbeCallsThePortTheServerListensOn(string? urls, string? ports, string expected) =>
+        Assert.Equal(new Uri(expected), Health.ProbeAddress(urls, ports));
+
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("*", null)]
+    [InlineData("learn.example.com; www.example.com", "learn.example.com")]
+    [InlineData("*;*.example.com", "health.example.com")]
+    public async Task TheContainerProbeUsesANameTheServerAccepts(string? allowed, string? expected)
+    {
+        Assert.Equal(expected, Health.ProbeHost(allowed));
+        if (allowed is null) return;
+        await using var site = f.WithWebHostBuilder(b => b.UseSetting("AllowedHosts", allowed));
+        using var client = site.CreateClient();
+        client.DefaultRequestHeaders.Host = expected;
+        Assert.Equal(HttpStatusCode.OK, await client.GetAsync("/api/health/ready").Status());
     }
 }

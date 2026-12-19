@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using SharpMind.Api.Features;
 using SharpMind.Api.Infrastructure;
 
+if (args.Contains("--healthcheck")) return await Health.Probe();
+
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 1_048_576);
 builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(
