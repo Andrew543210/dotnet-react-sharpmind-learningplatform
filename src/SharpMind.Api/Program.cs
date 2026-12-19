@@ -15,6 +15,12 @@ builder.Services.AddScoped<LearningService>();
 builder.Services.AddSingleton<PageTemplate>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHsts(o => o.MaxAge = TimeSpan.FromDays(365));
+// Only the public page and its assets are compressed; answers of the API may hold secrets and stay as they are.
+builder.Services.AddResponseCompression(o =>
+{
+    o.EnableForHttps = true;
+    o.MimeTypes = ["text/html", "text/css", "text/javascript", "image/svg+xml"];
+});
 builder.AddTrustedProxy();
 builder.Services.AddAppRateLimits(builder.Configuration);
 
@@ -35,6 +41,7 @@ app.UseSecurityHeaders();
 app.UseExceptionHandler();
 if (!app.Environment.IsLocal() && app.Configuration["AllowedHosts"] is null or "*")
     app.Logger.AnyHostAllowed();
+app.UseResponseCompression();
 // Built assets carry a content hash and never change.
 app.UseStaticFiles(new StaticFileOptions
 {

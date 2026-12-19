@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Hosting;
 
 namespace SharpMind.Api.Tests;
@@ -48,5 +49,14 @@ public sealed class PageTests(ApiFixture f) : IClassFixture<ApiFixture>, IDispos
             Assert.Equal("same-origin", Assert.Single(headers.GetValues("Cross-Origin-Opener-Policy")));
         }
         Assert.True((await client.GetAsync("/api/courses")).Headers.CacheControl?.NoStore);
+    }
+
+    [Fact]
+    public async Task AssetsAreCompressedAndAnswersOfTheApiAreNot()
+    {
+        using var client = await Site();
+        client.DefaultRequestHeaders.AcceptEncoding.Add(new StringWithQualityHeaderValue("br"));
+        Assert.Equal(["br"], (await client.GetAsync("/assets/app-1a2b.js")).Content.Headers.ContentEncoding);
+        Assert.Empty((await client.GetAsync("/api/courses")).Content.Headers.ContentEncoding);
     }
 }
