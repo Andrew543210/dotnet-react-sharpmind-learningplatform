@@ -103,6 +103,7 @@ export type QuizResult = {
     explanation: string
   }[]
 }
+export type Account = User & { isDisabled: boolean }
 export type EditableCourse = {
   id: number
   slug: string

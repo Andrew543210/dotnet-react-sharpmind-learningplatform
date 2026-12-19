@@ -11,6 +11,7 @@ import {
   SupportPage,
   StudioPage,
   CourseEditorPage,
+  AdminPage,
   AboutPage,
 } from './pages'
 import { createBrowserRouter, Link, Outlet } from 'react-router-dom'
@@ -77,6 +78,7 @@ export const router = createBrowserRouter([
           { path: '/studio/courses/:id', element: <CourseEditorPage /> },
         ],
       ),
+      signedIn(['Admin'], [{ path: '/admin', element: <AdminPage /> }]),
       {
         path: '*',
         element: (

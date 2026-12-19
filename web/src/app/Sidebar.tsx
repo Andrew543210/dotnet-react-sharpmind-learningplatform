@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   LogOut,
   Settings,
+  ShieldCheck,
   UserRound,
 } from 'lucide-react'
 import { useAuth } from '../features/auth/AuthContext'
@@ -39,6 +40,12 @@ export function Sidebar({ leaving, onLogout }: { leaving: boolean; onLogout: () 
           <NavLink to="/studio">
             <LayoutDashboard size={19} />
             Майстерня ментора
+          </NavLink>
+        )}
+        {user?.role === 'Admin' && (
+          <NavLink to="/admin">
+            <ShieldCheck size={19} />
+            Користувачі
           </NavLink>
         )}
         <NavLink to="/support">

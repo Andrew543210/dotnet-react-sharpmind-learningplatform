@@ -47,6 +47,51 @@
   margin-top: 20px;
 }
 
+.admin-users {
+  margin-top: 28px;
+}
+
+.user-row {
+  display: flex;
+  gap: 25px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.user-row > div:first-child {
+  flex: 1;
+  min-width: 150px;
+  overflow-wrap: anywhere;
+}
+
+.user-row h2 {
+  margin-bottom: 5px;
+}
+
+.user-row p {
+  font-size: 0.6875rem;
+  color: var(--muted);
+  margin-bottom: 0;
+}
+
+.user-row fieldset {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.user-row label {
+  margin: 0;
+  font-size: 0.6875rem;
+}
+
+.user-row .notice {
+  width: 100%;
+  margin-top: 12px;
+}
+
 .editor-page {
   max-width: 1150px;
 }
@@ -181,6 +226,20 @@
 
   .editor-page h1 {
     font-size: 1.625rem;
+  }
+
+  .user-row {
+    gap: 15px;
+  }
+
+  .user-row fieldset {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .user-row fieldset .button {
+    justify-self: start;
   }
 
   .grade-card .section-heading {
