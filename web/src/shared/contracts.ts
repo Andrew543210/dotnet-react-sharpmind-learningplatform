@@ -126,6 +126,7 @@ export type Certificate = {
   issuedAt: string
 }
 export type RankingRow = { rank: number; alias: string; isMe: boolean; points: number }
+export type Mentor = { id: string; fullName: string }
 export type StaffCourse = {
   id: number
   title: string

@@ -6,9 +6,11 @@ import type { EditableCourse, Level, Topic } from '../../shared/contracts'
 import { useAction, useUnsaved } from '../../shared/hooks'
 import { courseState, levels, topics } from '../../shared/labels'
 import { Notice } from '../../shared/ui'
+import { useAuth } from '../auth/AuthContext'
 import { sameWritten, tidy } from './courseDraft'
 import { CurriculumEditor } from './CurriculumEditor'
 import { MediaManager } from './MediaManager'
+import { MentorAssignment } from './MentorAssignment'
 import { PublishPanel } from './PublishPanel'
 
 export function CourseEditor({
@@ -23,7 +25,7 @@ export function CourseEditor({
   const [course, setCourse] = useState(initial)
   const [saved, setSaved] = useState(initial)
   const [base, setBase] = useState(initial)
-  // Publishing and archiving give the course a new version. When the written content on the server
+  // Publishing, archiving and assigning a mentor give the course a new version. When the written content on the server
   // is still what this form last saved, the new version and status are taken over and the person's edits stay. If
   // someone else changed the content, the old version stays, so the next save reports the conflict instead of
   // overwriting their work.
@@ -38,6 +40,7 @@ export function CourseEditor({
   }
   const action = useAction()
   const navigate = useNavigate()
+  const { user } = useAuth()
   const dirty = !sameWritten(course, saved)
   const allowNavigation = useUnsaved(dirty)
   const save = async () => {
@@ -177,6 +180,7 @@ export function CourseEditor({
             modules={initial.content.modules}
             locked={initial.contentLocked}
           />
+          {user?.role === 'Admin' && <MentorAssignment course={initial} refresh={refresh} />}
         </>
       )}
     </div>
