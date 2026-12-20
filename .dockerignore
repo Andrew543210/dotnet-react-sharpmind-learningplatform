@@ -5,5 +5,7 @@
 **/bin
 **/obj
 **/dist
+**/test-results
+**/playwright-report
 **/coverage
 **/data

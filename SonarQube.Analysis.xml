@@ -9,10 +9,10 @@
   <Property Name="sonar.cs.cobertura.reportsPaths">backend-results/**/coverage.cobertura.xml</Property>
   <Property Name="sonar.javascript.lcov.reportPaths">web/coverage/lcov.info</Property>
   <!-- The entry point, settings and test helpers, as in the coverage reports, and the scripts, which have no unit tests. -->
-  <Property Name="sonar.coverage.exclusions">scripts/**,web/*.config.*,web/src/main.tsx,web/src/test/**</Property>
+  <Property Name="sonar.coverage.exclusions">scripts/**,web/*.config.*,web/e2e/**,web/src/main.tsx,web/src/test/**</Property>
 
   <!-- Rules that do not fit this project. -->
-  <Property Name="sonar.issue.ignore.multicriteria">props,spacing,status,text,position,motion,context,scroll,fixture,logger,handlers,path,argument,temp</Property>
+  <Property Name="sonar.issue.ignore.multicriteria">props,spacing,status,text,position,motion,context,scroll,fixture,logger,handlers,path,argument,temp,sql</Property>
   <!-- React never changes the props of a component, so marking each of them readonly only adds noise. -->
   <Property Name="sonar.issue.ignore.multicriteria.props.ruleKey">typescript:S6759</Property>
   <Property Name="sonar.issue.ignore.multicriteria.props.resourceKey">web/src/**/*.tsx</Property>
@@ -53,4 +53,6 @@
   <Property Name="sonar.issue.ignore.multicriteria.argument.resourceKey">scripts/**</Property>
   <Property Name="sonar.issue.ignore.multicriteria.temp.ruleKey">javascript:S5443</Property>
   <Property Name="sonar.issue.ignore.multicriteria.temp.resourceKey">scripts/**</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.sql.ruleKey">javascript:S2077</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.sql.resourceKey">scripts/**</Property>
 </SonarQubeAnalysisProperties>

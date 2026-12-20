@@ -8,6 +8,8 @@
 **/coverage/
 .sonarqube/
 **/TestResults/
+**/playwright-report/
+**/test-results/
 .vs/
 .idea/
 .vscode/
