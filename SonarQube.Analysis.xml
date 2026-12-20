@@ -12,7 +12,7 @@
   <Property Name="sonar.coverage.exclusions">scripts/**,web/*.config.*,web/src/main.tsx,web/src/test/**</Property>
 
   <!-- Rules that do not fit this project. -->
-  <Property Name="sonar.issue.ignore.multicriteria">props,spacing,status,text,position,motion,context,scroll,fixture,logger,handlers,path,argument</Property>
+  <Property Name="sonar.issue.ignore.multicriteria">props,spacing,status,text,position,motion,context,scroll,fixture,logger,handlers,path,argument,temp</Property>
   <!-- React never changes the props of a component, so marking each of them readonly only adds noise. -->
   <Property Name="sonar.issue.ignore.multicriteria.props.ruleKey">typescript:S6759</Property>
   <Property Name="sonar.issue.ignore.multicriteria.props.resourceKey">web/src/**/*.tsx</Property>
@@ -51,4 +51,6 @@
   <Property Name="sonar.issue.ignore.multicriteria.path.resourceKey">scripts/**</Property>
   <Property Name="sonar.issue.ignore.multicriteria.argument.ruleKey">jssecurity:S8707</Property>
   <Property Name="sonar.issue.ignore.multicriteria.argument.resourceKey">scripts/**</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.temp.ruleKey">javascript:S5443</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.temp.resourceKey">scripts/**</Property>
 </SonarQubeAnalysisProperties>

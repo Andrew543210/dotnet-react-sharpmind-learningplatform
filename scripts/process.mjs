@@ -16,4 +16,11 @@ export function run(command, args, options = {}) {
   if (result.status !== 0) throw new Error(`${command} ${args[0]} failed.`)
 }
 
+export function read(command, args) {
+  const result = start(command, args, { encoding: 'utf8' })
+  if (result.error) throw result.error
+  if (result.status !== 0) throw new Error(`${command} ${args[0]} failed: ${result.stderr.trim()}`)
+  return result.stdout.trim()
+}
+
 export const compose = (...args) => run('docker', ['compose', ...args])
