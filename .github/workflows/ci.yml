@@ -55,6 +55,8 @@ jobs:
           ASPNETCORE_ENVIRONMENT: Testing
           ConnectionStrings__Database: Host=localhost;Port=5432;Database=sharpmind;Username=sharpmind;Password=ci-only-disposable-database
       - run: npm ci --ignore-scripts --prefix web
+      - run: node scripts/third-party-notices.mjs
+      - run: git diff --exit-code -- web/public/third-party-notices.txt
       - run: npm run lint --prefix web -- --deny-warnings
       - run: npm run format:check --prefix web
       - run: npm run typecheck --prefix web
