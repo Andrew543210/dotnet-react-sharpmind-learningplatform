@@ -27,6 +27,10 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 12
     env:
       SHARPMIND_TEST_CONNECTION: Host=localhost;Port=5432;Database=sharpmind;Username=sharpmind;Password=ci-only-disposable-database
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: sharpmind
+      PGPASSWORD: ci-only-disposable-database
       DOTNET_NOLOGO: "true"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -58,6 +62,8 @@ jobs:
       - run: npm run build --prefix web
       - run: dotnet list package --vulnerable --include-transitive --format json > dependency-audit.json
       - run: node scripts/check-dotnet-audit.mjs dependency-audit.json
+      - run: ./web/node_modules/.bin/playwright install --with-deps chromium
+      - run: node scripts/e2e.mjs
       - run: node scripts/publish.mjs
       - run: docker build --progress=plain -t sharpmind:ci .
       - run: node scripts/smoke-image.mjs sharpmind:ci
@@ -67,4 +73,6 @@ jobs:
           name: verification-results
           path: |
             backend-results
+            web/playwright-report
+            web/test-results
             dependency-audit.json
