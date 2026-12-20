@@ -46,6 +46,7 @@ public sealed class PageTests(ApiFixture f) : IClassFixture<ApiFixture>, IDispos
         var html = await page.Content.ReadAsStringAsync();
 
         Assert.Equal($"<http://localhost/courses/{id}>; rel=\"canonical\"", Assert.Single(page.Headers.GetValues("Link")));
+        Assert.False(page.Headers.Contains("X-Robots-Tag"));
         Assert.Contains("<title>C# &lt;b&gt; &amp; &quot;async&quot; · SharpMind</title>", html);
         Assert.Contains("<meta name=\"description\" content=\"Опис &lt;/script&gt; курсу\" />", html);
         Assert.Contains("<meta property=\"og:image\" content=\"http://localhost/share.png\" />", html);
@@ -53,6 +54,32 @@ public sealed class PageTests(ApiFixture f) : IClassFixture<ApiFixture>, IDispos
         var data = html.Split("<script type=\"application/ld+json\">")[1].Split("</script>")[0];
         using var course = JsonDocument.Parse(data);
         Assert.Equal(("Course", "Опис </script> курсу"), (course.RootElement.GetProperty("@type").GetString(), course.RootElement.GetProperty("description").GetString()));
+    }
+
+    [Fact]
+    public async Task PagesThatAreNotForEverybodyStayOutOfSearch()
+    {
+        var draft = await f.AddCourse(new Course { Slug = "draft-page", Title = "Чернетка", MentorId = f.MentorId });
+        using var client = await Site();
+        foreach (var address in new[] { "/my-learning", $"/certificates/{Guid.NewGuid()}", $"/courses/{draft}", "/courses/999999", "/api/courses" })
+        {
+            var answer = await client.GetAsync(address);
+            Assert.Equal("noindex", Assert.Single(answer.Headers.GetValues("X-Robots-Tag")));
+            Assert.DoesNotContain("Чернетка", await answer.Content.ReadAsStringAsync());
+        }
+    }
+
+    [Fact]
+    public async Task TheSitemapListsThePublicPages()
+    {
+        var draft = await f.AddCourse(new Course { Slug = "draft-map", Title = "Чернетка", MentorId = f.MentorId });
+        using var client = await Site();
+
+        Assert.Contains("Sitemap: http://localhost/sitemap.xml", await client.GetStringAsync("/robots.txt"));
+        var map = await client.GetStringAsync("/sitemap.xml");
+
+        foreach (var address in new[] { "/", "/about", $"/courses/{f.CourseId}" }) Assert.Contains($"<loc>http://localhost{address}</loc>", map);
+        Assert.DoesNotContain($"/courses/{draft}<", map);
     }
 
     [Fact]

@@ -120,7 +120,11 @@ public static class ApiSetup
                 headers.ContentSecurityPolicy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
                 headers["Cross-Origin-Opener-Policy"] = "same-origin";
                 headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
-                if (ctx.Request.Path.StartsWithSegments("/api")) headers.CacheControl = "no-store";
+                if (ctx.Request.Path.StartsWithSegments("/api"))
+                {
+                    headers.CacheControl = "no-store";
+                    headers["X-Robots-Tag"] = "noindex";
+                }
                 return Task.CompletedTask;
             });
             return next();

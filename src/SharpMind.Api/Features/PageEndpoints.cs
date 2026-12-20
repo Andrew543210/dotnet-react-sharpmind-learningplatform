@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using SharpMind.Api.Domain;
@@ -10,6 +11,7 @@ public static class PageEndpoints
     private const string Schema = "https://schema.org";
     private const string Type = "@type";
     private static readonly string[] Reading = [HttpMethods.Get, HttpMethods.Head];
+    private static readonly string[] FixedPages = ["/", "/about"];
 
     public static void MapPages(this WebApplication app)
     {
@@ -17,7 +19,10 @@ public static class PageEndpoints
         pages.MapMethods("/", Reading, Catalog);
         pages.MapMethods("/about", Reading, About);
         pages.MapMethods("/courses/{id:int}", Reading, CoursePage);
-        pages.MapFallback("/{*path:nonfile}", Other).WithMetadata(new HttpMethodMetadata(Reading));
+        pages.MapGet("/robots.txt", Robots);
+        pages.MapGet("/sitemap.xml", Sitemap);
+        // Every other page belongs to one person or needs an account.
+        pages.MapFallback("/{*path:nonfile}", Hidden).WithMetadata(new HttpMethodMetadata(Reading));
     }
 
     private static Task<Results<ContentHttpResult, NotFound>> Catalog(HttpContext context, PageTemplate template) => Show(context, template, new(
@@ -35,7 +40,7 @@ public static class PageEndpoints
     {
         var course = await db.Courses.Where(Course.IsPublic).Where(c => c.Id == id)
             .Select(c => new { c.Title, c.Description, c.Level, c.Minutes }).SingleOrDefaultAsync(context.RequestAborted);
-        if (course is null) return await Other(context, template);
+        if (course is null) return await Hidden(context, template);
         var address = Address(context, $"/courses/{id}");
         return await Show(context, template, new($"{course.Title} · SharpMind", course.Description, address, new()
         {
@@ -57,13 +62,14 @@ public static class PageEndpoints
         }));
     }
 
-    private static async Task<Results<ContentHttpResult, NotFound>> Other(HttpContext context, PageTemplate template)
+    private static async Task<Results<ContentHttpResult, NotFound>> Hidden(HttpContext context, PageTemplate template)
     {
+        context.Response.Headers["X-Robots-Tag"] = "noindex";
         return await template.Read(context.RequestAborted) is { } html ? Page(context, html) : TypedResults.NotFound();
     }
 
-    // The canonical address is a header, not a tag: the client changes pages without loading them
-    // again, and a tag left from the first page would name a wrong one.
+    // The canonical address and the ban on indexing are headers, not tags: the client changes pages without loading them
+    // again, and a tag left from the first page would describe a wrong one.
     private static async Task<Results<ContentHttpResult, NotFound>> Show(HttpContext context, PageTemplate template, PageDescription page)
     {
         if (await template.Read(context.RequestAborted) is not { } html) return TypedResults.NotFound();
@@ -76,6 +82,18 @@ public static class PageEndpoints
     {
         context.Response.Headers.CacheControl = "no-cache";
         return TypedResults.Content(html, "text/html; charset=utf-8");
+    }
+
+    private static ContentHttpResult Robots(HttpRequest request) =>
+        TypedResults.Text($"User-agent: *\nAllow: /\n\nSitemap: {Address(request.HttpContext, "/sitemap.xml")}\n");
+
+    private static async Task<ContentHttpResult> Sitemap(HttpContext context, AppDbContext db)
+    {
+        XNamespace map = "http://www.sitemaps.org/schemas/sitemap/0.9";
+        var courses = await db.Courses.Where(Course.IsPublic).OrderBy(c => c.Id).Select(c => c.Id).ToListAsync(context.RequestAborted);
+        var pages = FixedPages.Concat(courses.Select(id => $"/courses/{id}"));
+        var document = new XElement(map + "urlset", pages.Select(page => new XElement(map + "url", new XElement(map + "loc", Address(context, page)))));
+        return TypedResults.Content(document.ToString(), "application/xml");
     }
 
     private static Uri Address(HttpContext context, string path) => new($"{context.Request.Scheme}://{context.Request.Host}{path}");
