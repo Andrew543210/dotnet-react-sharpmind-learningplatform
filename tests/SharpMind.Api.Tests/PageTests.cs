@@ -1,5 +1,7 @@
 using System.Net.Http.Headers;
+using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
+using SharpMind.Api.Domain;
 
 namespace SharpMind.Api.Tests;
 
@@ -32,6 +34,25 @@ public sealed class PageTests(ApiFixture f) : IClassFixture<ApiFixture>, IDispos
         foreach (var page in new[] { "/", "/my-learning" })
             Assert.True((await client.GetAsync(page)).Headers.CacheControl?.NoCache);
         Assert.Equal("public, max-age=31536000, immutable", (await client.GetAsync("/assets/app-1a2b.js")).Headers.CacheControl?.ToString());
+    }
+
+    [Fact]
+    public async Task ACourseIsDescribedToSearchEnginesAndLinkPreviews()
+    {
+        var id = await f.AddCourse(new Course { Slug = "described", Title = "C# <b> & \"async\"", Description = "Опис </script> курсу", MentorId = f.MentorId, IsPublished = true });
+        using var client = await Site();
+
+        var page = await client.GetAsync($"/courses/{id}");
+        var html = await page.Content.ReadAsStringAsync();
+
+        Assert.Equal($"<http://localhost/courses/{id}>; rel=\"canonical\"", Assert.Single(page.Headers.GetValues("Link")));
+        Assert.Contains("<title>C# &lt;b&gt; &amp; &quot;async&quot; · SharpMind</title>", html);
+        Assert.Contains("<meta name=\"description\" content=\"Опис &lt;/script&gt; курсу\" />", html);
+        Assert.Contains("<meta property=\"og:image\" content=\"http://localhost/share.png\" />", html);
+        Assert.DoesNotContain("Built page", html);
+        var data = html.Split("<script type=\"application/ld+json\">")[1].Split("</script>")[0];
+        using var course = JsonDocument.Parse(data);
+        Assert.Equal(("Course", "Опис </script> курсу"), (course.RootElement.GetProperty("@type").GetString(), course.RootElement.GetProperty("description").GetString()));
     }
 
     [Fact]
