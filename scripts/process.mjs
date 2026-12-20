@@ -16,10 +16,12 @@ export function run(command, args, options = {}) {
   if (result.status !== 0) throw new Error(`${command} ${args[0]} failed.`)
 }
 
-export function read(command, args) {
+// "anyStatus" is for commands that report what they found with their exit code.
+export function read(command, args, { anyStatus = false } = {}) {
   const result = start(command, args, { encoding: 'utf8' })
   if (result.error) throw result.error
-  if (result.status !== 0) throw new Error(`${command} ${args[0]} failed: ${result.stderr.trim()}`)
+  if (result.status !== 0 && !anyStatus)
+    throw new Error(`${command} ${args[0]} failed: ${result.stderr.trim()}`)
   return result.stdout.trim()
 }
 
