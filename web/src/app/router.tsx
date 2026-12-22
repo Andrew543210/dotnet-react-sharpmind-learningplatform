@@ -1,4 +1,4 @@
-import { CatalogPage, AuthPage, AccountPage, AboutPage } from './pages'
+import { CatalogPage, AuthPage, AccountPage, CoursePage, LessonPage, AboutPage } from './pages'
 import { createBrowserRouter, Link, Outlet } from 'react-router-dom'
 import type { RouteObject } from 'react-router-dom'
 import type { Role } from '../shared/contracts'
@@ -41,7 +41,9 @@ export const router = createBrowserRouter([
       // Separate keys give each form its own state, so an error or typed text does not follow the person to the other one.
       { path: '/login', element: <AuthPage key="login" /> },
       { path: '/register', element: <AuthPage key="register" register /> },
+      { path: '/courses/:id', element: <CoursePage /> },
       signedIn(undefined, [{ path: '/account', element: <AccountPage /> }]),
+      signedIn(['Student'], [{ path: '/learn/:id/:key', element: <LessonPage /> }]),
       {
         path: '*',
         element: (
