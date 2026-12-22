@@ -368,6 +368,9 @@ namespace SharpMind.Api.Infrastructure.Migrations
                     b.HasIndex("CourseId", "StudentId")
                         .IsUnique();
 
+                    b.HasIndex(new[] { "CourseId", "RequestedAt" }, "IX_Enrollments_Pending")
+                        .HasFilter("\"Status\" = 'Pending'");
+
                     b.ToTable("Enrollments", t =>
                         {
                             t.HasCheckConstraint("CK_Enrollment_Status", "\"Status\" IN ('Pending','Approved','Rejected')");
@@ -470,6 +473,13 @@ namespace SharpMind.Api.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("EnrollmentId", "ModuleKey", "SubmittedAt");
+
+                    b.HasIndex(new[] { "SubmittedAt" }, "IX_Submissions_Queue")
+                        .HasFilter("\"Grade\" IS NULL");
+
+                    b.HasIndex(new[] { "EnrollmentId", "ModuleKey" }, "IX_Submissions_Ungraded")
+                        .IsUnique()
+                        .HasFilter("\"Grade\" IS NULL");
 
                     b.ToTable("Submissions", t =>
                         {
