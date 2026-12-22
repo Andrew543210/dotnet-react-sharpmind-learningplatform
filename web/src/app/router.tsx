@@ -1,0 +1,56 @@
+import { AuthPage, AccountPage, AboutPage } from './pages'
+import { createBrowserRouter, Link, Outlet } from 'react-router-dom'
+import type { RouteObject } from 'react-router-dom'
+import type { Role } from '../shared/contracts'
+import { AuthProvider } from '../features/auth/AuthProvider'
+import { Shell } from './Shell'
+import { Empty } from '../shared/ui'
+import { Protected } from '../features/auth/Protected'
+
+const signedIn = (roles: Role[] | undefined, children: RouteObject[]): RouteObject => ({
+  element: (
+    <Protected roles={roles}>
+      <Outlet />
+    </Protected>
+  ),
+  children,
+})
+
+export const router = createBrowserRouter([
+  {
+    element: (
+      <AuthProvider>
+        <Shell />
+      </AuthProvider>
+    ),
+    errorElement: (
+      <div className="page">
+        <h1>Не вдалося відкрити сторінку</h1>
+        <p>
+          Оновіть сторінку або поверніться до каталогу. Незавершена чернетка практики залишиться в
+          цій вкладці.
+        </p>
+        <a className="button" href="/">
+          До каталогу
+        </a>
+      </div>
+    ),
+    children: [
+      { path: '/about', element: <AboutPage /> },
+      // Separate keys give each form its own state, so an error or typed text does not follow the person to the other one.
+      { path: '/login', element: <AuthPage key="login" /> },
+      { path: '/register', element: <AuthPage key="register" register /> },
+      signedIn(undefined, [{ path: '/account', element: <AccountPage /> }]),
+      {
+        path: '*',
+        element: (
+          <Empty page title="Сторінку не знайдено">
+            <Link to="/" className="button">
+              До каталогу
+            </Link>
+          </Empty>
+        ),
+      },
+    ],
+  },
+])
