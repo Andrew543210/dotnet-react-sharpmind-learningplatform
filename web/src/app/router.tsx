@@ -9,6 +9,7 @@ import {
   CertificatePage,
   RankingPage,
   SupportPage,
+  StudioPage,
   AboutPage,
 } from './pages'
 import { createBrowserRouter, Link, Outlet } from 'react-router-dom'
@@ -68,6 +69,7 @@ export const router = createBrowserRouter([
           { path: '/courses/:id/ranking', element: <RankingPage /> },
         ],
       ),
+      signedIn(['Mentor', 'Admin'], [{ path: '/studio', element: <StudioPage /> }]),
       {
         path: '*',
         element: (

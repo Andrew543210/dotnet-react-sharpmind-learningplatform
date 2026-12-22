@@ -1,0 +1,260 @@
+.code-input {
+  font-family: 'JetBrains Mono Variable', monospace;
+  font-size: 0.6875rem;
+  tab-size: 2;
+}
+
+.staff-course-list {
+  display: grid;
+  gap: 0;
+}
+
+.staff-course-list h2 {
+  font-size: 1.3125rem;
+  margin-top: 12px;
+}
+
+.mini-stats {
+  display: flex;
+  gap: 35px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+
+.mini-stats strong {
+  color: var(--olive-900);
+  font-size: 1.25rem;
+  margin-right: 5px;
+}
+
+.rubric-grid {
+  display: grid;
+  gap: 0 20px;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.grade-card h2 {
+  font-size: 1.3125rem;
+}
+
+.grade-card p {
+  font-size: 0.75rem;
+}
+
+.grade-card .submitted-answer {
+  margin-top: 20px;
+}
+
+.admin-users {
+  margin-top: 28px;
+}
+
+.user-row {
+  display: flex;
+  gap: 25px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.user-row > div:first-child {
+  flex: 1;
+  min-width: 150px;
+  overflow-wrap: anywhere;
+}
+
+.user-row h3 {
+  margin-bottom: 5px;
+}
+
+.user-row p {
+  font-size: 0.6875rem;
+  color: var(--muted);
+  margin-bottom: 0;
+}
+
+.user-row fieldset {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.user-row label {
+  margin: 0;
+  font-size: 0.6875rem;
+}
+
+.user-row .notice {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.editor-page {
+  max-width: 1150px;
+}
+
+.editor-page h1 {
+  font-size: 1.875rem;
+  line-height: 1.4;
+}
+
+.editor-page h2 {
+  font-size: 1.3125rem;
+}
+
+.module-controls {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-bottom: 15px;
+}
+
+.module-controls button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 0.625rem;
+}
+
+.question-editor > details {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+.question-editor summary {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.question-editor label {
+  font-size: 0.6875rem;
+}
+
+.question-editor textarea,
+.question-editor input {
+  font-size: 0.75rem;
+}
+
+.editor-save {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  background: var(--mint-soft);
+  padding: 20px;
+  border-radius: 7px;
+  margin: 25px 0;
+}
+
+.editor-save p {
+  font-size: 0.625rem;
+  color: var(--muted);
+  margin: 0;
+  max-width: 480px;
+}
+
+.editor-save button {
+  flex-shrink: 0;
+}
+
+.editor-preview {
+  margin-top: 25px;
+}
+
+.editor-preview details {
+  border-top: 1px solid var(--line);
+  padding: 15px 0;
+}
+
+.editor-preview pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.6875rem;
+  line-height: 1.8;
+}
+
+.curriculum-editor:disabled {
+  opacity: 0.75;
+}
+
+.media-item {
+  border-bottom: 1px solid var(--line);
+  padding: 20px 0;
+}
+
+.media-item video,
+.media-item img {
+  max-height: 300px;
+}
+
+@media (max-width: 1250px) {
+  .rubric-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .mini-stats {
+    gap: 17px;
+    flex-wrap: wrap;
+    font-size: 0.625rem;
+  }
+
+  .mini-stats strong {
+    font-size: 1.0625rem;
+  }
+
+  .staff-course-list .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .editor-save {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .editor-page .section-heading {
+    flex-wrap: wrap;
+  }
+
+  .editor-page h1 {
+    font-size: 1.625rem;
+  }
+
+  .user-row {
+    gap: 15px;
+  }
+
+  .user-row fieldset {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .user-row fieldset .button {
+    justify-self: start;
+  }
+
+  .grade-card .section-heading {
+    align-items: flex-start;
+  }
+
+  .grade-card h2 {
+    font-size: 1.125rem;
+  }
+
+  .rubric-grid {
+    gap: 0 12px;
+  }
+
+  .rubric-grid label {
+    font-size: 0.625rem;
+  }
+}
