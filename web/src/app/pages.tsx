@@ -28,4 +28,5 @@ export const CourseEditorPage = page(
   () => import('../features/staff/CourseEditorPage'),
   'CourseEditorPage',
 )
+export const AdminPage = page(() => import('../features/staff/AdminPage'), 'AdminPage')
 export const AboutPage = page(() => import('./AboutPage'), 'AboutPage')
