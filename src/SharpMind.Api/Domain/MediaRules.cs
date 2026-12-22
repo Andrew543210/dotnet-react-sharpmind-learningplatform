@@ -15,6 +15,7 @@ public static class MediaRules
     public const int MaxFilesPerCourse = 100;
     // Enough of a file to recognise every accepted format.
     public const int HeaderBytes = 64;
+    public static readonly string[] ContentTypes = ["image/png", "image/jpeg", "image/webp", "video/mp4", "video/webm"];
 
     private static readonly byte[] PngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
     private static readonly byte[] JpegSignature = [255, 216, 255];

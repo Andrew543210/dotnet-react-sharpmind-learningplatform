@@ -36,6 +36,13 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.Property(x => x.CurriculumJson).HasColumnType("jsonb");
             e.Property(x => x.Version).IsConcurrencyToken();
             e.HasOne(x => x.Mentor).WithMany().HasForeignKey(x => x.MentorId).OnDelete(DeleteBehavior.Restrict);
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_Course_Topic", OneOf("Topic", CourseTopics.All));
+                t.HasCheckConstraint("CK_Course_Level", OneOf("Level", CourseLevels.All));
+                t.HasCheckConstraint("CK_Course_PublishedOrArchived", "NOT (\"IsPublished\" AND \"IsArchived\")");
+                t.HasCheckConstraint("CK_Course_Summary", "\"ModuleCount\" >= 0 AND \"Minutes\" >= 0");
+            });
         });
         builder.Entity<Enrollment>(e =>
         {
@@ -67,7 +74,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.Property(x => x.Answer).HasMaxLength(20000);
             e.Property(x => x.Feedback).HasMaxLength(3000);
             e.Property(x => x.RubricJson).HasColumnType("jsonb");
-            e.ToTable(t => t.HasCheckConstraint("CK_Submission_Grade", "\"Grade\" IS NULL OR \"Grade\" BETWEEN 0 AND 100"));
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_Submission_Grade", "\"Grade\" IS NULL OR \"Grade\" BETWEEN 0 AND 100");
+                t.HasCheckConstraint("CK_Submission_GradedTogether", "(\"Grade\" IS NULL) = (\"GradedAt\" IS NULL)");
+            });
         });
         builder.Entity<Certificate>(e =>
         {
@@ -77,6 +88,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.Property(x => x.FullName).HasMaxLength(120);
             e.Property(x => x.CourseTitle).HasMaxLength(160);
             e.Property(x => x.MentorName).HasMaxLength(120);
+            e.ToTable(t => t.HasCheckConstraint("CK_Certificate_Score", "\"FinalScore\" BETWEEN 0 AND 100"));
         });
         builder.Entity<SupportTicket>(e =>
         {
@@ -85,6 +97,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.Property(x => x.Message).HasMaxLength(4000);
             e.Property(x => x.Reply).HasMaxLength(4000);
             e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+            e.ToTable(t => t.HasCheckConstraint("CK_Ticket_ResolvedWithReply", "(\"ResolvedAt\" IS NULL) = (\"Reply\" = '')"));
         });
         builder.Entity<CourseMedia>(e =>
         {
@@ -94,7 +107,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.Property(x => x.ContentType).HasMaxLength(40);
             e.Property(x => x.Transcript).HasMaxLength(MediaRules.MaxTranscriptLength);
             e.HasOne(x => x.Course).WithMany().HasForeignKey(x => x.CourseId).OnDelete(DeleteBehavior.Restrict);
-            e.ToTable(t => t.HasCheckConstraint("CK_Media_Length", $"\"Length\" > 0 AND \"Length\" <= {MediaRules.MaxVideoBytes}"));
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_Media_Length", $"\"Length\" > 0 AND \"Length\" <= {MediaRules.MaxVideoBytes}");
+                t.HasCheckConstraint("CK_Media_ContentType", OneOf("ContentType", MediaRules.ContentTypes));
+            });
         });
     }
 

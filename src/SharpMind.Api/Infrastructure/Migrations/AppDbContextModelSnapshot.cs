@@ -204,7 +204,10 @@ namespace SharpMind.Api.Infrastructure.Migrations
                     b.HasIndex("EnrollmentId")
                         .IsUnique();
 
-                    b.ToTable("Certificates");
+                    b.ToTable("Certificates", t =>
+                        {
+                            t.HasCheckConstraint("CK_Certificate_Score", "\"FinalScore\" BETWEEN 0 AND 100");
+                        });
                 });
 
             modelBuilder.Entity("SharpMind.Api.Domain.Course", b =>
@@ -271,7 +274,16 @@ namespace SharpMind.Api.Infrastructure.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("Courses");
+                    b.ToTable("Courses", t =>
+                        {
+                            t.HasCheckConstraint("CK_Course_Level", "\"Level\" IN ('Beginner','Intermediate','Advanced')");
+
+                            t.HasCheckConstraint("CK_Course_PublishedOrArchived", "NOT (\"IsPublished\" AND \"IsArchived\")");
+
+                            t.HasCheckConstraint("CK_Course_Summary", "\"ModuleCount\" >= 0 AND \"Minutes\" >= 0");
+
+                            t.HasCheckConstraint("CK_Course_Topic", "\"Topic\" IN ('Programming','WebDevelopment','DataScience','DevOps')");
+                        });
                 });
 
             modelBuilder.Entity("SharpMind.Api.Domain.CourseMedia", b =>
@@ -315,6 +327,8 @@ namespace SharpMind.Api.Infrastructure.Migrations
 
                     b.ToTable("CourseMedia", t =>
                         {
+                            t.HasCheckConstraint("CK_Media_ContentType", "\"ContentType\" IN ('image/png','image/jpeg','image/webp','video/mp4','video/webm')");
+
                             t.HasCheckConstraint("CK_Media_Length", "\"Length\" > 0 AND \"Length\" <= 104857600");
                         });
                 });
@@ -460,6 +474,8 @@ namespace SharpMind.Api.Infrastructure.Migrations
                     b.ToTable("Submissions", t =>
                         {
                             t.HasCheckConstraint("CK_Submission_Grade", "\"Grade\" IS NULL OR \"Grade\" BETWEEN 0 AND 100");
+
+                            t.HasCheckConstraint("CK_Submission_GradedTogether", "(\"Grade\" IS NULL) = (\"GradedAt\" IS NULL)");
                         });
                 });
 
@@ -497,7 +513,10 @@ namespace SharpMind.Api.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("SupportTickets");
+                    b.ToTable("SupportTickets", t =>
+                        {
+                            t.HasCheckConstraint("CK_Ticket_ResolvedWithReply", "(\"ResolvedAt\" IS NULL) = (\"Reply\" = '')");
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>

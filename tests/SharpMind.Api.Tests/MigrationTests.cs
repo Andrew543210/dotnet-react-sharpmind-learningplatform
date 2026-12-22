@@ -67,4 +67,28 @@ public sealed class MigrationTests(ApiFixture f) : IClassFixture<ApiFixture>
         await MigrateTo(db, Released);
         Assert.Equal(1, await db.Certificates.CountAsync());
     }
+
+    [Fact]
+    public async Task OlderRowsAreBroughtInLineBeforeTheStateChecksAreAdded()
+    {
+        await using var db = await OldDatabase(Released);
+        await SeedReleasedData(db);
+        // States the released code never wrote but the released schema allowed.
+        await db.Database.ExecuteSqlRawAsync("""
+            UPDATE "Courses" SET "IsArchived" = true;
+            INSERT INTO "Submissions" ("Id", "EnrollmentId", "ModuleKey", "Answer", "Grade", "Feedback", "RubricJson", "SubmittedAt", "GradedAt")
+            VALUES ('0b6f4e5a-1111-4c55-9a43-1f2a7c9b0e11', 1, 'intro', 'answer', 80, '', '[]', now(), NULL);
+            INSERT INTO "SupportTickets" ("Id", "UserId", "Subject", "Message", "Reply", "CreatedAt", "ResolvedAt")
+            VALUES ('0b6f4e5a-2222-4c55-9a43-1f2a7c9b0e11', 'student', 'Subject', 'Message', 'A reply without a time', now(), NULL);
+            """);
+        await MigrateTo(db);
+        var course = await db.Courses.SingleAsync();
+        Assert.True(course is { IsArchived: true, IsPublished: false });
+        Assert.NotNull((await db.Submissions.SingleAsync()).GradedAt);
+        Assert.NotNull((await db.SupportTickets.SingleAsync()).ResolvedAt);
+        var error = await Assert.ThrowsAsync<PostgresException>(() => db.Database.ExecuteSqlRawAsync("""UPDATE "Courses" SET "IsPublished" = true"""));
+        Assert.Equal(PostgresErrorCodes.CheckViolation, error.SqlState);
+        await MigrateTo(db, Released);
+        Assert.Equal(1, await db.SupportTickets.CountAsync());
+    }
 }
