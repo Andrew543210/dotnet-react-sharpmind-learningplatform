@@ -11,6 +11,15 @@ export const CatalogPage = page(() => import('../features/catalog/CatalogPage'),
 export const AuthPage = page(() => import('../features/auth/AuthPage'), 'AuthPage')
 export const AccountPage = page(() => import('../features/auth/AccountPage'), 'AccountPage')
 export const CoursePage = page(() => import('../features/learning/CoursePage'), 'CoursePage')
+export const DashboardPage = page(
+  () => import('../features/learning/DashboardPage'),
+  'DashboardPage',
+)
 export const LessonPage = page(() => import('../features/learning/LessonPage'), 'LessonPage')
 export const QuizPage = page(() => import('../features/learning/QuizPage'), 'QuizPage')
+export const CertificatePage = page(
+  () => import('../features/learning/CertificatePage'),
+  'CertificatePage',
+)
+export const RankingPage = page(() => import('../features/learning/RankingPage'), 'RankingPage')
 export const AboutPage = page(() => import('./AboutPage'), 'AboutPage')

@@ -1,0 +1,148 @@
+.auth-page {
+  display: grid;
+  grid-template-columns: 1fr 410px;
+  gap: 45px;
+  align-items: center;
+  min-height: calc(100vh - 170px);
+}
+
+.auth-story .auth-title {
+  font-size: 2.75rem;
+  font-weight: 700;
+  letter-spacing: -1.4px;
+  line-height: 1.25;
+  margin-bottom: 18px;
+  max-width: 450px;
+}
+
+.auth-story > p:not(.eyebrow, .auth-title) {
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 2;
+}
+
+.auth-decoration {
+  font-family: 'JetBrains Mono Variable', monospace;
+  color: var(--muted);
+  font-size: 1rem;
+  border-left: 2px solid var(--mint-strong);
+  padding: 24px 20px;
+  margin-top: 40px;
+  line-height: 1.8;
+}
+
+.auth-form {
+  padding: 34px;
+}
+
+.auth-form h1 {
+  font-size: 1.5rem;
+  letter-spacing: -0.6px;
+  line-height: 1.35;
+  margin-bottom: 27px;
+}
+
+.auth-form small {
+  font-size: 0.625rem;
+  color: var(--muted);
+}
+
+.auth-switch {
+  font-size: 0.6875rem;
+  text-align: center;
+  margin: 23px 0 18px;
+  color: var(--muted);
+}
+
+.auth-switch a {
+  font-weight: 650;
+  color: var(--olive-700);
+}
+
+.fine-print {
+  font-size: 0.625rem;
+  line-height: 1.9;
+  color: var(--muted);
+  margin-bottom: 0;
+}
+
+.fine-print a {
+  text-decoration: underline;
+}
+
+.support-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
+  gap: 35px;
+}
+
+.support-layout > section > h2 {
+  margin: 0 0 24px;
+}
+
+.support-form {
+  align-self: start;
+  position: sticky;
+  top: 25px;
+}
+
+.ticket h3 {
+  margin: 15px 0 5px;
+}
+
+.ticket > small {
+  color: var(--muted);
+  font-size: 0.625rem;
+}
+
+.ticket > p {
+  font-size: 0.75rem;
+  margin-top: 20px;
+}
+
+.ticket-reply {
+  border-left: 3px solid var(--olive-400);
+  background: var(--mint-soft);
+  padding: 17px;
+  font-size: 0.75rem;
+}
+
+.ticket-reply p {
+  margin: 10px 0 0;
+}
+
+@media (max-width: 1250px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+    max-width: 650px;
+  }
+
+  .auth-story {
+    display: none;
+  }
+
+  .auth-form {
+    margin-top: 15px;
+  }
+}
+
+@media (max-width: 950px) {
+  .support-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .support-form {
+    position: static;
+    order: -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .auth-form {
+    padding: 25px 22px;
+  }
+
+  .auth-page {
+    min-height: 0;
+  }
+}
