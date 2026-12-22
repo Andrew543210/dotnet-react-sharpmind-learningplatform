@@ -111,4 +111,20 @@ public sealed class MigrationTests(ApiFixture f) : IClassFixture<ApiFixture>
         await AddWork();
         Assert.Equal(3, await db.Submissions.CountAsync());
     }
+
+    [Fact]
+    public async Task MediaStoredBeforeCaptionsKeepsItsRecordWithoutCaptions()
+    {
+        await using var db = await OldDatabase(Released);
+        await SeedReleasedData(db);
+        await db.Database.ExecuteSqlRawAsync("""
+            INSERT INTO "CourseMedia" ("Id", "CourseId", "ModuleKey", "Title", "ContentType", "Transcript", "Length", "CreatedAt")
+            VALUES ('0b6f4e5a-3333-4c55-9a43-1f2a7c9b0e11', 1, 'intro', 'Lesson video', 'video/mp4', 'Transcript', 100, now());
+            """);
+        await MigrateTo(db);
+        var media = await db.CourseMedia.SingleAsync();
+        Assert.Equal(("Lesson video", ""), (media.Title, media.Captions));
+        await MigrateTo(db, Released);
+        Assert.Equal(1, await db.CourseMedia.CountAsync());
+    }
 }

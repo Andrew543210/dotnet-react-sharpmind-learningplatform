@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Text;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace SharpMind.Api.Tests;
@@ -55,6 +56,25 @@ public sealed class MediaTests(ApiFixture f) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task AVideoCanCarryWebVttCaptionsForThoseWhoMaySeeIt()
+    {
+        using var mentor = await f.Login("foreignmentor");
+        using var stranger = await f.Login("student");
+        const string transcript = "This is a test-only MP4 signature, not a playable educational video. It verifies captions.";
+        const string captions = "WEBVTT\n\n00:00.000 --> 00:02.000\nВітаю на уроці.\n";
+        Assert.Equal(HttpStatusCode.BadRequest, await Upload(mentor, f.OtherCourseId, Mp4, "a.mp4", transcript, "1\n00:00 --> 00:02\nnot vtt").Status());
+        Assert.Equal(HttpStatusCode.BadRequest, await Upload(mentor, f.OtherCourseId, Png, "a.png", null, captions).Status());
+        var id = (await Upload(mentor, f.OtherCourseId, Mp4, "captioned.mp4", transcript, captions).Succeeds()).Key("id");
+        var listed = (await mentor.GetJson($"/api/media/course/{f.OtherCourseId}")).EnumerateArray().Single(m => m.Key("id") == id);
+        Assert.True(listed.GetProperty("hasCaptions").GetBoolean());
+        var read = await mentor.GetAsync($"/api/media/{id}/captions");
+        Assert.Equal("text/vtt", read.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(captions, await read.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.NotFound, await stranger.GetAsync($"/api/media/{id}/captions").Status());
+        await f.Send(mentor, $"/api/media/{id}", method: HttpMethod.Delete).Succeeds();
+    }
+
+    [Fact]
     public async Task DeletingSucceedsEvenWhenTheFileCannotBeRemoved()
     {
         using var mentor = await f.Login("foreignmentor");
@@ -68,7 +88,7 @@ public sealed class MediaTests(ApiFixture f) : IClassFixture<ApiFixture>
         Directory.Delete(path, true);
     }
 
-    private Task<HttpResponseMessage> Upload(HttpClient client, int courseId, byte[] bytes, string filename, string? transcript = null)
+    private Task<HttpResponseMessage> Upload(HttpClient client, int courseId, byte[] bytes, string filename, string? transcript = null, string? captions = null)
     {
         var multipart = new MultipartFormDataContent
         {
@@ -76,6 +96,7 @@ public sealed class MediaTests(ApiFixture f) : IClassFixture<ApiFixture>
             { new StringContent("An accessible description of the learning material"), "title" }
         };
         if (transcript is not null) multipart.Add(new StringContent(transcript), "transcript");
+        if (captions is not null) multipart.Add(new ByteArrayContent(Encoding.UTF8.GetBytes(captions)), "captions", "captions.vtt");
         return f.Send(client, $"/api/media/course/{courseId}/modules/state", multipart);
     }
 }

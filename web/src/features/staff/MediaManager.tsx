@@ -69,9 +69,13 @@ export function MediaManager({
             const key = String(data.get('moduleKey'))
             data.delete('moduleKey')
             const file = data.get('file')
+            // An empty file input still sends an empty file, which the server would read as missing captions.
+            const captions = data.get('captions')
+            if (!(captions instanceof File) || captions.size === 0) data.delete('captions')
             const problem = uploadProblem(
               file instanceof File ? file : null,
               String(data.get('transcript') ?? ''),
+              captions instanceof File && captions.size > 0 ? captions : null,
             )
             action.run(async () => {
               if (problem) throw new Error(problem)
@@ -106,6 +110,10 @@ export function MediaManager({
                 accept="image/png,image/jpeg,image/webp,video/mp4,video/webm"
                 required
               />
+            </label>
+            <label>
+              Субтитри відео у форматі WebVTT (необов’язково)
+              <input name="captions" type="file" accept=".vtt,text/vtt" />
             </label>
             <label>
               Текстова версія або конспект відео (обов’язково для відео)

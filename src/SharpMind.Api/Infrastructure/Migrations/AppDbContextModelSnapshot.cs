@@ -292,6 +292,11 @@ namespace SharpMind.Api.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Captions")
+                        .IsRequired()
+                        .HasMaxLength(200000)
+                        .HasColumnType("character varying(200000)");
+
                     b.Property<string>("ContentType")
                         .IsRequired()
                         .HasMaxLength(40)

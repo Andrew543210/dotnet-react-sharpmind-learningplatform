@@ -25,6 +25,7 @@ const image = {
   contentType: 'image/png',
   transcript: '',
   length: 1048576,
+  hasCaptions: false,
   moduleKey: 'state',
 }
 const open = (answer: unknown, locked = false) =>
@@ -33,7 +34,7 @@ const open = (answer: unknown, locked = false) =>
     { at: '/', user: person('Mentor'), answers: { '/media/course/3': answer } },
   )
 
-it('uploads a file to the chosen module', async () => {
+it('uploads a file to the chosen module without an empty captions part', async () => {
   let files: unknown[] = []
   const upload = vi.spyOn(api, 'upload').mockImplementation(async () => {
     files = [image]
@@ -49,6 +50,7 @@ it('uploads a file to the chosen module', async () => {
   expect(await screen.findByRole('img', { name: 'Схема стану' })).toBeInTheDocument()
   const [path, form] = upload.mock.calls[0]!
   expect(path).toBe('/media/course/3/modules/state')
+  expect(form.has('captions')).toBe(false)
   expect(form.has('moduleKey')).toBe(false)
   expect(screen.getByLabelText('Підпис / опис зображення')).toHaveValue('')
 })
