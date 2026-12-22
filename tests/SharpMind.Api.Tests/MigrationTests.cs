@@ -91,4 +91,24 @@ public sealed class MigrationTests(ApiFixture f) : IClassFixture<ApiFixture>
         await MigrateTo(db, Released);
         Assert.Equal(1, await db.SupportTickets.CountAsync());
     }
+
+    [Fact]
+    public async Task AModuleKeepsAtMostOneUncheckedWork()
+    {
+        await using var db = await OldDatabase(Released);
+        await SeedReleasedData(db);
+        Task<int> AddWork(int? grade = null) => db.Database.ExecuteSqlAsync($"""
+            INSERT INTO "Submissions" ("Id", "EnrollmentId", "ModuleKey", "Answer", "Grade", "Feedback", "RubricJson", "SubmittedAt", "GradedAt")
+            VALUES (gen_random_uuid(), 1, 'intro', 'answer', {grade}::int, '', '[]', now(), CASE WHEN {grade}::int IS NULL THEN NULL ELSE now() END)
+            """);
+        await AddWork(50);
+        await AddWork();
+        await MigrateTo(db);
+        var error = await Assert.ThrowsAsync<PostgresException>(() => AddWork());
+        Assert.Equal(PostgresErrorCodes.UniqueViolation, error.SqlState);
+        Assert.Equal(2, await db.Submissions.CountAsync());
+        await MigrateTo(db, Released);
+        await AddWork();
+        Assert.Equal(3, await db.Submissions.CountAsync());
+    }
 }

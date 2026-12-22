@@ -47,6 +47,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
         builder.Entity<Enrollment>(e =>
         {
             e.HasIndex(x => new { x.CourseId, x.StudentId }).IsUnique();
+            e.HasIndex(x => new { x.CourseId, x.RequestedAt }, "IX_Enrollments_Pending").HasFilter("\"Status\" = 'Pending'");
             e.HasOne(x => x.Course).WithMany().HasForeignKey(x => x.CourseId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Student).WithMany().HasForeignKey(x => x.StudentId).OnDelete(DeleteBehavior.Restrict);
             e.Property(x => x.Status).HasMaxLength(20);
@@ -70,6 +71,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
         {
             e.Property(x => x.Id).ValueGeneratedNever();
             e.HasIndex(x => new { x.EnrollmentId, x.ModuleKey, x.SubmittedAt });
+            // A module waits for at most one check, even if a request slips past the enrollment lock.
+            e.HasIndex(x => new { x.EnrollmentId, x.ModuleKey }, "IX_Submissions_Ungraded").IsUnique().HasFilter("\"Grade\" IS NULL");
+            e.HasIndex(x => x.SubmittedAt, "IX_Submissions_Queue").HasFilter("\"Grade\" IS NULL");
             e.Property(x => x.ModuleKey).HasMaxLength(60);
             e.Property(x => x.Answer).HasMaxLength(20000);
             e.Property(x => x.Feedback).HasMaxLength(3000);
