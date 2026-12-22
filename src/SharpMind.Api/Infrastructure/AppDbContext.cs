@@ -72,6 +72,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
         builder.Entity<Certificate>(e =>
         {
             e.HasIndex(x => x.EnrollmentId).IsUnique();
+            // A public certificate outlives any later cleanup of the enrollment it was issued for.
+            e.HasOne(x => x.Enrollment).WithMany().HasForeignKey(x => x.EnrollmentId).OnDelete(DeleteBehavior.Restrict);
             e.Property(x => x.FullName).HasMaxLength(120);
             e.Property(x => x.CourseTitle).HasMaxLength(160);
             e.Property(x => x.MentorName).HasMaxLength(120);
