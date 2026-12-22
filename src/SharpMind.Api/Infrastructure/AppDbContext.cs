@@ -110,6 +110,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.Property(x => x.Title).HasMaxLength(160);
             e.Property(x => x.ContentType).HasMaxLength(40);
             e.Property(x => x.Transcript).HasMaxLength(MediaRules.MaxTranscriptLength);
+            e.Property(x => x.Captions).HasMaxLength(MediaRules.MaxCaptionsLength);
             e.HasOne(x => x.Course).WithMany().HasForeignKey(x => x.CourseId).OnDelete(DeleteBehavior.Restrict);
             e.ToTable(t =>
             {

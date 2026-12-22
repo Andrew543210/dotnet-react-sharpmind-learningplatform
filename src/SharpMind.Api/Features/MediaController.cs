@@ -1,3 +1,4 @@
+using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -18,7 +19,8 @@ public sealed class MediaController(AppDbContext db, IMediaStorage storage, ILog
 
     [Authorize(Roles = AppRoles.Staff), HttpPost("course/{courseId:int}/modules/{key}")]
     [RequestSizeLimit(MediaRules.MaxRequestBytes), RequestFormLimits(MultipartBodyLengthLimit = MediaRules.MaxRequestBytes)]
-    public async Task<UploadedMedia> Upload(int courseId, string key, [FromForm] IFormFile file, [FromForm] string title, [FromForm] string? transcript)
+    public async Task<UploadedMedia> Upload(int courseId, string key, [FromForm] IFormFile file, [FromForm] string title, [FromForm] string? transcript,
+        [FromForm] IFormFile? captions)
     {
         title = title.Trim();
         Require(title.Length is > 0 and <= MediaRules.MaxTitleLength, $"Додайте підпис або опис для доступності (до {MediaRules.MaxTitleLength} символів).");
@@ -36,6 +38,7 @@ public sealed class MediaController(AppDbContext db, IMediaStorage storage, ILog
             Title = title,
             ContentType = contentType,
             Transcript = Transcript(transcript, contentType),
+            Captions = captions is null ? "" : await Captions(captions, contentType),
             Length = file.Length,
             CreatedAt = Now
         };
@@ -79,6 +82,15 @@ public sealed class MediaController(AppDbContext db, IMediaStorage storage, ILog
         return File(file, contentType, enableRangeProcessing: true);
     }
 
+    [HttpGet("{id:guid}/captions")]
+    public async Task<IActionResult> ReadCaptions(Guid id)
+    {
+        var captions = await Readable(id).Select(m => m.Captions).SingleOrDefaultAsync(Aborted) ?? throw Missing();
+        Require(captions != "", "Субтитрів для цього відео немає.", 404);
+        Response.Headers.CacheControl = "private, no-store";
+        return Content(captions, "text/vtt; charset=utf-8");
+    }
+
     [Authorize(Roles = AppRoles.Staff), HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {
@@ -107,6 +119,17 @@ public sealed class MediaController(AppDbContext db, IMediaStorage storage, ILog
         var text = transcript?.Trim() ?? "";
         Require(text.Length <= MediaRules.MaxTranscriptLength && (!MediaRules.IsVideo(contentType) || text.Length >= MediaRules.MinTranscriptLength),
             $"Для відео додайте текстову версію або докладний конспект ({MediaRules.MinTranscriptLength}–{MediaRules.MaxTranscriptLength} символів).");
+        return text;
+    }
+
+    // Captions are a WebVTT text file and belong only to a video.
+    private async Task<string> Captions(IFormFile file, string contentType)
+    {
+        Require(MediaRules.IsVideo(contentType), "Субтитри можна додати лише до відео.");
+        Require(file.Length is > 0 and <= MediaRules.MaxCaptionsBytes, "Файл субтитрів має бути до 200 КБ.");
+        using var reader = new StreamReader(file.OpenReadStream(), Encoding.UTF8);
+        var text = await reader.ReadToEndAsync(Aborted);
+        Require(text.StartsWith("WEBVTT", StringComparison.Ordinal) && text.Length <= MediaRules.MaxCaptionsLength, "Субтитри мають бути у форматі WebVTT (.vtt).");
         return text;
     }
 }

@@ -164,6 +164,7 @@ export type Media = {
   contentType: string
   transcript: string
   length: number
+  hasCaptions: boolean
   moduleKey?: string
 }
 export type DashboardCourse = {

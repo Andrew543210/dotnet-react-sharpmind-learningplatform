@@ -114,6 +114,8 @@ public sealed class CourseMedia
     public string Title { get; set; } = "";
     public string ContentType { get; set; } = "";
     public string Transcript { get; set; } = "";
+    // WebVTT captions of a video, empty when none were uploaded.
+    public string Captions { get; set; } = "";
     public long Length { get; set; }
     public DateTime CreatedAt { get; set; }
 }

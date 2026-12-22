@@ -7,11 +7,13 @@ public static class MediaRules
 {
     public const int MaxVideoBytes = 100 * 1024 * 1024;
     public const int MaxImageBytes = 5 * 1024 * 1024;
-    // The largest video together with its transcript and form fields.
+    // The largest video together with its captions, transcript and form fields.
     public const int MaxRequestBytes = 106_000_000;
     public const int MaxTitleLength = 160;
     public const int MinTranscriptLength = 40;
     public const int MaxTranscriptLength = 12_000;
+    public const int MaxCaptionsBytes = 200 * 1024;
+    public const int MaxCaptionsLength = 200_000;
     public const int MaxFilesPerCourse = 100;
     // Enough of a file to recognise every accepted format.
     public const int HeaderBytes = 64;

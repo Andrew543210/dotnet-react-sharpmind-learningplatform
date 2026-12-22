@@ -9,7 +9,17 @@ export function MediaGallery({ items }: { items: Media[] }) {
             <img src={`/api/media/${m.id}`} alt={m.title} loading="lazy" />
           ) : (
             <>
-              <video src={`/api/media/${m.id}`} controls preload="metadata" aria-label={m.title} />
+              <video src={`/api/media/${m.id}`} controls preload="metadata" aria-label={m.title}>
+                {m.hasCaptions && (
+                  <track
+                    kind="captions"
+                    src={`/api/media/${m.id}/captions`}
+                    srcLang="uk"
+                    label="Українська"
+                    default
+                  />
+                )}
+              </video>
               <details>
                 <summary>Текстова версія відео</summary>
                 <p className="preserve-lines">{m.transcript}</p>
