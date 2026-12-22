@@ -1,4 +1,12 @@
-import { CatalogPage, AuthPage, AccountPage, CoursePage, LessonPage, AboutPage } from './pages'
+import {
+  CatalogPage,
+  AuthPage,
+  AccountPage,
+  CoursePage,
+  LessonPage,
+  QuizPage,
+  AboutPage,
+} from './pages'
 import { createBrowserRouter, Link, Outlet } from 'react-router-dom'
 import type { RouteObject } from 'react-router-dom'
 import type { Role } from '../shared/contracts'
@@ -43,7 +51,13 @@ export const router = createBrowserRouter([
       { path: '/register', element: <AuthPage key="register" register /> },
       { path: '/courses/:id', element: <CoursePage /> },
       signedIn(undefined, [{ path: '/account', element: <AccountPage /> }]),
-      signedIn(['Student'], [{ path: '/learn/:id/:key', element: <LessonPage /> }]),
+      signedIn(
+        ['Student'],
+        [
+          { path: '/learn/:id/:key', element: <LessonPage /> },
+          { path: '/quiz/:id/:key', element: <QuizPage /> },
+        ],
+      ),
       {
         path: '*',
         element: (
