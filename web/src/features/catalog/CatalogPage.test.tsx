@@ -28,6 +28,14 @@ describe('Catalog filters', () => {
     expect(router.state.location.search).toBe('')
   })
 
+  it('keeps the words of its heading apart, because the heading is also the title of the tab', async () => {
+    renderPage(<CatalogPage />, { at: '/', answers: { '/courses': { items: [], total: 0 } } })
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Наступний крок у вашому розвитку.',
+    )
+    expect(await screen.findByText('За цими умовами курсів немає')).toBeInTheDocument()
+  })
+
   it('distinguishes an unavailable API from an empty catalog and permits retry', async () => {
     const get = vi
       .spyOn(api, 'get')

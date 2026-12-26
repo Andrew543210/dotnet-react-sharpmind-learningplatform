@@ -23,7 +23,7 @@ export function CatalogPage() {
         </p>
         <h1>
           Наступний крок
-          <br />у вашому розвитку<span className="accent">.</span>
+          <br /> у вашому розвитку<span className="accent">.</span>
         </h1>
         <p className="lead">
           Змістовні уроки. Справжня практика. Підтримка ментора.
