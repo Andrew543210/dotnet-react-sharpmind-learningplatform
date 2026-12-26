@@ -71,7 +71,7 @@ export function ModuleEditor({
         </label>
       </div>
       <label>
-        Матеріал уроку (підтримує Markdown)
+        Матеріал уроку (підтримує Markdown; для публікації — від 1200 символів)
         <textarea
           className="code-input"
           value={module.lesson}
@@ -81,7 +81,7 @@ export function ModuleEditor({
         />
       </label>
       <label>
-        Практична робота: вимоги, приклади та критерії
+        Практична робота: вимоги, приклади та критерії (для публікації — від 300 символів)
         <textarea
           value={module.practice}
           onChange={(e) => onChange({ ...module, practice: e.target.value })}

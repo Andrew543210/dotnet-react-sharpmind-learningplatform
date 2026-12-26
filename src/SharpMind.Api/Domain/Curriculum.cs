@@ -27,6 +27,8 @@ public sealed record Curriculum(string[] Outcomes, string Prerequisites, CourseM
     public static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web) { Encoder = JavaScriptEncoder.Create(UnicodeRanges.All) };
     // Below the 1 MiB request limit, so the title and description of the same request still fit.
     public const int MaxBytes = 900_000;
+    private const int MinLessonLength = 1200;
+    private const int MinPracticeLength = 300;
     // \z, unlike $, does not accept a key that ends in a line break.
     private static readonly Regex ModuleKeyPattern = new(@"\A[a-z0-9-]+\z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
     public static bool IsModuleKey(string? key) => key is { Length: > 0 and <= 60 } && ModuleKeyPattern.IsMatch(key);
@@ -60,9 +62,8 @@ public sealed record Curriculum(string[] Outcomes, string Prerequisites, CourseM
         if (Outcomes.Length < 2 || Outcomes.Any(string.IsNullOrWhiteSpace) || string.IsNullOrWhiteSpace(Prerequisites))
             return "Укажіть передумови та від 2 до 12 результатів навчання.";
         if (Modules.Length < 2) return "Курс повинен містити від 2 до 20 модулів.";
-        if (Modules.Any(m => string.IsNullOrWhiteSpace(m.Title) || string.IsNullOrWhiteSpace(m.Lesson) || m.Lesson.Length < 1200
-            || string.IsNullOrWhiteSpace(m.Practice) || m.Practice.Length < 300))
-            return "Кожному модулю потрібні унікальний ключ, назва, повний урок і практична робота з критеріями.";
+        if (Modules.FirstOrDefault(IsUnfinished) is { } unfinished)
+            return $"Модуль «{(string.IsNullOrWhiteSpace(unfinished.Title) ? "без назви" : unfinished.Title)}»: потрібні назва, урок від {MinLessonLength} символів і практична робота від {MinPracticeLength}.";
         foreach (var questions in Tests)
         {
             if (questions.Length != LearningRules.QuestionsPerTest) return $"Кожен тест має містити рівно {LearningRules.QuestionsPerTest} питань.";
@@ -74,6 +75,8 @@ public sealed record Curriculum(string[] Outcomes, string Prerequisites, CourseM
         return null;
     }
 
+    private static bool IsUnfinished(CourseModule m) => string.IsNullOrWhiteSpace(m.Title)
+        || m.Lesson.Trim().Length < MinLessonLength || m.Practice.Trim().Length < MinPracticeLength;
     private static bool FitsModule(CourseModule m) => m is { Title: not null, Lesson: not null, Practice: not null, Questions: not null }
         && IsModuleKey(m.Key) && m.Key != FinalKey && m.Title.Length <= 160 && m.Minutes is >= 20 and <= 1200
         && m.Lesson.Length <= 40000 && m.Practice.Length <= 12000;

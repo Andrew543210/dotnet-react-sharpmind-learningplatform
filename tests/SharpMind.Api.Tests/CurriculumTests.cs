@@ -14,7 +14,7 @@ public sealed class CurriculumTests
     private const string Structure = "некоректну структуру";
     private const string QuestionLimits = "Питання потребує тексту";
     private const string Goals = "передумови";
-    private const string ModuleParts = "Кожному модулю потрібні";
+    private const string ModuleParts = "урок від 1200 символів і практична робота від 300";
     private const string Answers = "4 різних відповідей";
 
     private static Curriculum Module(Func<CourseModule, CourseModule> change) =>
@@ -68,6 +68,8 @@ public sealed class CurriculumTests
         ["blank prerequisites"] = (() => Valid with { Prerequisites = " " }, Goals),
         ["one module"] = (() => Valid with { Modules = Valid.Modules[..1] }, "від 2 до 20 модулів"),
         ["a blank title"] = (() => Module(m => m with { Title = " " }), ModuleParts),
+        ["a blank title by its name"] = (() => Module(m => m with { Title = " " }), "Модуль «без назви»"),
+        ["a named module with a blank lesson"] = (() => Module(m => m with { Title = "Стан", Lesson = new string(' ', 1200) }), "Модуль «Стан»"),
         ["a short lesson"] = (() => Module(m => m with { Lesson = new string('a', 1199) }), ModuleParts),
         ["a blank practice"] = (() => Module(m => m with { Practice = " " }), ModuleParts),
         ["a short practice"] = (() => Module(m => m with { Practice = new string('a', 299) }), ModuleParts),
