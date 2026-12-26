@@ -28,7 +28,8 @@ public static class ApiCalls
         version
     };
 
-    public static object Account(string role, bool isDisabled = false) => new { role, isDisabled };
+    public static object Account(string role, bool isDisabled = false, string previousRole = AppRoles.Student) =>
+        new { role, isDisabled, previousRole, wasDisabled = false };
 
     public static object Attempt(Dictionary<string, int> answers) => new { requestId = Guid.NewGuid(), answers };
 

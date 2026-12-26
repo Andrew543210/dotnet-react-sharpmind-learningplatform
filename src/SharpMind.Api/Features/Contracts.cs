@@ -65,7 +65,10 @@ public sealed record ReplyRequest(
 public sealed record UserUpdate(
     [Display(Name = "Роль"), Required(ErrorMessage = Empty), AllowedValues(AppRoles.Student, AppRoles.Mentor, AppRoles.Admin, ErrorMessage = NotAllowed)]
     string Role,
-    [property: JsonRequired] bool IsDisabled);
+    [property: JsonRequired] bool IsDisabled,
+    [Display(Name = "Попередня роль"), Required(ErrorMessage = Empty)]
+    string PreviousRole,
+    [property: JsonRequired] bool WasDisabled);
 
 public sealed record AssignmentRequest(
     [Display(Name = "Ментор"), Required(ErrorMessage = Empty)]

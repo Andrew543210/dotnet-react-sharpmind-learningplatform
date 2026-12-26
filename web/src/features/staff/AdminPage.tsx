@@ -59,8 +59,15 @@ export function AdminPage() {
 }
 function UserForm({ user, refresh }: { user: Account; refresh: () => void }) {
   const auth = useAuth()
+  const [opened, setOpened] = useState(user)
   const [role, setRole] = useState<Role>(user.role)
   const [disabled, setDisabled] = useState(user.isDisabled)
+  // The list may bring rights another admin has changed meanwhile, and the form starts again from them.
+  if (user.role !== opened.role || user.isDisabled !== opened.isDisabled) {
+    setOpened(user)
+    setRole(user.role)
+    setDisabled(user.isDisabled)
+  }
   const action = useAction()
   useUnsaved(role !== user.role || disabled !== user.isDisabled || action.pending)
   return (
@@ -69,7 +76,9 @@ function UserForm({ user, refresh }: { user: Account; refresh: () => void }) {
       onSubmit={(e) => {
         e.preventDefault()
         action.run(async () => {
-          await api.send(`/admin/users/${user.id}`, { role, isDisabled: disabled }, 'PUT')
+          const previous = { previousRole: user.role, wasDisabled: user.isDisabled }
+          const rights = { role, isDisabled: disabled, ...previous }
+          await api.send(`/admin/users/${user.id}`, rights, 'PUT')
           refresh()
         }, 'Права збережено.')
       }}

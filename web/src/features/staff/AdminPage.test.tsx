@@ -30,10 +30,35 @@ it('changes the rights of another account but not of the own one', async () => {
   expect(await other.findByText('Права збережено.')).toBeInTheDocument()
   expect(send).toHaveBeenCalledExactlyOnceWith(
     '/admin/users/Student-1',
-    { role: 'Mentor', isDisabled: true },
+    { role: 'Mentor', isDisabled: true, previousRole: 'Student', wasDisabled: false },
     'PUT',
   )
   await waitFor(() => expect(save).toBeDisabled())
+})
+
+it('starts a form again when another admin has changed the account', async () => {
+  const second = { ...student, id: 'Student-2', fullName: 'Ірина Бондар' }
+  let rows = [student, second]
+  vi.spyOn(api, 'send').mockImplementation(async () => {
+    rows = [
+      { ...student, isDisabled: true },
+      { ...second, role: 'Mentor' },
+    ]
+    return undefined as never
+  })
+  renderPage(<AdminPage />, {
+    at: '/admin',
+    user: person('Admin'),
+    answers: { '/admin/users': () => ({ total: 2, items: rows }) },
+  })
+  const row = (name: string) => within(screen.getByText(name).closest('form')!)
+  await screen.findByText('Олег Коваль')
+  await userEvent.selectOptions(row('Олег Коваль').getByRole('combobox'), 'Admin')
+  await userEvent.selectOptions(row('Ірина Бондар').getByRole('combobox'), 'Mentor')
+  await userEvent.click(row('Ірина Бондар').getByRole('button', { name: 'Зберегти' }))
+  await waitFor(() => expect(row('Олег Коваль').getByRole('checkbox')).toBeChecked())
+  expect(row('Олег Коваль').getByRole('combobox')).toHaveValue('Student')
+  expect(row('Олег Коваль').getByRole('button', { name: 'Зберегти' })).toBeDisabled()
 })
 
 it('keeps the search in the address', async () => {

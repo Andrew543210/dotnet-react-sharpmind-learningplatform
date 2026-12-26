@@ -41,6 +41,8 @@ public static class AdminEndpoints
         foreach (var account in new[] { id, me.Id }.Order(StringComparer.Ordinal)) await db.LockUser(account);
         Require(await db.Users.AnyAsync(u => u.Id == me.Id && u.Role == AppRoles.Admin && !u.IsDisabled), "Ваші права вже змінено. Оновіть сторінку.", 403);
         var user = await users.FindByIdAsync(id) ?? throw Missing();
+        // The form says which rights it was opened with, so an old one cannot undo a change its admin has not seen.
+        Require(user.Role == request.PreviousRole && user.IsDisabled == request.WasDisabled, "Права цього користувача вже змінено. Оновіть сторінку.", 409);
         var staysActiveStaff = AppRoles.IsStaff(request.Role) && !request.IsDisabled;
         Require(staysActiveStaff || !await db.Courses.AnyAsync(c => c.MentorId == id && !c.IsArchived),
             "Спочатку перепризначте або архівуйте курси цього ментора.", 409);

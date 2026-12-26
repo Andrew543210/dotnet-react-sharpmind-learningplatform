@@ -131,7 +131,7 @@ public sealed class StaffScenarioTests(ApiFixture f) : IClassFixture<ApiFixture>
         var id = await Create(owner, "scenario-owned", f.Content);
         var version = await Version(admin, id);
 
-        Assert.Equal(HttpStatusCode.Conflict, await f.Send(admin, $"/api/admin/users/{mentorId}", ApiCalls.Account(AppRoles.Student), HttpMethod.Put).Status());
+        Assert.Equal(HttpStatusCode.Conflict, await f.Send(admin, $"/api/admin/users/{mentorId}", ApiCalls.Account(AppRoles.Student, previousRole: AppRoles.Mentor), HttpMethod.Put).Status());
         Assert.Equal(HttpStatusCode.NotFound, await f.Send(admin, "/api/admin/users/missing-user", ApiCalls.Account(AppRoles.Student), HttpMethod.Put).Status());
         Assert.Equal(HttpStatusCode.BadRequest, await f.Send(admin, $"/api/admin/courses/{id}/mentor", new { mentorId = studentId, version }).Status());
         Assert.Equal(HttpStatusCode.Conflict, await f.Send(admin, $"/api/admin/courses/{id}/mentor", new { mentorId = f.StudentId, version = version + 1 }).Status());
