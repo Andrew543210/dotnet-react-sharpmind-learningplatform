@@ -143,25 +143,25 @@ export function CatalogPage() {
         </label>
       </div>
       <Loaded query={query}>
-        {({ items, total }) =>
-          items.length > 0 ? (
-            <>
+        {({ items, total }) => (
+          <>
+            {items.length > 0 ? (
               <div className="course-grid">
                 {items.map((course) => (
                   <CourseCard key={course.id} course={course} />
                 ))}
               </div>
-              <Pagination page={page} total={total} size={12} onChange={setPage} />
-            </>
-          ) : (
-            <Empty title="За цими умовами курсів немає">
-              <p>Змініть пошук або оберіть інший напрям.</p>
-              <button className="button secondary" onClick={clear}>
-                Очистити фільтри
-              </button>
-            </Empty>
-          )
-        }
+            ) : (
+              <Empty title="За цими умовами курсів немає">
+                <p>Змініть пошук або оберіть інший напрям.</p>
+                <button className="button secondary" onClick={clear}>
+                  Очистити фільтри
+                </button>
+              </Empty>
+            )}
+            <Pagination page={page} total={total} size={12} onChange={setPage} />
+          </>
+        )}
       </Loaded>
     </div>
   )

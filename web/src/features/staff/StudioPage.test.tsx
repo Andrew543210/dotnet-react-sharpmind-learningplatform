@@ -77,6 +77,22 @@ it('refuses a request only with an explanation', async () => {
   })
 })
 
+it('returns to the page that still has requests after the last one of its page is decided', async () => {
+  let decided = false
+  vi.spyOn(api, 'send').mockImplementation(async () => {
+    decided = true
+    return undefined as never
+  })
+  const { router } = open('?tab=enrollments&page=2', {
+    '/staff/enrollments?page=1': { items: [{ ...request, studentName: 'Олег' }], total: 50 },
+    '/staff/enrollments?page=2': () =>
+      decided ? { items: [], total: 50 } : { items: [request], total: 51 },
+  })
+  await userEvent.click(await screen.findByRole('button', { name: 'Схвалити' }))
+  expect(await screen.findByText('Олег')).toBeInTheDocument()
+  expect(router.state.location.search).toBe('?tab=enrollments')
+})
+
 it('keeps the comment when approving fails and shows decided requests on demand', async () => {
   vi.spyOn(api, 'send').mockRejectedValue(new Error('Рішення вже прийнято.'))
   const { get } = open('?tab=enrollments', {

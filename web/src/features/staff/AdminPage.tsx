@@ -39,20 +39,20 @@ export function AdminPage() {
         <button type="submit">Знайти</button>
       </form>
       <Loaded query={query}>
-        {({ items, total }) =>
-          items.length > 0 ? (
-            <>
+        {({ items, total }) => (
+          <>
+            {items.length > 0 ? (
               <div className="admin-users">
                 {items.map((u) => (
                   <UserForm key={u.id} user={u} refresh={query.refresh} />
                 ))}
               </div>
-              <Pagination page={page} total={total} onChange={setPage} />
-            </>
-          ) : (
-            <Empty title="Користувачів не знайдено" />
-          )
-        }
+            ) : (
+              <Empty title="Користувачів не знайдено" />
+            )}
+            <Pagination page={page} total={total} onChange={setPage} />
+          </>
+        )}
       </Loaded>
     </div>
   )

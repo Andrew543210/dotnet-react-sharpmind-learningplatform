@@ -126,7 +126,7 @@ export function useUnsavedNavigation() {
 export function useListParams() {
   const [params, setParams] = useSearchParams()
   const page = Math.max(1, Math.trunc(Number(params.get('page'))) || 1)
-  const update = (changes: Record<string, string | null>) =>
+  const update = (changes: Record<string, string | null>, options?: { replace: boolean }) =>
     setParams((current) => {
       const next = new URLSearchParams(current)
       for (const [name, value] of Object.entries(changes))
@@ -134,13 +134,14 @@ export function useListParams() {
         else next.delete(name)
       if (!('page' in changes)) next.delete('page')
       return next
-    })
+    }, options)
   return {
     params,
     page,
     update,
     clear: () => setParams({}),
-    setPage: (value: number) => update({ page: value > 1 ? String(value) : null }),
+    setPage: (value: number, options?: { replace: boolean }) =>
+      update({ page: value > 1 ? String(value) : null }, options),
   }
 }
 
