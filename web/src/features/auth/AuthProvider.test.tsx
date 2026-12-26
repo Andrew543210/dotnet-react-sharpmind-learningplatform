@@ -72,6 +72,19 @@ it('keeps unsaved work on the page when the session expires and resumes after a 
   expect(screen.getByRole('textbox', { name: 'Чернетка' })).toHaveValue('Незбережена відповідь')
 })
 
+it('sends no change into the account another tab has signed in to', async () => {
+  const fetch = vi.fn(async (path: string) =>
+    Response.json(path.endsWith('/csrf') ? { token: 't-1', userId: 's2' } : student),
+  )
+  vi.stubGlobal('fetch', fetch)
+  renderApp('/support')
+  expect(await screen.findByRole('textbox', { name: 'Чернетка' })).toBeInTheDocument()
+  await act(() => expect(api.send('/support', {})).rejects.toMatchObject({ status: 401 }))
+  expect(screen.getByText(/Сесія завершилась/)).toBeInTheDocument()
+  expect(fetch.mock.calls.map(([path]) => path)).toEqual(['/api/auth/me', '/api/auth/csrf'])
+  vi.unstubAllGlobals()
+})
+
 it('clears the previous account from the page after signing out', async () => {
   const user = userEvent.setup()
   vi.spyOn(api, 'get').mockResolvedValue(student)

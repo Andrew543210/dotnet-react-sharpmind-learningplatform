@@ -8,6 +8,7 @@ export class ApiError extends Error {
 // Wrong credentials on these endpoints are also 401, but they do not mean an existing session expired.
 const credentialPaths = new Set(['/auth/login', '/auth/register'])
 export const sessionExpiredEvent = 'sharpmind:session-expired'
+const sessionEnded = 'Сесія завершилась. Увійдіть до облікового запису.'
 export const offlineMessage = 'Немає з’єднання із сервером. Перевірте інтернет і повторіть.'
 export const unexpectedMessage =
   'Сервер повернув неочікувану відповідь. Оновіть сторінку й повторіть.'
@@ -15,7 +16,7 @@ const isJson = (response: Response) =>
   /^application\/(problem\+)?json\b/.test(response.headers.get('content-type') ?? '')
 
 const fallbackMessages: Record<number, string> = {
-  401: 'Сесія завершилась. Увійдіть до облікового запису.',
+  401: sessionEnded,
   403: 'Для цієї дії немає доступу.',
   429: 'Забагато спроб. Зачекайте та повторіть.',
 }
@@ -53,9 +54,23 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     throw new ApiError(unexpectedMessage, response.status)
   })) as T
 }
-const csrfHeader = async () => ({
-  'X-CSRF-TOKEN': (await request<{ token: string }>('/auth/csrf')).token,
-})
+
+// The account whose pages this tab shows, null for a visitor.
+let account: string | null = null
+export const actAs = (userId: string | null) => {
+  account = userId
+}
+
+async function csrfHeader() {
+  const { token, userId } = await request<{ token: string; userId: string | null }>('/auth/csrf')
+  // Tabs share the cookie: after another tab signed in as somebody else, a change made here would land in their account.
+  if (account !== null && userId !== account) {
+    window.dispatchEvent(new Event(sessionExpiredEvent))
+    throw new ApiError(sessionEnded, 401)
+  }
+  return { 'X-CSRF-TOKEN': token }
+}
+
 export const api = {
   get: <T>(path: string, signal?: AbortSignal) => request<T>(path, signal ? { signal } : {}),
   async send<T = void>(path: string, body?: unknown, method = 'POST'): Promise<T> {

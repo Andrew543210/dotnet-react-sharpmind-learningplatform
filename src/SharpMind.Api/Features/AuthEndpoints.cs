@@ -25,7 +25,9 @@ public static class AuthEndpoints
         auth.MapPost("/password", ChangePassword).RequireRateLimiting(RateLimits.Auth);
     }
 
-    private static CsrfToken Csrf(IAntiforgery antiforgery, HttpContext context) => new(antiforgery.GetAndStoreTokens(context).RequestToken);
+    // The page compares the account with the one it shows: another tab may have signed in as somebody else.
+    private static CsrfToken Csrf(IAntiforgery antiforgery, CurrentUser me, HttpContext context) =>
+        new(antiforgery.GetAndStoreTokens(context).RequestToken, me.VisitorId);
 
     private static async Task<Results<Ok<UserProfile>, NoContent>> Me(ClaimsPrincipal principal, UserManager<AppUser> users)
     {

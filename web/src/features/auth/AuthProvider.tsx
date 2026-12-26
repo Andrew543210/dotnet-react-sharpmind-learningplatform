@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { api, sessionExpiredEvent } from '../../shared/api'
+import { actAs, api, sessionExpiredEvent } from '../../shared/api'
 import { AuthContext } from './AuthContext'
 import type { User } from '../../shared/contracts'
 
@@ -13,6 +13,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signedIn = useRef(false)
   useEffect(() => {
     signedIn.current = user !== null
+    actAs(user?.id ?? null)
   }, [user])
   useEffect(() => {
     const controller = new AbortController()

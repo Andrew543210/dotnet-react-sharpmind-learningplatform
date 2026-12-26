@@ -7,7 +7,7 @@ public sealed record CreatedNumber(int Id);
 public sealed record SavedVersion(int Version);
 public sealed record CreatedGuid(Guid Id);
 
-public sealed record CsrfToken(string? Token);
+public sealed record CsrfToken(string? Token, string? UserId);
 public sealed record UserProfile(string Id, string FullName, string? Email, string Role);
 public sealed record UserAccount(string Id, string FullName, string? Email, string Role, bool IsDisabled);
 public sealed record MentorOption(string Id, string FullName);

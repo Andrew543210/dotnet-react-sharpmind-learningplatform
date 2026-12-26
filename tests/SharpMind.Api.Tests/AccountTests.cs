@@ -57,6 +57,16 @@ public sealed class AccountTests(ApiFixture f) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task TheCsrfTokenNamesTheAccountItIsFor()
+    {
+        using var visitor = f.CreateClient();
+        Assert.Null((await visitor.GetJson("/api/auth/csrf")).Text("userId"));
+        var id = await f.AddUser("token-owner");
+        using var owner = await f.Login("token-owner");
+        Assert.Equal(id, (await owner.GetJson("/api/auth/csrf")).Text("userId"));
+    }
+
+    [Fact]
     public async Task ABlockedAccountLosesItsSessionEvenWithoutANewSecurityStamp()
     {
         using var student = await f.Login("student");
