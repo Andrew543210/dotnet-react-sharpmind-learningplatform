@@ -23,6 +23,8 @@ public static class PageEndpoints
         pages.MapGet("/sitemap.xml", Sitemap);
         // Every other page belongs to one person or needs an account.
         pages.MapFallback("/{*path:nonfile}", Hidden).WithMetadata(new HttpMethodMetadata(Reading));
+        // Without it a missing file would match no endpoint, and the rule for those asks a visitor to sign in.
+        pages.MapFallback("/{*path:file}", NotFound () => TypedResults.NotFound());
     }
 
     private static Task<Results<ContentHttpResult, NotFound>> Catalog(HttpContext context, PageTemplate template) => Show(context, template, new(

@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
@@ -80,6 +81,14 @@ public sealed class PageTests(ApiFixture f) : IClassFixture<ApiFixture>, IDispos
 
         foreach (var address in new[] { "/", "/about", $"/courses/{f.CourseId}" }) Assert.Contains($"<loc>http://localhost{address}</loc>", map);
         Assert.DoesNotContain($"/courses/{draft}<", map);
+    }
+
+    [Fact]
+    public async Task AMissingFileIsNotFoundForAVisitorToo()
+    {
+        using var client = await Site();
+        foreach (var address in new[] { "/assets/app-of-an-old-release.js", "/apple-touch-icon.png" })
+            Assert.Equal(HttpStatusCode.NotFound, await client.GetAsync(address).Status());
     }
 
     [Fact]

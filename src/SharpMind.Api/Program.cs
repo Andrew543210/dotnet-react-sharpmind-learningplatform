@@ -50,6 +50,8 @@ app.UseStaticFiles(new StaticFileOptions
     OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl =
         ctx.Context.Request.Path.StartsWithSegments("/assets") ? "public, max-age=31536000, immutable" : "public, max-age=3600"
 });
+// After the files, or the fallback for a missing file would answer for every file there is.
+app.UseRouting();
 // A client over its limit is refused before its session costs a query.
 app.UseRateLimiter();
 app.UseAuthentication();
