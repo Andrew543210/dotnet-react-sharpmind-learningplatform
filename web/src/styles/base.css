@@ -98,7 +98,7 @@ input,
 select,
 textarea {
   width: 100%;
-  border: 1px solid var(--olive-200);
+  border: 1px solid var(--olive-500);
   padding: 11px 13px;
   background: var(--paper);
   color: var(--ink);
