@@ -6,7 +6,7 @@ test('mentor can add photo and video materials; student cannot use studio', asyn
   await login(page, 'mentor@demo.sharpmind.test')
   await page.getByRole('link', { name: 'Новий курс' }).click()
   await page.getByLabel('Назва', { exact: true }).fill('Медіакурс для наскрізної перевірки')
-  await page.getByLabel('Коротка адреса курсу').fill('e2e-media-course')
+  await page.getByLabel('Код курсу').fill('e2e-media-course')
   await page
     .getByLabel('Опис', { exact: true })
     .fill('Тестова чернетка для перевірки завантаження фото та відео до навчальної програми.')

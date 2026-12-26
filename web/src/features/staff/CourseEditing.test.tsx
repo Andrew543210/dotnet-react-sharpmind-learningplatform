@@ -34,7 +34,7 @@ it('creates a draft with a module and its test and opens it for editing', async 
   const { router } = open(course, '/studio/courses/new')
   expect(screen.getByRole('heading', { level: 1, name: 'Почнімо з ідеї' })).toBeInTheDocument()
   set('Назва', '  Новий курс ')
-  set('Коротка адреса курсу', 'new-course')
+  set('Код курсу', 'new-course')
   set('Напрям', 'DevOps')
   set('Рівень', 'Advanced')
   set('Опис', 'Опис нового курсу, достатньо довгий для перевірки.')

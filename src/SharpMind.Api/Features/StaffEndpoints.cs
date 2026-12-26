@@ -44,6 +44,7 @@ public static class StaffEndpoints
         await using var tx = await db.Database.BeginTransactionAsync();
         await db.LockUser(me.Id);
         Require(await IsActiveStaff(db, me.Id), "Для цієї дії немає доступу.", 403);
+        await RequireFreeCode(db, request.Slug);
         var course = new Course { MentorId = me.Id };
         Apply(request, course);
         db.Courses.Add(course);
@@ -63,6 +64,7 @@ public static class StaffEndpoints
             "Перед видаленням модуля видаліть його медіаматеріали.", 409);
         Require(!changed || !await db.HasStudents(id), "За цим курсом уже навчаються. Створіть новий курс для зміненої програми.", 409);
         if (course.IsPublished) RequireValid(request.Content.Validate());
+        await RequireFreeCode(db, request.Slug, id);
         Apply(request, course);
         course.Version++;
         await db.SaveChangesAsync();
@@ -178,6 +180,9 @@ public static class StaffEndpoints
         await tx.CommitAsync();
         return TypedResults.NoContent();
     }
+
+    private static async Task RequireFreeCode(AppDbContext db, string slug, int courseId = 0) =>
+        Require(!await db.Courses.AnyAsync(c => c.Slug == slug && c.Id != courseId), $"Код курсу «{slug}» уже зайнятий. Оберіть інший.", 409);
 
     private static async Task<Course> LockOwned(AppDbContext db, CurrentUser me, int id, int version)
     {

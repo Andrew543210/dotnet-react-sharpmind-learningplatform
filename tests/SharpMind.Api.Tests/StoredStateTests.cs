@@ -10,12 +10,27 @@ namespace SharpMind.Api.Tests;
 public sealed class StoredStateTests(ApiFixture f) : IClassFixture<ApiFixture>
 {
     [Fact]
-    public async Task ATakenAddressIsAConflictInsteadOfAServerError()
+    public async Task ATakenCodeIsNamed()
     {
         using var mentor = await f.Login("mentor");
-        var response = await f.Send(mentor, "/api/staff/courses", ApiCalls.Course("test-react", f.Content));
-        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-        Assert.Equal("Такий запис уже існує. Оновіть сторінку.", (await response.Json()).Text("title"));
+        var created = await f.Send(mentor, "/api/staff/courses", ApiCalls.Course("other-react", f.Content));
+        var own = await mentor.GetJson($"/api/staff/courses/{f.CourseId}");
+        var renamed = await f.Send(mentor, $"/api/staff/courses/{f.CourseId}", ApiCalls.Course("other-react", f.Content, own.Number("version")), HttpMethod.Put);
+        foreach (var response in new[] { created, renamed })
+        {
+            Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+            Assert.Contains("«other-react» уже зайнятий", (await response.Json()).Text("title"));
+        }
+    }
+
+    [Fact]
+    public async Task OneOfTheCoursesCreatedAtOnceGetsTheCode()
+    {
+        using var mentor = await f.Login("mentor");
+        using var other = await f.Login("foreignmentor");
+        var created = await Task.WhenAll(new[] { mentor, other, mentor, other }.Select(staff => f.Send(staff, "/api/staff/courses", ApiCalls.Course("created-at-once", f.Content)).Status()));
+        Assert.Single(created, HttpStatusCode.OK);
+        Assert.Equal(3, created.Count(status => status == HttpStatusCode.Conflict));
     }
 
     [Fact]

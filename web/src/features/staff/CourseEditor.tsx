@@ -94,7 +94,7 @@ export function CourseEditor({
                 />
               </label>
               <label>
-                Коротка адреса курсу
+                Код курсу
                 <input
                   value={course.slug}
                   onChange={(e) => setCourse({ ...course, slug: e.target.value })}

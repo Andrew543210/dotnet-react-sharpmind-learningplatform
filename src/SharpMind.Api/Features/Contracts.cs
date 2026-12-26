@@ -76,7 +76,7 @@ public sealed record AssignmentRequest(
     [property: JsonRequired] int Version);
 
 public sealed record CourseRequest(
-    [Display(Name = "Адреса курсу"), Required(ErrorMessage = Empty), RegularExpression(Course.SlugPattern, ErrorMessage = NotAllowed), MaxLength(100, ErrorMessage = TooLong)]
+    [Display(Name = "Код курсу"), Required(ErrorMessage = Empty), RegularExpression(Course.SlugPattern, ErrorMessage = NotAllowed), MaxLength(100, ErrorMessage = TooLong)]
     string Slug,
     [Display(Name = "Назва"), Required(ErrorMessage = Empty), StringLength(160, MinimumLength = 5, ErrorMessage = WrongLength)]
     string Title,
