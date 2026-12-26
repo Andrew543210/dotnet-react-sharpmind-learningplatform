@@ -749,10 +749,6 @@
     padding: 20px;
   }
 
-  .certificate-rules {
-    display: none;
-  }
-
   .course-aside .eyebrow {
     font-size: 0.625rem;
   }
@@ -843,10 +839,6 @@
 
   .course-aside > .course-cover strong {
     font-size: 2.1875rem;
-  }
-
-  .course-aside .certificate-rules {
-    display: block;
   }
 
   .detail-layout {
