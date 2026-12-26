@@ -35,6 +35,8 @@ public sealed class HealthTests(ApiFixture f) : IClassFixture<ApiFixture>
     [Theory]
     [InlineData("http://+:8080", null, "http://localhost:8080/api/health/ready")]
     [InlineData("https://+:8443;http://*:5080", null, "http://localhost:5080/api/health/ready")]
+    [InlineData("http://+", null, "http://localhost:80/api/health/ready")]
+    [InlineData("http://[::]:8080/", null, "http://localhost:8080/api/health/ready")]
     [InlineData(null, "9000", "http://localhost:9000/api/health/ready")]
     [InlineData(null, null, "http://localhost:8080/api/health/ready")]
     public void TheContainerProbeCallsThePortTheServerListensOn(string? urls, string? ports, string expected) =>

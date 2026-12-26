@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 
 namespace SharpMind.Api.Infrastructure;
@@ -27,7 +28,7 @@ public static class Health
             using var response = await http.SendAsync(request);
             return response.IsSuccessStatusCode ? 0 : 1;
         }
-        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or UriFormatException) { return 1; }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or FormatException) { return 1; }
     }
 
     // The container probe calls the address the server really listens on, not a fixed port.
@@ -36,7 +37,7 @@ public static class Health
         var http = urls?.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .FirstOrDefault(u => u.StartsWith("http://", StringComparison.OrdinalIgnoreCase));
         var port = http is null ? httpPorts?.Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault() ?? "8080"
-            : http[(http.LastIndexOf(':') + 1)..].TrimEnd('/');
+            : BindingAddress.Parse(http).Port.ToString(CultureInfo.InvariantCulture);
         return new Uri($"http://localhost:{port}/api/health/ready");
     }
 
