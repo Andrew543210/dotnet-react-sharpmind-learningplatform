@@ -74,24 +74,28 @@ function ContinueLearning({ detail, action }: Omit<Props, 'refresh'>) {
   )
 }
 function Apply({ detail, action, refresh }: Props) {
-  const { enrollment } = detail
+  const { course, enrollment } = detail
   const rejected = enrollment?.status === 'Rejected'
   const label = rejected ? 'Подати заявку повторно' : 'Подати заявку'
   return (
     <>
-      <button
-        className="button full"
-        disabled={action.pending}
-        onClick={() =>
-          action.run(async () => {
-            await api.send(`/courses/${detail.course.id}/enroll`)
-            refresh()
-          }, 'Заявку надіслано ментору.')
-        }
-      >
-        {action.pending ? 'Надсилаємо…' : label}
-        <ArrowRight size={17} />
-      </button>
+      {course.isPublished ? (
+        <button
+          className="button full"
+          disabled={action.pending}
+          onClick={() =>
+            action.run(async () => {
+              await api.send(`/courses/${course.id}/enroll`)
+              refresh()
+            }, 'Заявку надіслано ментору.')
+          }
+        >
+          {action.pending ? 'Надсилаємо…' : label}
+          <ArrowRight size={17} />
+        </button>
+      ) : (
+        <p>Курс більше не приймає заявки.</p>
+      )}
       {rejected && (
         <p className="notice error">
           {statuses.Rejected}: {enrollment.decisionReason}

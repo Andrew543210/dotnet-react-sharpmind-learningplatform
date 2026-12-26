@@ -54,7 +54,8 @@ public static class CourseEndpoints
             .Select(e => new EnrollmentState(e.Id, e.Status, e.DecisionReason)).SingleOrDefaultAsync(aborted);
         var isPublic = card.IsPublished && !card.IsArchived;
         var isStudent = enrollment?.Status == EnrollmentStatus.Approved;
-        Require(isPublic || isStudent || course.MentorId == me.VisitorId || me.IsAdmin, "Курс недоступний.", 404);
+        // Whoever applied keeps the page of a hidden or archived course, because it shows the decision.
+        Require(isPublic || enrollment is not null || course.MentorId == me.VisitorId || me.IsAdmin, "Курс недоступний.", 404);
         var content = Curriculum.FromJson(course.CurriculumJson);
         return new(card, content.Outcomes, content.Prerequisites, ModuleOutline.Of(content), enrollment,
             isStudent ? await learning.Status(enrollment!.Id, content, cancellationToken: aborted) : null, LearningRules.Public);

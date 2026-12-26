@@ -55,6 +55,20 @@ it('applies for a course and then shows the request as waiting', async () => {
   expect(send).toHaveBeenCalledExactlyOnceWith('/courses/3/enroll')
 })
 
+it('shows the decision on a closed course without offering to apply', async () => {
+  open(
+    {
+      ...detail,
+      course: { ...course, isPublished: false, isArchived: true },
+      enrollment: { id: 1, status: 'Rejected', decisionReason: 'Курс перенесено в архів.' },
+    },
+    person('Student'),
+  )
+  expect(await screen.findByText(/Курс перенесено в архів/)).toBeInTheDocument()
+  expect(screen.getByText('Курс більше не приймає заявки.')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /Подати заявку/ })).not.toBeInTheDocument()
+})
+
 it('explains a refusal and lets the student apply again', async () => {
   open(
     { ...detail, enrollment: { id: 1, status: 'Rejected', decisionReason: 'Спершу основи JS.' } },

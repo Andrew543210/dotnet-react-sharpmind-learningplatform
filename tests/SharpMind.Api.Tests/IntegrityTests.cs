@@ -24,6 +24,8 @@ public sealed class IntegrityTests(ApiFixture f) : IClassFixture<ApiFixture>
             .Single(x => x.GetProperty("course").Number("id") == courseId);
         Assert.Equal("Rejected", mine.Text("enrollmentStatus"));
         Assert.False(string.IsNullOrWhiteSpace(mine.Text("decisionReason")));
+        Assert.Equal("Rejected", (await student.GetJson($"/api/courses/{courseId}")).GetProperty("enrollment").Text("status"));
+        Assert.Equal(HttpStatusCode.NotFound, await f.CreateClient().GetAsync($"/api/courses/{courseId}").Status());
         Assert.Equal(HttpStatusCode.Conflict, await f.Send(student, $"/api/courses/{courseId}/enroll").Status());
         var pending = await mentor.GetJson("/api/staff/enrollments");
         Assert.DoesNotContain(pending.Items(), x => x.Number("courseId") == courseId);
