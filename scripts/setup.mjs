@@ -1,8 +1,11 @@
+import { parseArgs } from 'node:util'
 import { ensureEnvironment, loadEnvironment } from './environment.mjs'
 import { compose, enterRoot, run } from './process.mjs'
 
-const demo = process.argv.includes('--demo')
-if (demo && process.argv.includes('--empty')) throw new Error('Choose --demo or --empty, not both.')
+const { demo, empty } = parseArgs({
+  options: { demo: { type: 'boolean' }, empty: { type: 'boolean' } },
+}).values
+if (demo && empty) throw new Error('Choose --demo or --empty, not both.')
 enterRoot()
 ensureEnvironment()
 loadEnvironment()

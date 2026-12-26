@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
-// Every script works from the repository root, wherever it is started.
+// A script that calls it works from the repository root, wherever it is started.
 export const enterRoot = () => process.chdir(fileURLToPath(new URL('..', import.meta.url)))
 
 // npm is a script on Windows and starts only through a shell, which takes the whole command as one line.
