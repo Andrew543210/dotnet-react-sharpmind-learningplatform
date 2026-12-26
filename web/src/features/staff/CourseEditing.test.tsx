@@ -84,7 +84,7 @@ it('creates a draft with a module and its test and opens it for editing', async 
 })
 
 it('reorders modules and removes one only after a confirmation', async () => {
-  const send = vi.spyOn(api, 'send').mockResolvedValue(undefined)
+  const send = vi.spyOn(api, 'send').mockResolvedValue({ version: 4 })
   const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true)
   open(course)
   await userEvent.click(await screen.findByText('1. Стан'))

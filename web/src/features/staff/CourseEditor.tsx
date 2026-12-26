@@ -46,9 +46,10 @@ export function CourseEditor({
   const save = async () => {
     const payload = tidy(course)
     if (initial.id) {
-      await api.send(`/staff/courses/${initial.id}`, payload, 'PUT')
-      setCourse(payload)
-      setSaved(payload)
+      const path = `/staff/courses/${initial.id}`
+      const { version } = await api.send<{ version: number }>(path, payload, 'PUT')
+      setCourse({ ...payload, version })
+      setSaved({ ...payload, version })
       refresh?.('Зміни збережено.')
       return
     }

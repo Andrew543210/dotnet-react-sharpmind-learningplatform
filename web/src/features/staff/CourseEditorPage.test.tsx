@@ -35,7 +35,7 @@ it('keeps unsaved edits when assigning a mentor gives the course a new version',
   await user.type(title, 'React, стан і форми')
   const send = vi.spyOn(api, 'send').mockImplementation(async (path: string) => {
     if (path.endsWith('/mentor')) server = { ...course, mentorId: 'm2', version: 4 }
-    return undefined as never
+    return { version: 5 } as never
   })
   await user.selectOptions(
     await screen.findByRole('combobox', { name: 'Відповідальний ментор' }),
@@ -55,6 +55,29 @@ it('keeps unsaved edits when assigning a mentor gives the course a new version',
   )
 })
 
+it('saves again although the page could not be reloaded after the first time', async () => {
+  const user = userEvent.setup()
+  let reachable = true
+  const loads = renderEditor(() => {
+    if (!reachable) throw new Error('Немає з’єднання')
+    return course
+  })
+  const title = await screen.findByRole('textbox', { name: 'Назва' })
+  const send = vi.spyOn(api, 'send').mockResolvedValue({ version: 4 })
+  reachable = false
+  await user.type(title, '!')
+  await user.click(screen.getByRole('button', { name: 'Зберегти курс' }))
+  await waitFor(() => expect(loads()).toBe(2))
+  await user.type(title, '!')
+  await user.click(screen.getByRole('button', { name: 'Зберегти курс' }))
+  await waitFor(() => expect(send).toHaveBeenCalledTimes(2))
+  expect(send).toHaveBeenLastCalledWith(
+    '/staff/courses/5',
+    expect.objectContaining({ version: 4 }),
+    'PUT',
+  )
+})
+
 it('keeps the old version when someone else changed the content, so saving reports the conflict', async () => {
   const user = userEvent.setup()
   let server = course
@@ -63,7 +86,7 @@ it('keeps the old version when someone else changed the content, so saving repor
   const send = vi.spyOn(api, 'send').mockImplementation(async (path: string) => {
     if (path.endsWith('/mentor'))
       server = { ...course, title: 'Змінено іншим автором', mentorId: 'm2', version: 5 }
-    return undefined as never
+    return { version: 6 } as never
   })
   await user.click(await screen.findByRole('button', { name: 'Призначити' }))
   await waitFor(() => expect(loads()).toBe(2))

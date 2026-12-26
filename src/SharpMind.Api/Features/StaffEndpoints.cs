@@ -53,7 +53,7 @@ public static class StaffEndpoints
         return new(course.Id);
     }
 
-    private static async Task<NoContent> Update(int id, CourseRequest request, CurrentUser me, AppDbContext db)
+    private static async Task<SavedVersion> Update(int id, CourseRequest request, CurrentUser me, AppDbContext db)
     {
         RequireValid(request.Content.CheckDraft());
         await using var tx = await db.Database.BeginTransactionAsync();
@@ -69,7 +69,7 @@ public static class StaffEndpoints
         course.Version++;
         await db.SaveChangesAsync();
         await tx.CommitAsync();
-        return TypedResults.NoContent();
+        return new(course.Version);
     }
 
     private static async Task<NoContent> Publish(int id, int version, bool published, CurrentUser me, AppDbContext db)

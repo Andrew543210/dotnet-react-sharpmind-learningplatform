@@ -4,6 +4,7 @@ using SharpMind.Api.Domain;
 namespace SharpMind.Api.Features;
 
 public sealed record CreatedNumber(int Id);
+public sealed record SavedVersion(int Version);
 public sealed record CreatedGuid(Guid Id);
 
 public sealed record CsrfToken(string? Token);

@@ -42,7 +42,8 @@ public sealed class StaffScenarioTests(ApiFixture f) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.NotFound, await f.Send(stranger, $"/api/staff/courses/{id}", ApiCalls.Course("scenario-draft", f.Content, await Version(mentor, id)), HttpMethod.Put).Status());
 
         var stale = await Version(mentor, id);
-        Assert.Equal(HttpStatusCode.NoContent, await Save(mentor, id, "scenario-draft", f.Content));
+        var saved = await f.Send(mentor, $"/api/staff/courses/{id}", ApiCalls.Course("scenario-draft", f.Content, stale), HttpMethod.Put).Succeeds();
+        Assert.Equal(await Version(mentor, id), saved.Number("version"));
         Assert.Equal(HttpStatusCode.Conflict, await f.Send(mentor, $"/api/staff/courses/{id}", ApiCalls.Course("scenario-draft", Draft, stale), HttpMethod.Put).Status());
         Assert.Equal(HttpStatusCode.NoContent, await Publish(mentor, id));
         Assert.Equal(HttpStatusCode.BadRequest, await Save(mentor, id, "scenario-draft", Draft));
