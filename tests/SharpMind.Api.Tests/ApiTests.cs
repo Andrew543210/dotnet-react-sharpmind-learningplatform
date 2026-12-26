@@ -177,6 +177,26 @@ public sealed class ApiTests(ApiFixture f) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task ARequestIsAnsweredOnceAndTheStudentReadsTheAnswer()
+    {
+        var ticket = Ticket(await f.AddUser("support-answer"), "Question that waits for an answer");
+        await f.Store(ticket);
+        using var student = await f.Login("support-answer");
+        using var admin = await f.Login("admin");
+        var path = $"/api/support/{ticket.Id}/reply";
+        var answer = new { reply = "Your mentor has opened the course, please try again." };
+        Assert.Equal(HttpStatusCode.Forbidden, await f.Send(student, path, answer).Status());
+        Assert.Equal(HttpStatusCode.BadRequest, await f.Send(admin, path, new { reply = "Too short" }).Status());
+        Assert.Equal(HttpStatusCode.NotFound, await f.Send(admin, $"/api/support/{Guid.NewGuid()}/reply", answer).Status());
+        await f.Send(admin, path, answer).Succeeds();
+        await f.Send(admin, path, answer).Succeeds();
+        Assert.Equal(HttpStatusCode.Conflict, await f.Send(admin, path, new { reply = "A different answer to the same question." }).Status());
+        var read = Assert.Single((await student.GetJson("/api/support")).Items());
+        Assert.Equal(answer.reply, read.Text("reply"));
+        Assert.NotEqual(JsonValueKind.Null, read.GetProperty("resolvedAt").ValueKind);
+    }
+
+    [Fact]
     public async Task ConcurrentSupportRequestsKeepTheirIdentityAndTheDailyLimit()
     {
         var userId = await f.AddUser("support-burst");

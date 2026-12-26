@@ -139,5 +139,12 @@ public sealed class StaffScenarioTests(ApiFixture f) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.NotFound, await f.Send(admin, "/api/admin/courses/999999/mentor", new { mentorId, version }).Status());
         var mentors = await admin.GetJson("/api/admin/mentors");
         Assert.Contains(mentors.EnumerateArray(), m => m.Text("id") == mentorId);
+
+        var successorId = await f.AddUser("scenario-successor", AppRoles.Mentor);
+        using var successor = await f.Login("scenario-successor");
+        await f.Send(admin, $"/api/admin/courses/{id}/mentor", new { mentorId = successorId, version }).Succeeds();
+        Assert.Equal(version + 1, await Version(successor, id));
+        Assert.Equal(HttpStatusCode.NotFound, await owner.GetAsync($"/api/staff/courses/{id}").Status());
+        Assert.Equal(HttpStatusCode.NoContent, await f.Send(admin, $"/api/admin/users/{mentorId}", ApiCalls.Account(AppRoles.Student, previousRole: AppRoles.Mentor), HttpMethod.Put).Status());
     }
 }

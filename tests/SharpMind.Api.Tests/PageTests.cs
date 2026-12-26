@@ -2,6 +2,8 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
 using SharpMind.Api.Domain;
 
 namespace SharpMind.Api.Tests;
@@ -12,7 +14,9 @@ public sealed class PageTests(ApiFixture f) : IClassFixture<ApiFixture>, IDispos
 
     public void Dispose() => Directory.Delete(root, true);
 
-    private async Task<HttpClient> Site()
+    private async Task<HttpClient> Site() => (await Host()).CreateClient();
+
+    private async Task<WebApplicationFactory<Program>> Host(params (string Name, string Value)[] settings)
     {
         Directory.CreateDirectory(Path.Combine(root, "assets"));
         await File.WriteAllTextAsync(Path.Combine(root, "index.html"), """
@@ -25,7 +29,11 @@ public sealed class PageTests(ApiFixture f) : IClassFixture<ApiFixture>, IDispos
             </html>
             """);
         await File.WriteAllTextAsync(Path.Combine(root, "assets", "app-1a2b.js"), "console.log(1)");
-        return f.WithWebHostBuilder(b => b.UseWebRoot(root)).CreateClient();
+        return f.WithWebHostBuilder(b =>
+        {
+            b.UseWebRoot(root);
+            foreach (var (name, value) in settings) b.UseSetting(name, value);
+        });
     }
 
     [Fact]
@@ -89,6 +97,46 @@ public sealed class PageTests(ApiFixture f) : IClassFixture<ApiFixture>, IDispos
         using var client = await Site();
         foreach (var address in new[] { "/assets/app-of-an-old-release.js", "/apple-touch-icon.png" })
             Assert.Equal(HttpStatusCode.NotFound, await client.GetAsync(address).Status());
+    }
+
+    [Theory]
+    [InlineData("172.28.0.2", "https")]
+    [InlineData("172.28.0.3", "http")]
+    public async Task OnlyTheTrustedProxySaysHowAVisitorIsConnected(string sender, string scheme)
+    {
+        await using var site = await Host(("ReverseProxy:Address", "172.28.0.2"));
+        var answer = await site.Server.SendAsync(context =>
+        {
+            context.Connection.RemoteIpAddress = IPAddress.Parse(sender);
+            context.Request.Method = HttpMethods.Get;
+            context.Request.Scheme = "http";
+            context.Request.Host = new HostString("localhost");
+            context.Request.Path = "/about";
+            context.Request.Headers["X-Forwarded-For"] = "203.0.113.7";
+            context.Request.Headers["X-Forwarded-Proto"] = "https";
+        });
+        Assert.Equal($"<{scheme}://localhost/about>; rel=\"canonical\"", answer.Response.Headers.Link.ToString());
+    }
+
+    [Fact]
+    public async Task OutsideDevelopmentTheSiteInsistsOnHttps()
+    {
+        await using var site = await Host(("environment", "Production"), ("DataProtection:KeyPath", Path.Combine(root, "keys")), ("HTTPS_PORT", "443"));
+        using var plain = site.CreateClient(new() { BaseAddress = new Uri("http://learn.example.com"), AllowAutoRedirect = false });
+        using var secure = site.CreateClient(new() { BaseAddress = new Uri("https://learn.example.com"), AllowAutoRedirect = false });
+
+        Assert.Equal("https://learn.example.com/about", (await plain.GetAsync("/about")).Headers.Location?.ToString());
+        Assert.Equal(HttpStatusCode.OK, await plain.GetAsync("/api/health/ready").Status());
+        var token = await secure.GetAsync("/api/auth/csrf");
+        Assert.Equal("max-age=31536000", Assert.Single(token.Headers.GetValues("Strict-Transport-Security")));
+        var signedIn = await f.SignIn(secure, "student");
+        var cookies = token.Headers.GetValues("Set-Cookie").Concat(signedIn.Headers.GetValues("Set-Cookie")).ToList();
+        foreach (var name in new[] { "__Host-SharpMind.Csrf=", "__Host-SharpMind.Session=" })
+        {
+            var cookie = Assert.Single(cookies, c => c.StartsWith(name, StringComparison.Ordinal));
+            foreach (var part in new[] { "; path=/;", "; secure", "; httponly" }) Assert.Contains(part, cookie, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("domain=", cookie, StringComparison.OrdinalIgnoreCase);
+        }
     }
 
     [Fact]

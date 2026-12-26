@@ -2,6 +2,8 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using SharpMind.Api.Domain;
 
 namespace SharpMind.Api.Tests;
 
@@ -72,6 +74,32 @@ public sealed class MediaTests(ApiFixture f) : IClassFixture<ApiFixture>
         Assert.Equal(captions, await read.Content.ReadAsStringAsync());
         Assert.Equal(HttpStatusCode.NotFound, await stranger.GetAsync($"/api/media/{id}/captions").Status());
         await f.Send(mentor, $"/api/media/{id}", method: HttpMethod.Delete).Succeeds();
+    }
+
+    [Fact]
+    public async Task FilesOverTheLimitsAreRefused()
+    {
+        using var mentor = await f.Login("foreignmentor");
+        const string transcript = "This is a test-only MP4 signature, not a playable educational video. It verifies the limits.";
+        var picture = new byte[MediaRules.MaxImageBytes + 1];
+        Png.CopyTo(picture, 0);
+        var captions = "WEBVTT" + new string('\n', MediaRules.MaxCaptionsBytes);
+        var course = await f.Read(db => db.Courses.SingleAsync(c => c.Id == f.OtherCourseId));
+        var full = await f.AddCourse(new Course { Slug = "full-of-media", Title = "Full of media", Description = "A course with every file it may have.", MentorId = course.MentorId });
+        await f.Store(Enumerable.Range(1, MediaRules.MaxFilesPerCourse).Select(i =>
+            new CourseMedia { Id = Guid.NewGuid(), CourseId = full, ModuleKey = "state", Title = $"File {i}", ContentType = "image/png", Length = 1, CreatedAt = DateTime.UtcNow }));
+
+        foreach (var (upload, reason) in new[]
+        {
+            (Upload(mentor, f.OtherCourseId, picture, "large.png"), "не більше 5 МіБ"),
+            (Upload(mentor, f.OtherCourseId, Mp4, "lesson.mp4", transcript, captions), "до 200 КБ"),
+            (Upload(mentor, full, Png, "one-more.png"), "до 100 медіафайлів")
+        })
+        {
+            var refusal = await upload;
+            Assert.Equal(HttpStatusCode.BadRequest, refusal.StatusCode);
+            Assert.Contains(reason, (await refusal.Json()).Text("title"));
+        }
     }
 
     [Fact]
