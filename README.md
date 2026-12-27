@@ -1,5 +1,9 @@
 # SharpMind
 
+[![Verify](https://github.com/Andrew543210/dotnet-react-sharpmind-learningplatform/actions/workflows/ci.yml/badge.svg)](https://github.com/Andrew543210/dotnet-react-sharpmind-learningplatform/actions/workflows/ci.yml)
+[![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=Andrew543210_dotnet-react-sharpmind-learningplatform&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Andrew543210_dotnet-react-sharpmind-learningplatform)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=Andrew543210_dotnet-react-sharpmind-learningplatform&metric=coverage)](https://sonarcloud.io/summary/new_code?id=Andrew543210_dotnet-react-sharpmind-learningplatform)
+
 SharpMind is a learning platform for IT courses with practice and mentor support. A student reads the lessons, takes the tests, gets feedback on their own solutions and confirms the finished programme with a certificate.
 
 The interface and the ten bundled courses are in Ukrainian; the code and the documentation are in English.
