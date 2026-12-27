@@ -299,4 +299,6 @@ Backups contain private data: restrict access, keep an encrypted copy off this m
 - Request limits work within one process. Scaling out needs shared keys, storage and throttling.
 - Videos and documentation open on external sites and may change; the sources and usage rights are listed in [content-sources.md](docs/content-sources.md).
 
-Font licenses are kept in [docs/licenses](docs/licenses), and the notices of the client libraries in [third-party-notices.txt](web/public/third-party-notices.txt).
+## License
+
+SharpMind is available under the [MIT License](LICENSE). Font licenses are kept in [docs/licenses](docs/licenses), and the notices of the client libraries in [third-party-notices.txt](web/public/third-party-notices.txt).
